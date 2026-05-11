@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Surrogate API - UQPyL</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/vendor/prism/prism.min.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav__inner">
+      <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="UQPyL"></a>
+      <nav class="nav-links" id="site-menu">
+        <span class="nav-drawer-title">UQPyL Docs</span>
+        <a href="quick-start.html">Quick Start</a>
+        <a href="user-guide.html">User Guide</a>
+        <a href="examples.html">Examples</a>
+        <a class="is-active" href="api-reference.html">API Reference</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="#">About Us</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="github-link" href="https://github.com/smasky/UQPyL" aria-label="GitHub" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.85 1.2 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a class="language-pill" href="api-surrogate-cn.html" aria-label="Switch language">
+        <span class="is-current">EN</span><span>中文</span>
+      </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <button class="nav-backdrop" type="button" aria-label="Close navigation"></button>
+  </header>
+
+  <main class="article-shell">
+<aside class="doc-sidebar">
+<strong>Documentation</strong>
+<a href="quick-start.html">Quick Start</a>
+<a href="user-guide.html">User Guide</a>
+<a href="problem.html">Problem</a>
+<a href="doe.html">Design of Experiment</a>
+<a href="analysis.html">Sensitivity Analysis</a>
+<a href="surrogate.html">Surrogate Model</a>
+<a href="inference.html">Inference</a>
+<a href="calibration.html">Calibration</a>
+<a href="optimization.html">Optimization</a>
+<span>API Reference</span>
+<a href="api-reference.html">API Overview</a>
+<a href="api-problem.html">Problem API</a>
+<a href="api-doe.html">DOE API</a>
+<a href="api-analysis.html">Analysis API</a>
+<a class="is-active" href="api-surrogate.html">Surrogate API</a>
+<a href="api-inference.html">Inference API</a>
+<a href="api-calibration.html">Calibration API</a>
+<a href="api-optimization.html">Optimization API</a>
+</aside>
+    <article class="article">
+      <span class="kicker">API Reference</span>
+      <h1>Surrogate API</h1>
+      <p class="subtitle">The surrogate module trains predictive models for expensive simulations, objectives, or intermediate response surfaces.</p>
+      <div class="byline">
+        <span class="avatar"></span>
+        <span>UQPyL Team · May 10, 2026 · 5 min read</span>
+      </div>
+
+<h2 id="uqpyl-surrogate"><code>UQPyL.surrogate</code></h2>
+<p>The <code>surrogate</code> module trains predictive models for expensive simulations, objectives, or intermediate response surfaces.</p>
+<h3 id="import">Import</h3>
+<pre><code class="language-python">from UQPyL.surrogate.rbf import RBF
+from UQPyL.surrogate.kriging import KRG
+from UQPyL.surrogate.gp import GPR
+from UQPyL.surrogate import MinMaxScaler, StandardScaler, KFold, AutoTuner</code></pre>
+<h3 id="public-objects">Public Objects</h3>
+<p>Top-level objects:</p>
+<table>
+<thead><tr><th>Object</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td><code>SurrogateABC</code></td><td>Base class for surrogate models.</td></tr>
+<tr><td><code>MultiSurrogate</code></td><td>Container for one surrogate per output column.</td></tr>
+<tr><td><code>AutoTuner</code></td><td>Hyper-parameter tuning helper.</td></tr>
+<tr><td><code>PolyFeature</code></td><td>Polynomial feature expansion.</td></tr>
+<tr><td><code>KFold</code></td><td>K-fold index splitter.</td></tr>
+<tr><td><code>RandSelect</code></td><td>Random train/test splitter.</td></tr>
+<tr><td><code>Scaler</code></td><td>Base scaler interface.</td></tr>
+<tr><td><code>MinMaxScaler</code></td><td>Min-max scaler.</td></tr>
+<tr><td><code>StandardScaler</code></td><td>Standard scaler.</td></tr>
+</tbody></table>
+<p>Model subpackages:</p>
+<table>
+<thead><tr><th>Subpackage</th><th>Import path</th><th>Main objects</th></tr></thead>
+<tbody>
+<tr><td>RBF</td><td><code>UQPyL.surrogate.rbf</code></td><td><code>RBF</code>, <code>Cubic</code>, <code>Linear</code>, <code>Multiquadric</code>, <code>ThinPlateSpline</code>, <code>Gaussian</code></td></tr>
+<tr><td>Gaussian process</td><td><code>UQPyL.surrogate.gp</code></td><td><code>GPR</code></td></tr>
+<tr><td>Kriging</td><td><code>UQPyL.surrogate.kriging</code></td><td><code>KRG</code></td></tr>
+<tr><td>Regression</td><td><code>UQPyL.surrogate.regression</code></td><td><code>LinearRegression</code>, <code>PolynomialRegression</code></td></tr>
+<tr><td>MARS</td><td><code>UQPyL.surrogate.mars</code></td><td><code>MARS</code></td></tr>
+<tr><td>SVR</td><td><code>UQPyL.surrogate.svr</code></td><td><code>SVR</code></td></tr>
+</tbody></table>
+<p><code>mars</code> and <code>svr</code> may be unavailable when optional compiled dependencies are not installed.</p>
+<h2 id="fit-and-predict">Fit and Predict</h2>
+<p>All surrogate models follow the same high-level protocol:</p>
+<pre><code class="language-python">model.fit(xTrain, yTrain)
+yPred = model.predict(xPred)</code></pre>
+<p>Input and output arrays are normalized to 2D internally. <code>yTrain</code> may be 1D or 2D.</p>
+<p>Example:</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.surrogate.rbf import RBF
+
+
+X = np.linspace(0.0, 1.0, 8).reshape(-1, 1)
+Y = np.sin(2 * np.pi * X)
+
+model = RBF()
+model.fit(X, Y)
+
+pred = model.predict([[0.25], [0.75]])
+print(pred)</code></pre>
+<p>Uncertainty output uses the common flags:</p>
+<pre><code class="language-python">mean = model.predict(X)
+mean, std = model.predict(X, returnStd=True)
+mean, var = model.predict(X, returnVar=True)</code></pre>
+<p>Only models with <code>supportsUncertainty=True</code> support <code>returnStd</code> or <code>returnVar</code>.</p>
+<h2 id="surrogateabc"><code>SurrogateABC</code></h2>
+<p>Base class for surrogate models.</p>
+<pre><code class="language-python">SurrogateABC(scalers=(None, None), polyFeature=None)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>scalers</code></td><td>Pair of optional <code>(xScaler, yScaler)</code>.</td></tr>
+<tr><td><code>polyFeature</code></td><td>Optional <code>PolyFeature</code> applied after input scaling.</td></tr>
+</tbody></table>
+<p>Common methods:</p>
+<table>
+<thead><tr><th>Method</th><th>Returns</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>fit(xTrain, yTrain)</code></td><td>model</td><td>Prepare data, fit hyper-parameters, and fit the model.</td></tr>
+<tr><td><code>predict(xPred, returnStd=False, returnVar=False)</code></td><td><code>np.ndarray</code> or tuple</td><td>Predict output values, optionally with uncertainty.</td></tr>
+<tr><td><code>prepareTrainingData(xTrain, yTrain)</code></td><td><code>(X, Y)</code></td><td>Validate, scale, and transform training data.</td></tr>
+<tr><td><code>storeTrainingData(xTrain, yTrain)</code></td><td>model</td><td>Store prepared training data.</td></tr>
+<tr><td><code>requireFitted(*stateKeys)</code></td><td>model</td><td>Raise if the model is not fitted.</td></tr>
+<tr><td><code>getParaList()</code></td><td><code>list</code></td><td>Return active tunable parameter names.</td></tr>
+<tr><td><code>applyParameterValues(paraList, values, ignoreInactive=True)</code></td><td>model</td><td>Apply tuned parameter values.</td></tr>
+<tr><td><code>getParameterValues(*args, ignoreInactive=False)</code></td><td>value or tuple</td><td>Return current parameter values.</td></tr>
+</tbody></table>
+<h2 id="multisurrogate"><code>MultiSurrogate</code></h2>
+<p>Container for multi-output surrogate prediction.</p>
+<pre><code class="language-python">MultiSurrogate(n_surrogates, models_list=[])</code></pre>
+<table>
+<thead><tr><th>Method</th><th>Returns</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>append(model)</code></td><td><code>None</code></td><td>Append one <code>SurrogateABC</code> model.</td></tr>
+<tr><td><code>fit(trainX, trainY)</code></td><td><code>None</code></td><td>Fit one model per output column.</td></tr>
+<tr><td><code>predict(testX)</code></td><td><code>np.ndarray</code></td><td>Horizontally stack predictions from all models.</td></tr>
+</tbody></table>
+<p><code>trainY.shape[1]</code> and <code>len(models_list)</code> must match <code>n_surrogates</code>.</p>
+<h2 id="models">Models</h2>
+<h3 id="rbf"><code>RBF</code></h3>
+<p>Radial basis function surrogate.</p>
+<pre><code class="language-python">RBF(
+    scalers=(None, None),
+    polyFeature=None,
+    kernel=Cubic(),
+    C_smooth=0.0,
+    C_smooth_attr={...},
+)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>kernel</code></td><td>RBF kernel object.</td></tr>
+<tr><td><code>C_smooth</code></td><td>Smoothing parameter.</td></tr>
+<tr><td><code>C_smooth_attr</code></td><td>Tuning metadata for <code>C_smooth</code>.</td></tr>
+</tbody></table>
+<p>Additional methods:</p>
+<table>
+<thead><tr><th>Method</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>setKernel(kernel)</code></td><td>Replace the active kernel.</td></tr>
+<tr><td><code>setKernelChoices(kernels)</code></td><td>Register tunable kernel choices.</td></tr>
+</tbody></table>
+<p>Available RBF kernels:</p>
+<table>
+<thead><tr><th>Kernel</th></tr></thead>
+<tbody>
+<tr><td><code>Cubic</code></td></tr>
+<tr><td><code>Linear</code></td></tr>
+<tr><td><code>Multiquadric</code></td></tr>
+<tr><td><code>ThinPlateSpline</code></td></tr>
+<tr><td><code>Gaussian</code></td></tr>
+</tbody></table>
+<h3 id="gpr"><code>GPR</code></h3>
+<p>Gaussian process regression surrogate.</p>
+<pre><code class="language-python">GPR(
+    scalers=(None, None),
+    polyFeature=None,
+    kernel=RBFKernel(),
+    optimizer=&quot;Boxmin&quot;,
+    nRestartTimes=5,
+    C=1e-9,
+    C_attr={...},
+)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>kernel</code></td><td>Gaussian process kernel.</td></tr>
+<tr><td><code>optimizer</code></td><td>Hyper-parameter optimizer.</td></tr>
+<tr><td><code>nRestartTimes</code></td><td>Number of hyper-parameter optimization restarts.</td></tr>
+<tr><td><code>C</code></td><td>Numerical regularization parameter.</td></tr>
+<tr><td><code>C_attr</code></td><td>Tuning metadata for <code>C</code>.</td></tr>
+</tbody></table>
+<p>Additional methods:</p>
+<table>
+<thead><tr><th>Method</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>setKernel(kernel)</code></td><td>Replace the active kernel.</td></tr>
+<tr><td><code>setKernelChoices(kernels)</code></td><td>Register tunable kernel choices.</td></tr>
+</tbody></table>
+<p><code>GPR</code> supports uncertainty output.</p>
+<h3 id="krg"><code>KRG</code></h3>
+<p>Kriging surrogate.</p>
+<pre><code class="language-python">KRG(
+    scalers=(None, None),
+    polyFeature=None,
+    kernel=Guass(),
+    regression=&quot;poly0&quot;,
+    optimizer=&quot;Boxmin&quot;,
+    nRestartTimes=5,
+)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>kernel</code></td><td>Kriging correlation kernel.</td></tr>
+<tr><td><code>regression</code></td><td>Regression trend. One of <code>&quot;poly0&quot;</code>, <code>&quot;poly1&quot;</code>, or <code>&quot;poly2&quot;</code>.</td></tr>
+<tr><td><code>optimizer</code></td><td>Hyper-parameter optimizer.</td></tr>
+<tr><td><code>nRestartTimes</code></td><td>Number of hyper-parameter optimization restarts.</td></tr>
+</tbody></table>
+<p>Additional methods:</p>
+<table>
+<thead><tr><th>Method</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>setKernel(kernel)</code></td><td>Replace the active kernel.</td></tr>
+<tr><td><code>setKernelChoices(kernels)</code></td><td>Register tunable kernel choices.</td></tr>
+</tbody></table>
+<p><code>KRG</code> supports uncertainty output.</p>
+<h3 id="linearregression"><code>LinearRegression</code></h3>
+<p>Linear regression surrogate.</p>
+<pre><code class="language-python">LinearRegression(
+    scalers=(None, None),
+    polyFeature=None,
+    lossType=&quot;Origin&quot;,
+    fitIntercept=True,
+    C=0.1,
+    C_attr={...},
+    maxIter=100,
+    maxEpoch=500000.0,
+    tolerance=0.001,
+    p0=10,
+)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>lossType</code></td><td>Regression loss. One of <code>&quot;Origin&quot;</code>, <code>&quot;Ridge&quot;</code>, or <code>&quot;Lasso&quot;</code>.</td></tr>
+<tr><td><code>fitIntercept</code></td><td>Whether to fit an intercept term.</td></tr>
+<tr><td><code>C</code></td><td>Regularization parameter.</td></tr>
+<tr><td><code>maxIter</code></td><td>Maximum outer iterations.</td></tr>
+<tr><td><code>maxEpoch</code></td><td>Maximum Lasso epochs.</td></tr>
+<tr><td><code>tolerance</code></td><td>Convergence tolerance.</td></tr>
+<tr><td><code>p0</code></td><td>Lasso working-set parameter.</td></tr>
+</tbody></table>
+<h3 id="polynomialregression"><code>PolynomialRegression</code></h3>
+<p>Polynomial regression surrogate.</p>
+<pre><code class="language-python">PolynomialRegression(
+    scalers=(None, None),
+    degree=2,
+    degree_attr={...},
+    onlyInteraction=False,
+    lossType=&quot;Origin&quot;,
+    fitIntercept=True,
+    C=0.1,
+    C_attr={...},
+    maxIter=100,
+    maxEpoch=500000.0,
+    tolerance=0.001,
+    p0=10,
+)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>degree</code></td><td>Polynomial degree.</td></tr>
+<tr><td><code>onlyInteraction</code></td><td>Whether to use interaction-only polynomial terms.</td></tr>
+<tr><td><code>lossType</code></td><td>Regression loss. One of <code>&quot;Origin&quot;</code>, <code>&quot;Ridge&quot;</code>, or <code>&quot;Lasso&quot;</code>.</td></tr>
+</tbody></table>
+<h3 id="mars"><code>MARS</code></h3>
+<p>Multivariate adaptive regression splines surrogate.</p>
+<pre><code class="language-python">MARS(
+    scalers=(None, None),
+    polyFeature=None,
+    max_terms=400,
+    max_degree=1,
+    penalty=3.0,
+    endspan_alpha=0.05,
+    endspan=-1,
+    minspan_alpha=0.05,
+    minspan=-1,
+    thresh=0.001,
+    zero_tol=1e-12,
+    min_search_points=100,
+    check_every=-1,
+    allow_linear=True,
+    use_fast=False,
+    fast_K=5,
+    fast_h=1,
+    smooth=False,
+    enable_pruning=True,
+    feature_importance_type=&quot;gcv&quot;,
+)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>max_terms</code></td><td>Maximum number of basis terms.</td></tr>
+<tr><td><code>max_degree</code></td><td>Maximum interaction degree.</td></tr>
+<tr><td><code>penalty</code></td><td>Generalized cross-validation penalty.</td></tr>
+<tr><td><code>enable_pruning</code></td><td>Whether to prune basis terms.</td></tr>
+<tr><td><code>feature_importance_type</code></td><td>Feature-importance calculation mode.</td></tr>
+</tbody></table>
+<h3 id="svr"><code>SVR</code></h3>
+<p>Support vector regression surrogate.</p>
+<pre><code class="language-python">SVR(
+    scalers=(None, None),
+    polyFeature=None,
+    symbol=&quot;epsilon-SVR&quot;,
+    kernel=&quot;rbf&quot;,
+    nu=0.5,
+    C=0.1,
+    epsilon=0.1,
+    gamma=1.0,
+    coe0=0.1,
+    degree=3,
+    maxIter=100000.0,
+    eps=0.001,
+)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>symbol</code></td><td>SVR type. One of <code>&quot;epsilon-SVR&quot;</code> or <code>&quot;nu-SVR&quot;</code>.</td></tr>
+<tr><td><code>kernel</code></td><td>Kernel. One of <code>&quot;linear&quot;</code>, <code>&quot;rbf&quot;</code>, <code>&quot;sigmoid&quot;</code>, or <code>&quot;polynomial&quot;</code>.</td></tr>
+<tr><td><code>nu</code></td><td>Nu-SVR parameter.</td></tr>
+<tr><td><code>C</code></td><td>Regularization parameter.</td></tr>
+<tr><td><code>epsilon</code></td><td>Epsilon-SVR tube width.</td></tr>
+<tr><td><code>gamma</code></td><td>Kernel gamma.</td></tr>
+<tr><td><code>coe0</code></td><td>Kernel coefficient.</td></tr>
+<tr><td><code>degree</code></td><td>Polynomial kernel degree.</td></tr>
+<tr><td><code>maxIter</code></td><td>Maximum solver iterations.</td></tr>
+<tr><td><code>eps</code></td><td>Solver tolerance.</td></tr>
+</tbody></table>
+<h2 id="scaling-and-features">Scaling and Features</h2>
+<h3 id="minmaxscaler"><code>MinMaxScaler</code></h3>
+<pre><code class="language-python">MinMaxScaler(min_=0, max_=1)</code></pre>
+<p>Maps each feature to <code>[min_, max_]</code>.</p>
+<h3 id="standardscaler"><code>StandardScaler</code></h3>
+<pre><code class="language-python">StandardScaler(muX=0, sitaX=1)</code></pre>
+<p>Maps each feature to the requested mean and standard deviation scale.</p>
+<p>Scaler methods:</p>
+<table>
+<thead><tr><th>Method</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>fit(trainX)</code></td><td>Fit scaler statistics.</td></tr>
+<tr><td><code>transform(trainX)</code></td><td>Transform data.</td></tr>
+<tr><td><code>fit_transform(trainX)</code></td><td>Fit and transform data.</td></tr>
+<tr><td><code>inverse_transform(trainX)</code></td><td>Reverse the transformation.</td></tr>
+</tbody></table>
+<h3 id="polyfeature"><code>PolyFeature</code></h3>
+<pre><code class="language-python">PolyFeature(degree=2, includeBias=False, onlyInteraction=False)</code></pre>
+<table>
+<thead><tr><th>Method</th><th>Returns</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>transform(trainX)</code></td><td><code>np.ndarray</code></td><td>Expand polynomial features.</td></tr>
+</tbody></table>
+<h2 id="splitting-and-metrics">Splitting and Metrics</h2>
+<h3 id="kfold"><code>KFold</code></h3>
+<pre><code class="language-python">KFold(n_splits=5)</code></pre>
+<table>
+<thead><tr><th>Method</th><th>Returns</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>split(X, mode=&quot;full&quot;)</code></td><td><code>(train, test)</code></td><td>Return fold indices. <code>mode</code> is <code>&quot;full&quot;</code> or <code>&quot;single&quot;</code>.</td></tr>
+</tbody></table>
+<h3 id="randselect"><code>RandSelect</code></h3>
+<pre><code class="language-python">RandSelect(pTest=5)</code></pre>
+<table>
+<thead><tr><th>Method</th><th>Returns</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>split(X)</code></td><td><code>(train, test)</code></td><td>Return one random train/test split. <code>pTest</code> is a percentage.</td></tr>
+</tbody></table>
+<p>Metrics:</p>
+<table>
+<thead><tr><th>Function</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>r_square(true_Y, pre_Y)</code></td><td>R-squared score.</td></tr>
+<tr><td><code>nse(true_Y, pre_Y)</code></td><td>Nash-Sutcliffe efficiency.</td></tr>
+<tr><td><code>mse(true_Y, pre_Y)</code></td><td>Mean squared error.</td></tr>
+<tr><td><code>rank_score(true_Y, pre_Y)</code></td><td>Kendall-style rank score.</td></tr>
+<tr><td><code>sort_score(true_Y, pre_Y)</code></td><td>Sorted-index distance score.</td></tr>
+</tbody></table>
+<h2 id="autotuner"><code>AutoTuner</code></h2>
+<p>Hyper-parameter tuning helper for surrogate models.</p>
+<pre><code class="language-python">AutoTuner(model, optimizer=None)</code></pre>
+<table>
+<thead><tr><th>Method</th><th>Returns</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>optTune(xData, yData, paraList=None, owner=None, obj=&quot;mse&quot;, split=None, tuneMode=&quot;fit&quot;)</code></td><td>model</td><td>Tune parameters with an optimizer.</td></tr>
+<tr><td><code>gridTune(xData, yData, paraGrid=None, obj=&quot;mse&quot;, split=None, tuneMode=&quot;fit&quot;)</code></td><td>model</td><td>Tune parameters by grid search.</td></tr>
+</tbody></table>
+<p><code>paraList</code> defaults to active model parameters. <code>paraGrid</code> maps parameter names to candidate values.</p>
+    </article>
+
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#uqpyl-surrogate">`UQPyL.surrogate`</a>
+      <a href="#fit-and-predict">Fit and Predict</a>
+      <a href="#surrogateabc">`SurrogateABC`</a>
+      <a href="#multisurrogate">`MultiSurrogate`</a>
+      <a href="#models">Models</a>
+      <a href="#scaling-and-features">Scaling and Features</a>
+      <a href="#splitting-and-metrics">Splitting and Metrics</a>
+      <a href="#autotuner">`AutoTuner`</a>
+    </aside>
+  </main>
+  <script src="assets/vendor/prism/prism.min.js"></script>
+  <script src="assets/vendor/prism/prism-python.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

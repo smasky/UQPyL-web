@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UQPyL Documentation Prototype</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/vendor/prism/prism.min.css">
+</head>
+<body data-page="home" data-lang="en">
+  <header class="site-nav">
+    <div class="site-nav__inner">
+      <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="UQPyL"></a>
+      <nav class="nav-links" id="site-menu">
+        <span class="nav-drawer-title">UQPyL Docs</span>
+        <a href="quick-start.html" data-i18n="nav.quick">Quick Start</a>
+        <a href="user-guide.html" data-i18n="nav.guide">User Guide</a>
+        <a href="examples.html" data-i18n="nav.examples">Examples</a>
+        <a href="api-reference.html" data-i18n="nav.api">API Reference</a>
+        <a href="changelog.html" data-i18n="nav.changelog">Changelog</a>
+        <a href="#" data-i18n="nav.about">About Us</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="github-link" href="https://github.com/smasky/UQPyL" aria-label="GitHub" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.85 1.2 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a class="language-pill" href="#" aria-label="Switch language" data-home-lang-switch>
+          <span class="is-current">EN</span><span>中文</span>
+        </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <button class="nav-backdrop" type="button" aria-label="Close navigation"></button>
+  </header>
+
+  <section class="legacy-hero">
+    <div class="legacy-hero__inner">
+      <div class="legacy-hero__text">
+        <h1>UQPyL</h1>
+        <p data-i18n="hero.subtitle">Uncertainty Quantification, Calibration and Optimization in Python</p>
+        <div class="legacy-hero__actions">
+          <a class="legacy-btn legacy-btn-primary" href="quick-start.html" data-i18n="hero.start">Get Started</a>
+          <a class="legacy-btn legacy-btn-secondary" href="user-guide.html" data-i18n="hero.modules">Explore Modules</a>
+          <a class="legacy-btn legacy-btn-secondary" href="changelog.html" data-i18n="hero.news">What's New</a>
+        </div>
+      </div>
+      <div class="legacy-hero__features">
+        <ul>
+          <li data-i18n="hero.feature1">Define reusable problems for uncertainty quantification, calibration, and optimization workflows</li>
+          <li data-i18n="hero.feature2">Run design of experiments, sensitivity analysis, and Bayesian inference methods</li>
+          <li data-i18n="hero.feature3">Build surrogate models for expensive simulations and surrogate-assisted optimization</li>
+          <li data-i18n="hero.feature4">Use benchmark problems to test and compare algorithms</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <main class="home-page">
+    <section class="section">
+      <div class="section-head">
+        <h2 data-i18n="workflow.title">Problem and Workflow</h2>
+        <p data-i18n="workflow.text">UQPyL starts from a reusable problem definition, then connects sampling, analysis, inference, surrogate modelling, calibration, and optimization around the same interface.</p>
+      </div>
+
+      <div class="workflow-lab">
+        <div class="workflow-panel">
+          <span class="panel-label" data-i18n="workflow.label">Problem First</span>
+          <ol class="steps">
+            <li class="step">
+              <span class="step-index">01</span>
+              <div>
+                <h3 data-i18n="workflow.step1.title">Define a Problem</h3>
+                <p data-i18n="workflow.step1.text">Wrap variables, bounds, objectives, constraints, or simulations into one shared entry point.</p>
+                <span class="chip">Problem/ModelProblem</span>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step-index">02</span>
+              <div>
+                <h3 data-i18n="workflow.step2.title">Run a Method</h3>
+                <p data-i18n="workflow.step2.text">Pass the same problem into DOE, analysis, optimization, inference, calibration, or surrogate modules.</p>
+                <span class="chip">DOE/Analysis/Optimization/Inference/Calibration/Surrogate</span>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step-index">03</span>
+              <div>
+                <h3 data-i18n="workflow.step3.title">Inspect Results</h3>
+                <p data-i18n="workflow.step3.text">Read standard result objects or inspect saved runtime records.</p>
+                <span class="chip">verbose/log/save</span>
+              </div>
+            </li>
+          </ol>
+          <div class="actions">
+            <a class="btn btn-primary" href="problem.html" data-i18n="workflow.problem">How to Define Problem</a>
+            <a class="btn btn-light" href="quick-start.html" data-i18n="workflow.start">Get Started</a>
+          </div>
+        </div>
+
+        <div class="architecture-panel">
+          <span class="panel-label" data-i18n="workflow.map">Module Map</span>
+          <img src="assets/img/architecture.png" alt="UQPyL architecture map">
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 data-i18n="modules.title">Six Functional Modules</h2>
+        <p data-i18n="modules.text">Each module covers one part of the uncertainty quantification, calibration, and optimization workflow.</p>
+      </div>
+
+      <div class="home-card-grid">
+        <article class="module-card">
+          <div class="module-card__head"><h3>Design of Experiment</h3><span>01</span></div>
+          <p data-i18n="module.doe.text">Generate samples for model exploration, sensitivity analysis, inference, and surrogate model training.</p>
+          <div class="module-card__media"><img src="assets/img/doe.png" alt="Design of Experiment"></div>
+          <div class="tag-row"><span class="tag">LHS</span><span class="tag">Sobol</span><span class="tag">Saltelli</span></div>
+          <a class="btn btn-primary module-card__button" href="doe.html" data-i18n="action.view">View</a>
+        </article>
+        <article class="module-card">
+          <div class="module-card__head"><h3>Surrogate Model</h3><span>02</span></div>
+          <p data-i18n="module.surrogate.text">Approximate expensive models and accelerate analysis or optimization workflows.</p>
+          <div class="module-card__media"><img src="assets/img/surrogate.png" alt="Surrogate Model"></div>
+          <div class="tag-row"><span class="tag">Kriging</span><span class="tag">GP</span><span class="tag">RBF</span></div>
+          <a class="btn btn-primary module-card__button" href="surrogate.html" data-i18n="action.view">View</a>
+        </article>
+        <article class="module-card">
+          <div class="module-card__head"><h3>Sensitivity Analysis</h3><span>03</span></div>
+          <p data-i18n="module.analysis.text">Quantify how input uncertainties influence outputs and identify important variables.</p>
+          <div class="module-card__media"><img src="assets/img/analysis.png" alt="Sensitivity Analysis"></div>
+          <div class="tag-row"><span class="tag">Sobol</span><span class="tag">FAST</span><span class="tag">Morris</span></div>
+          <a class="btn btn-primary module-card__button" href="analysis.html" data-i18n="action.view">View</a>
+        </article>
+        <article class="module-card">
+          <div class="module-card__head"><h3>Inference</h3><span>04</span></div>
+          <p data-i18n="module.inference.text">Estimate uncertain parameters and posterior distributions with Bayesian sampling methods.</p>
+          <div class="module-card__media"><img src="assets/img/inference.png" alt="Inference"></div>
+          <div class="tag-row"><span class="tag">MH</span><span class="tag">DEMC</span><span class="tag">DREAM-ZS</span></div>
+          <a class="btn btn-primary module-card__button" href="inference.html" data-i18n="action.view">View</a>
+        </article>
+        <article class="module-card">
+          <div class="module-card__head"><h3>Calibration</h3><span>05</span></div>
+          <p data-i18n="module.calibration.text">Calibrate model parameters and support hydrological or external-model workflows.</p>
+          <div class="module-card__media"><img src="assets/img/calibration.png" alt="Calibration"></div>
+          <div class="tag-row"><span class="tag">GLUE</span><span class="tag">SUFI2</span><span class="tag">IES</span></div>
+          <a class="btn btn-primary module-card__button" href="calibration.html" data-i18n="action.view">View</a>
+        </article>
+        <article class="module-card">
+          <div class="module-card__head"><h3>Optimization</h3><span>06</span></div>
+          <p data-i18n="module.optimization.text">Search for optimal decisions with single-objective, multi-objective, and surrogate-assisted algorithms.</p>
+          <div class="module-card__media"><img src="assets/img/optimization.png" alt="Optimization"></div>
+          <div class="tag-row"><span class="tag">SCE-UA</span><span class="tag">NSGA-II</span><span class="tag">ASMO</span></div>
+          <a class="btn btn-primary module-card__button" href="optimization.html" data-i18n="action.view">View</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 data-i18n="cases.title">Application Cases</h2>
+        <p data-i18n="cases.text">Representative studies across hydrological calibration, surrogate-assisted optimization, and connected uncertainty workflows.</p>
+      </div>
+
+      <div class="home-card-grid">
+        <article class="module-card case-card">
+          <h3 data-i18n="case.dongjiang.title">Dongjiang River Basin</h3>
+          <p data-i18n="case.dongjiang.text">Hydrological model calibration with sensitivity analysis and uncertainty evaluation.</p>
+          <div class="module-card__media"><img src="assets/img/pic/background_dongjiang.jpg" alt="Dongjiang River Basin"></div>
+        </article>
+        <article class="module-card case-card">
+          <h3 data-i18n="case.sao.title">Surrogate-Assisted Optimization</h3>
+          <p data-i18n="case.sao.text">Optimization under expensive simulation settings with adaptive surrogate modelling.</p>
+          <div class="module-card__media"><img src="assets/img/pic/opWithSurrogate.svg" alt="Surrogate-Assisted Optimization"></div>
+        </article>
+        <article class="module-card case-card">
+          <h3 data-i18n="case.workflow.title">Workflow Overview</h3>
+          <p data-i18n="case.workflow.text">A compact end-to-end view of how problems, modules, and workflows connect in practice.</p>
+          <div class="module-card__media"><img src="assets/img/pic/workflows.svg" alt="Workflow Overview"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 data-i18n="start.title">Start Here</h2>
+        <p data-i18n="start.text">Use the homepage as the main documentation gateway.</p>
+      </div>
+
+      <div class="start-grid">
+        <a class="start-card" href="quick-start.html"><strong data-i18n="start.quick.title">Getting Started</strong><p data-i18n="start.quick.text">Install UQPyL and run the first workflow.</p></a>
+        <a class="start-card" href="user-guide.html"><strong data-i18n="start.guide.title">User Guide</strong><p data-i18n="start.guide.text">Read the core concepts and module-level documentation.</p></a>
+        <a class="start-card" href="examples.html"><strong data-i18n="start.examples.title">Examples</strong><p data-i18n="start.examples.text">Explore benchmark cases, workflows, and application scenarios.</p></a>
+        <a class="start-card" href="api-reference.html"><strong data-i18n="start.api.title">API Reference</strong><p data-i18n="start.api.text">Jump to classes, functions, and developer-oriented interfaces.</p></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 UQPyL Team</span>
+  </footer>
+  <script src="assets/vendor/prism/prism.min.js"></script>
+  <script src="assets/vendor/prism/prism-python.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

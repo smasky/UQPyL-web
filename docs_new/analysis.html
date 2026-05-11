@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analysis - UQPyL</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/vendor/prism/prism.min.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav__inner">
+      <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="UQPyL"></a>
+      <nav class="nav-links" id="site-menu">
+        <span class="nav-drawer-title">UQPyL Docs</span>
+        <a href="quick-start.html">Quick Start</a>
+        <a class="is-active" href="user-guide.html">User Guide</a>
+        <a href="examples.html">Examples</a>
+        <a href="api-reference.html">API Reference</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="#">About Us</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="github-link" href="https://github.com/smasky/UQPyL" aria-label="GitHub" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.85 1.2 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a class="language-pill" href="analysis-cn.html" aria-label="Switch language">
+        <span class="is-current">EN</span><span>中文</span>
+      </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <button class="nav-backdrop" type="button" aria-label="Close navigation"></button>
+  </header>
+
+  <main class="article-shell">
+<aside class="doc-sidebar">
+<strong>Documentation</strong>
+<a href="quick-start.html">Quick Start</a>
+<a href="user-guide.html">User Guide</a>
+<a href="problem.html">Problem</a>
+<a href="doe.html">Design of Experiment</a>
+<a class="is-active" href="analysis.html">Sensitivity Analysis</a>
+<a href="surrogate.html">Surrogate Model</a>
+<a href="inference.html">Inference</a>
+<a href="calibration.html">Calibration</a>
+<a href="optimization.html">Optimization</a>
+<span>API Reference</span>
+<a href="api-reference.html">API Overview</a>
+<a href="api-problem.html">Problem API</a>
+<a href="api-doe.html">DOE API</a>
+<a href="api-analysis.html">Analysis API</a>
+<a href="api-surrogate.html">Surrogate API</a>
+<a href="api-inference.html">Inference API</a>
+<a href="api-calibration.html">Calibration API</a>
+<a href="api-optimization.html">Optimization API</a>
+</aside>
+    <article class="article">
+      <span class="kicker">User Guide</span>
+      <h1>Analysis</h1>
+      <p class="subtitle">The analysis module estimates how input variables affect objective or constraint outputs.</p>
+      <div class="byline">
+        <span class="avatar"></span>
+        <span>UQPyL Team · May 10, 2026 · 5 min read</span>
+      </div>
+
+<p>The <code>analysis</code> module estimates how input variables affect objective or constraint outputs.</p>
+<p>Use analysis when you need to answer questions such as:</p>
+<table>
+<thead><tr><th>Question</th><th>Suitable method</th></tr></thead>
+<tbody>
+<tr><td>Which input variables matter most?</td><td><code>RBDFAST</code>, <code>RSA</code>, <code>DeltaTest</code>, <code>Morris</code></td></tr>
+<tr><td>How much output variance is explained by each variable?</td><td><code>Sobol</code>, <code>FAST</code></td></tr>
+<tr><td>Are interactions likely to matter?</td><td><code>Sobol</code> with <code>secondOrder=True</code>, or compare <code>S1</code> and <code>ST</code></td></tr>
+<tr><td>Which variables can be screened out early?</td><td><code>Morris</code>, <code>DeltaTest</code></td></tr>
+<tr><td>I already have ordinary samples and outputs. What can I run?</td><td><code>RBDFAST</code>, <code>RSA</code>, <code>DeltaTest</code></td></tr>
+</tbody></table>
+<p>Analysis does not optimize the model. It explains the relationship between sampled inputs and model outputs.</p>
+<h2 id="what-you-need-before-analysis">What You Need Before Analysis</h2>
+<p>Most analysis workflows need four objects:</p>
+<table>
+<thead><tr><th>Object</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>problem</code></td><td>A <code>Problem</code> or benchmark problem defining inputs, bounds, labels, and outputs.</td></tr>
+<tr><td><code>X</code></td><td>Input sample matrix with shape <code>(n_samples, n_input)</code>.</td></tr>
+<tr><td><code>Y</code></td><td>Output matrix with shape <code>(n_samples, n_outputs)</code>. Each row must correspond to the same row in <code>X</code>.</td></tr>
+<tr><td><code>meta</code></td><td>Sampling metadata from <code>sampleWithMeta()</code>. Required by <code>Sobol</code>, <code>FAST</code>, and <code>Morris</code>.</td></tr>
+</tbody></table>
+<p>The usual workflow is:</p>
+<pre><code class="language-text">define problem -&gt; generate X -&gt; evaluate Y -&gt; run analysis -&gt; read AnaResult</code></pre>
+<p>If your model is expensive, compute <code>Y</code> once and pass it into <code>analyze()</code>. If <code>Y</code> is omitted, UQPyL evaluates the problem internally.</p>
+<h2 id="basic-workflow">Basic Workflow</h2>
+<p>This example asks: in <code>f(x1, x2) = x1^2 + 0.2*x2^2</code>, which input contributes more?</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.analysis import RBDFAST
+from UQPyL.doe import LHS
+from UQPyL.problem import Problem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    y = X[:, 0] ** 2 + 0.2 * X[:, 1] ** 2
+    return y.reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, lb=-1.0, ub=1.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;WeightedSphere2D&quot;, xLabels=[&quot;x1&quot;, &quot;x2&quot;])
+
+X = LHS(&quot;classic&quot;).sample(problem, nSamples=256, seed=123)
+Y = problem.evaluate(X).objs
+
+result = RBDFAST(verboseFlag=False).analyze(problem, X, Y=Y)
+
+print(X.shape, Y.shape)
+print(result.metricNames)
+print(result.getMetric(&quot;S1&quot;).values)
+print(result.getMetric(&quot;S1&quot;).rowLabels)
+print(result.getMetric(&quot;S1&quot;).colLabels)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(256, 2) (256, 1)
+[&#x27;S1&#x27;]
+[[0.951  0.0475]]
+[&#x27;obj1&#x27;]
+[&#x27;x1&#x27;, &#x27;x2&#x27;]</code></pre>
+<p>Interpretation: <code>x1</code> is much more influential than <code>x2</code>. The metric columns follow <code>problem.xLabels</code>, so the first value belongs to <code>x1</code> and the second value belongs to <code>x2</code>.</p>
+<h2 id="understand-x-y-and-meta">Understand <code>X</code>, <code>Y</code>, and <code>meta</code></h2>
+<p><code>X</code> is a table of inputs.</p>
+<pre><code class="language-text">X[row, column] = one sampled value
+row = one model run
+column = one input variable</code></pre>
+<p><code>Y</code> is a table of outputs.</p>
+<pre><code class="language-text">Y[row, column] = one output value
+row = the same model run as X[row]
+column = one objective or constraint output</code></pre>
+<p>The row order must stay aligned:</p>
+<table>
+<thead><tr><th>Row</th><th>Input row</th><th>Output row</th></tr></thead>
+<tbody>
+<tr><td><code>0</code></td><td><code>X[0, :]</code></td><td><code>Y[0, :]</code></td></tr>
+<tr><td><code>1</code></td><td><code>X[1, :]</code></td><td><code>Y[1, :]</code></td></tr>
+<tr><td><code>2</code></td><td><code>X[2, :]</code></td><td><code>Y[2, :]</code></td></tr>
+</tbody></table>
+<p>Do not shuffle <code>X</code> or <code>Y</code> separately after evaluation.</p>
+<p><code>meta</code> is a dictionary that describes how <code>X</code> was generated. It is not model output. Some analysis methods need it because the rows of <code>X</code> have a special structure.</p>
+<h2 id="specified-designs-and-free-designs">Specified Designs and Free Designs</h2>
+<p>Analysis methods fall into two groups.</p>
+<table>
+<thead><tr><th>Group</th><th>Methods</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>Specified-design methods</td><td><code>Sobol</code>, <code>FAST</code>, <code>Morris</code></td><td>The rows of <code>X</code> must follow a special structure generated by the matching DOE design. Use <code>sampleWithMeta()</code> and pass <code>meta</code>.</td></tr>
+<tr><td>Free-design methods</td><td><code>RBDFAST</code>, <code>RSA</code>, <code>DeltaTest</code>, <code>MARS</code></td><td>The method can analyze ordinary sample matrices. You can use <code>LHS</code>, <code>Random</code>, low-discrepancy <code>Sobol</code>, or existing simulation samples.</td></tr>
+</tbody></table>
+<p>Specified-design methods are strict:</p>
+<table>
+<thead><tr><th>Analysis method</th><th>Required DOE design</th><th>Why it is required</th></tr></thead>
+<tbody>
+<tr><td><code>Sobol</code></td><td><code>SaltelliDesign(secondOrder=...).sampleWithMeta(...)</code></td><td><code>Sobol</code> expects base samples and hybrid samples arranged in a Saltelli row pattern.</td></tr>
+<tr><td><code>FAST</code></td><td><code>FASTDesign(M=...).sampleWithMeta(...)</code></td><td><code>FAST</code> expects samples arranged by Fourier frequencies.</td></tr>
+<tr><td><code>Morris</code></td><td><code>MorrisDesign(numLevels=...).sampleWithMeta(...)</code></td><td><code>Morris</code> expects trajectory samples, where each consecutive step changes one variable.</td></tr>
+</tbody></table>
+<p>Free-design methods are more flexible:</p>
+<table>
+<thead><tr><th>Analysis method</th><th>Typical sample source</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><code>RBDFAST</code></td><td><code>LHS(&quot;classic&quot;)</code>, <code>Random</code>, ordinary DOE <code>Sobol</code>, existing <code>X</code></td><td>A good first choice when you already have general samples.</td></tr>
+<tr><td><code>RSA</code></td><td><code>LHS(&quot;classic&quot;)</code>, <code>Random</code>, ordinary DOE <code>Sobol</code>, existing <code>X</code></td><td>Needs enough samples in output regions.</td></tr>
+<tr><td><code>DeltaTest</code></td><td><code>LHS(&quot;classic&quot;)</code>, <code>Random</code>, ordinary DOE <code>Sobol</code>, existing <code>X</code></td><td>Uses nearest neighbors, so sample density matters.</td></tr>
+<tr><td><code>MARS</code></td><td>Ordinary training-style samples</td><td>Available only when optional dependencies are installed.</td></tr>
+</tbody></table>
+<p>Here &quot;free&quot; means the method is not tied to a method-specific DOE design. It does not mean sample quality is unimportant. For interpretation, prefer space-filling samples and enough points to cover the input range.</p>
+<p>Be careful with the name <code>Sobol</code>: <code>UQPyL.doe.Sobol()</code> is a low-discrepancy sampler, but <code>UQPyL.analysis.Sobol</code> is a sensitivity method. The analysis method requires <code>SaltelliDesign</code>, not ordinary <code>Sobol()</code> samples.</p>
+<h2 id="choose-a-method">Choose a Method</h2>
+<p>Start from the question you want to answer.</p>
+<table>
+<thead><tr><th>Situation</th><th>Recommended start</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>You want a quick ranking from ordinary samples.</td><td><code>RBDFAST</code></td><td>Gives first-order sensitivity <code>S1</code>.</td></tr>
+<tr><td>You need standard variance-based sensitivity indexes.</td><td><code>Sobol</code></td><td>Requires <code>SaltelliDesign</code>.</td></tr>
+<tr><td>You need a Fourier-based variance method.</td><td><code>FAST</code></td><td>Requires <code>FASTDesign</code>.</td></tr>
+<tr><td>You have many inputs and need screening.</td><td><code>Morris</code></td><td>Requires <code>MorrisDesign</code>.</td></tr>
+<tr><td>You already have simulation archives from ordinary DOE.</td><td><code>RBDFAST</code>, <code>RSA</code>, <code>DeltaTest</code></td><td>These do not require method-specific metadata.</td></tr>
+<tr><td>You want a nearest-neighbor contribution estimate.</td><td><code>DeltaTest</code></td><td>Sensitive to sample density and neighborhood structure.</td></tr>
+</tbody></table>
+<p>Practical default: if you already have <code>LHS</code> or <code>Random</code> samples, start with <code>RBDFAST</code>. If you can choose a new design and need formal variance-based indexes, use <code>Sobol</code>.</p>
+<h2 id="sobol-analysis">Sobol Analysis</h2>
+<p><code>Sobol</code> estimates first-order and total-order variance contributions.</p>
+<p>Use it when you can generate a <code>SaltelliDesign</code> before running the model.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.analysis import Sobol
+from UQPyL.doe import SaltelliDesign
+from UQPyL.problem import Problem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    y = X[:, 0] + 0.1 * X[:, 1]
+    return y.reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, lb=0.0, ub=1.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;Linear2D&quot;, xLabels=[&quot;flow&quot;, &quot;roughness&quot;])
+
+X, meta = SaltelliDesign(secondOrder=False).sampleWithMeta(problem, N=64, seed=123)
+Y = problem.evaluate(X).objs
+
+result = Sobol(verboseFlag=False).analyze(problem, X, Y=Y, meta=meta)
+
+print(X.shape)
+print(meta)
+print(result.metricNames)
+print(result.getMetric(&quot;S1&quot;).values)
+print(result.getMetric(&quot;ST&quot;).values)
+print(result.getMetric(&quot;S1_norm&quot;).values)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(256, 2)
+{&#x27;designType&#x27;: &#x27;saltelli&#x27;, &#x27;N&#x27;: 64, &#x27;secondOrder&#x27;: False, &#x27;skipValue&#x27;: 0, &#x27;scramble&#x27;: True, &#x27;blockSize&#x27;: 4, &#x27;seed&#x27;: 123}
+[&#x27;S1&#x27;, &#x27;S1_norm&#x27;, &#x27;ST&#x27;, &#x27;ST_norm&#x27;]
+[[0.9878 0.0104]]
+[[0.9908 0.0098]]
+[[0.9896 0.0104]]</code></pre>
+<p>Interpretation: <code>flow</code> dominates the output variance. <code>roughness</code> has a small contribution because its coefficient is <code>0.1</code>.</p>
+<p>For <code>nInput=2</code> and <code>secondOrder=False</code>, the total number of model runs is:</p>
+<pre><code class="language-text">N * (nInput + 2) = 64 * 4 = 256</code></pre>
+<p>If <code>secondOrder=True</code>, <code>Sobol</code> also returns <code>S2</code>, and the sample count becomes:</p>
+<pre><code class="language-text">N * (2*nInput + 2)</code></pre>
+<h2 id="fast-analysis">FAST Analysis</h2>
+<p><code>FAST</code> also estimates first-order and total-order sensitivity, but it uses a Fourier design.</p>
+<p>Use <code>FASTDesign.sampleWithMeta()</code>. The base sample size <code>N</code> must satisfy <code>N &gt; 4*M^2</code>.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.analysis import FAST
+from UQPyL.doe import FASTDesign
+from UQPyL.problem import Problem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    y = X[:, 0] + 0.1 * X[:, 1]
+    return y.reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, lb=0.0, ub=1.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;Linear2D&quot;, xLabels=[&quot;flow&quot;, &quot;roughness&quot;])
+
+X, meta = FASTDesign(M=4).sampleWithMeta(problem, N=256, seed=123)
+Y = problem.evaluate(X).objs
+
+result = FAST(verboseFlag=False).analyze(problem, X, Y=Y, meta=meta)
+
+print(X.shape)
+print(meta)
+print(result.getMetric(&quot;S1&quot;).values)
+print(result.getMetric(&quot;ST&quot;).values)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(512, 2)
+{&#x27;designType&#x27;: &#x27;fast&#x27;, &#x27;N&#x27;: 256, &#x27;M&#x27;: 4, &#x27;blockSize&#x27;: 256, &#x27;seed&#x27;: 123}
+[[0.9879 0.01  ]]
+[[0.9901 0.0101]]</code></pre>
+<p>For <code>nInput=2</code>, <code>FASTDesign</code> returns <code>N * nInput = 512</code> rows.</p>
+<h2 id="morris-screening">Morris Screening</h2>
+<p><code>Morris</code> is a screening method. It does not try to give a full variance decomposition. Instead, it estimates elementary effects along trajectories.</p>
+<table>
+<thead><tr><th>Pattern</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>high <code>mu_star</code></td><td>The variable has strong overall influence.</td></tr>
+<tr><td>high <code>sigma</code></td><td>The variable may be nonlinear or involved in interactions.</td></tr>
+<tr><td>low <code>mu_star</code></td><td>The variable may be inactive for the analyzed output.</td></tr>
+</tbody></table>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.analysis import Morris
+from UQPyL.doe import MorrisDesign
+from UQPyL.problem import Problem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    y = X[:, 0] + 0.5 * X[:, 1] + 0.0 * X[:, 2]
+    return y.reshape(-1, 1)
+
+
+problem = Problem(nInput=3, nObj=1, lb=0.0, ub=1.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;Screening3D&quot;, xLabels=[&quot;rain&quot;, &quot;soil&quot;, &quot;unused&quot;])
+
+X, meta = MorrisDesign(numLevels=4).sampleWithMeta(problem, numTrajectory=8, seed=123)
+Y = problem.evaluate(X).objs
+
+result = Morris(verboseFlag=False).analyze(problem, X, Y=Y, meta=meta)
+
+print(X.shape)
+print(meta)
+print(result.metricNames)
+print(result.getMetric(&quot;mu_star&quot;).values)
+print(result.getMetric(&quot;sigma&quot;).values)
+print(result.getMetric(&quot;S1_norm&quot;).values)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(32, 3)
+{&#x27;designType&#x27;: &#x27;morris&#x27;, &#x27;numTrajectory&#x27;: 8, &#x27;numLevels&#x27;: 4, &#x27;trajectorySize&#x27;: 4, &#x27;seed&#x27;: 123}
+[&#x27;mu&#x27;, &#x27;mu_star&#x27;, &#x27;sigma&#x27;, &#x27;S1_norm&#x27;]
+[[1.  0.5 0. ]]
+[[0. 0. 0.]]
+[[0.6667 0.3333 0.    ]]</code></pre>
+<p>Interpretation: <code>rain</code> is strongest, <code>soil</code> is weaker, and <code>unused</code> is inactive. <code>sigma</code> is zero because the toy model is linear and has no interactions.</p>
+<p>For <code>nInput=3</code>, each Morris trajectory has <code>nInput + 1 = 4</code> rows. With <code>numTrajectory=8</code>, the sample matrix has <code>32</code> rows.</p>
+<h2 id="analyze-existing-outputs">Analyze Existing Outputs</h2>
+<p>When model evaluations are expensive, save <code>Y</code> and reuse it.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.analysis import DeltaTest, RSA
+from UQPyL.doe import LHS
+from UQPyL.problem import Problem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    y = X[:, 0] ** 2 + 0.2 * X[:, 1] ** 2
+    return y.reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, lb=-1.0, ub=1.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;WeightedSphere2D&quot;, xLabels=[&quot;x1&quot;, &quot;x2&quot;])
+
+X = LHS(&quot;classic&quot;).sample(problem, nSamples=128, seed=123)
+Y = problem.evaluate(X).objs
+
+deltaResult = DeltaTest(nNeighbors=2, verboseFlag=False).analyze(problem, X, Y=Y)
+rsaResult = RSA(nRegion=4, verboseFlag=False).analyze(problem, X, Y=Y)
+
+print(deltaResult.metricNames)
+print(deltaResult.getMetric(&quot;S1_norm&quot;).values)
+print(rsaResult.metricNames)
+print(rsaResult.getMetric(&quot;S1_norm&quot;).values)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[&#x27;S1&#x27;, &#x27;S1_norm&#x27;]
+[[ 1.0331 -0.0331]]
+[&#x27;S1&#x27;, &#x27;S1_norm&#x27;]
+[[0.7945 0.2055]]</code></pre>
+<p><code>DeltaTest</code> values can be negative after normalization when finite samples and nearest-neighbor estimates are noisy. Use the result as a screening signal, then confirm important variables with a larger sample or a variance-based method when needed.</p>
+<h2 id="select-targets-and-output-columns">Select Targets and Output Columns</h2>
+<p>Use <code>target</code> to choose which output block to analyze.</p>
+<table>
+<thead><tr><th><code>target</code></th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>&quot;objs&quot;</code></td><td>Analyze objective outputs.</td></tr>
+<tr><td><code>&quot;cons&quot;</code></td><td>Analyze constraint outputs.</td></tr>
+</tbody></table>
+<p>Use <code>index</code> to choose output columns.</p>
+<table>
+<thead><tr><th><code>index</code></th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>&quot;all&quot;</code></td><td>Analyze all columns in the selected output block.</td></tr>
+<tr><td><code>0</code></td><td>Analyze only the first output column.</td></tr>
+<tr><td><code>[0, 2]</code></td><td>Analyze selected output columns.</td></tr>
+</tbody></table>
+<p>This example has two objective columns and analyzes only the second one.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.analysis import RBDFAST
+from UQPyL.doe import LHS
+from UQPyL.problem import Problem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    first = X[:, 0] ** 2
+    second = X[:, 1] ** 2
+    return np.column_stack([first, second])
+
+
+problem = Problem(nInput=2, nObj=2, lb=-1.0, ub=1.0, objFunc=objFunc, optType=[&quot;min&quot;, &quot;min&quot;], xLabels=[&quot;x1&quot;, &quot;x2&quot;])
+
+X = LHS(&quot;classic&quot;).sample(problem, nSamples=128, seed=123)
+Y = problem.evaluate(X).objs
+
+result = RBDFAST(verboseFlag=False).analyze(problem, X, Y=Y, target=&quot;objs&quot;, index=1)
+
+print(result.getMetric(&quot;S1&quot;).rowLabels)
+print(result.getMetric(&quot;S1&quot;).values)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[&#x27;obj1&#x27;]
+[[0.0092 0.9801]]</code></pre>
+<p>The row label is <code>obj1</code> because the analyzed result contains one selected output column. The selected column is the original second objective.</p>
+<h2 id="use-verbose-output">Use Verbose Output</h2>
+<p>Set <code>verboseFlag=True</code> when you want a compact runtime trace.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.analysis import RBDFAST
+from UQPyL.doe import LHS
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    y = X[:, 0] ** 2 + 0.2 * X[:, 1] ** 2
+    return y.reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, lb=-1.0, ub=1.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;WeightedSphere2D&quot;, xLabels=[&quot;x1&quot;, &quot;x2&quot;])
+
+X = LHS(&quot;classic&quot;).sample(problem, nSamples=64, seed=123)
+result = RBDFAST(verboseFlag=True).analyze(problem, X)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">Analysis: RBDFAST
+Problem: WeightedSphere2D
+nInput: 2
+nOutput: 1
+params: {&#x27;M&#x27;: 4}
+Analysis finished
+runtime: 0.001s
+[S1]
+obj1: x1=9.3350e-01  x2=1.0117e-01</code></pre>
+<p>Use <code>verboseFlag=False</code> in scripts where you only need the result object.</p>
+<h2 id="read-anaresult">Read <code>AnaResult</code></h2>
+<p>Every analysis method returns an <code>AnaResult</code>.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.analysis import RBDFAST
+from UQPyL.doe import LHS
+from UQPyL.problem import Problem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    y = X[:, 0] ** 2 + 0.2 * X[:, 1] ** 2
+    return y.reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, lb=-1.0, ub=1.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;WeightedSphere2D&quot;, xLabels=[&quot;x1&quot;, &quot;x2&quot;])
+
+X = LHS(&quot;classic&quot;).sample(problem, nSamples=256, seed=123)
+Y = problem.evaluate(X).objs
+result = RBDFAST(verboseFlag=False).analyze(problem, X, Y=Y)
+
+metric = result.getMetric(&quot;S1&quot;)
+
+print(result.summary()[&quot;metric_names&quot;])
+print(metric.name)
+print(metric.values)
+print(metric.rowLabels)
+print(metric.colLabels)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[&#x27;S1&#x27;]
+S1
+[[0.951  0.0475]]
+[&#x27;obj1&#x27;]
+[&#x27;x1&#x27;, &#x27;x2&#x27;]</code></pre>
+<p><code>AnaResult</code> groups all metrics from one analysis run.</p>
+<table>
+<thead><tr><th>Field or method</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>result.method</code></td><td>Analysis method name, such as <code>&quot;RBDFAST&quot;</code> or <code>&quot;Sobol&quot;</code>.</td></tr>
+<tr><td><code>result.target</code></td><td>The analyzed output block, such as <code>&quot;objs&quot;</code> or <code>&quot;cons&quot;</code>.</td></tr>
+<tr><td><code>result.metricNames</code></td><td>Names of available metrics.</td></tr>
+<tr><td><code>result.getMetric(&quot;S1&quot;)</code></td><td>Return one <code>AnaMetric</code>.</td></tr>
+<tr><td><code>result[&quot;S1&quot;]</code></td><td>Shortcut for <code>result.getMetric(&quot;S1&quot;)</code>.</td></tr>
+<tr><td><code>result.X</code></td><td>Recorded input matrix.</td></tr>
+<tr><td><code>result.Y</code></td><td>Recorded output matrix.</td></tr>
+<tr><td><code>result.summary()</code></td><td>Compact runtime summary.</td></tr>
+</tbody></table>
+<p><code>AnaMetric</code> stores one matrix.</p>
+<table>
+<thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>metric.name</code></td><td>Metric name, such as <code>S1</code>, <code>ST</code>, or <code>mu_star</code>.</td></tr>
+<tr><td><code>metric.values</code></td><td>Numeric matrix. Rows are outputs; columns are variables or variable pairs.</td></tr>
+<tr><td><code>metric.rowLabels</code></td><td>Output labels, such as <code>obj1</code> or <code>con1</code>.</td></tr>
+<tr><td><code>metric.colLabels</code></td><td>Input labels, such as <code>x1</code>, <code>rain</code>, or <code>soil</code>.</td></tr>
+<tr><td><code>metric.colDim</code></td><td>Column type. <code>decsDim1</code> means one input per column; <code>decsDim2</code> means input pairs.</td></tr>
+</tbody></table>
+<h2 id="read-a-saved-sqlite-result">Read a Saved SQLite Result</h2>
+<p>Set <code>saveFlag=True</code> to save a sqlite file under <code>Result/</code>.</p>
+<pre><code class="language-python">from pathlib import Path
+
+import numpy as np
+
+from UQPyL.analysis import RBDFAST
+from UQPyL.analysis.runtime import AnaReader
+from UQPyL.doe import LHS
+from UQPyL.problem import Sphere
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+problem = Sphere(nInput=3, ub=1.0, lb=-1.0)
+X = LHS(&quot;classic&quot;).sample(problem, nSamples=64, seed=123)
+Y = problem.evaluate(X).objs
+
+resultDir = Path(&quot;Result&quot;)
+before = set(resultDir.glob(&quot;*.sqlite3&quot;)) if resultDir.exists() else set()
+
+RBDFAST(verboseFlag=False, logFlag=False, saveFlag=True).analyze(problem, X, Y=Y)
+
+after = set(resultDir.glob(&quot;*.sqlite3&quot;))
+dbPath = sorted(after - before)[0]
+
+with AnaReader(dbPath) as reader:
+    summary = reader.get_run_summary()
+    params = reader.get_run_params()
+    metric = reader.get_metric(&quot;S1&quot;)
+    loaded = reader.load_result()
+
+print(dbPath.as_posix())
+print(summary[&quot;method&quot;], summary[&quot;problem_name&quot;], summary[&quot;target&quot;])
+print(summary[&quot;metric_names&quot;])
+print(params[&quot;M&quot;])
+print(metric.values)
+print(loaded.X.shape, loaded.Y.shape)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">Result/rbdfast_Sphere_YYYYMMDD_HHMM_xxxx.sqlite3
+RBDFAST Sphere objs
+[&#x27;S1&#x27;]
+4
+[[0.1853 0.2958 0.3061]]
+(64, 3) (64, 1)</code></pre>
+<p>If you already know the sqlite path, use only the reader part:</p>
+<pre><code class="language-text">from UQPyL.analysis.runtime import AnaReader
+
+dbPath = &quot;Result/rbdfast_Sphere_YYYYMMDD_HHMM_xxxx.sqlite3&quot;
+
+with AnaReader(dbPath) as reader:
+    summary = reader.get_run_summary()
+    result = reader.load_result()</code></pre>
+<p>Saved runs include a serialized problem payload. If you define <code>objFunc</code> interactively inside a notebook cell or temporary script, Python may not be able to pickle it. For persistent sqlite runs, prefer importable problem classes or objective functions defined in importable modules.</p>
+<h2 id="interpret-common-metrics">Interpret Common Metrics</h2>
+<p>Metric availability depends on the method.</p>
+<table>
+<thead><tr><th>Metric</th><th>Produced by</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>S1</code></td><td><code>Sobol</code>, <code>FAST</code>, <code>RBDFAST</code>, <code>RSA</code>, <code>DeltaTest</code>, <code>MARS</code></td><td>First-order or method-specific single-variable contribution. Larger usually means more important.</td></tr>
+<tr><td><code>S1_norm</code></td><td><code>Sobol</code>, <code>FAST</code>, <code>RSA</code>, <code>DeltaTest</code>, <code>Morris</code>, <code>MARS</code></td><td>Row-normalized contribution. Useful for ranking variables within one output.</td></tr>
+<tr><td><code>ST</code></td><td><code>Sobol</code>, <code>FAST</code></td><td>Total-order contribution, including interactions with other variables.</td></tr>
+<tr><td><code>ST_norm</code></td><td><code>Sobol</code>, <code>FAST</code></td><td>Row-normalized total-order contribution.</td></tr>
+<tr><td><code>S2</code></td><td><code>Sobol</code> with <code>secondOrder=True</code></td><td>Pairwise second-order contribution. Columns are input pairs.</td></tr>
+<tr><td><code>mu</code></td><td><code>Morris</code></td><td>Mean elementary effect. Sign can indicate direction.</td></tr>
+<tr><td><code>mu_star</code></td><td><code>Morris</code></td><td>Mean absolute elementary effect. Use this for Morris variable ranking.</td></tr>
+<tr><td><code>sigma</code></td><td><code>Morris</code></td><td>Spread of elementary effects. Larger values suggest nonlinear effects or interactions.</td></tr>
+</tbody></table>
+<p>Use metric magnitudes as rankings, not as exact physical constants. Sensitivity estimates depend on the sampled input ranges in <code>problem.lb</code> and <code>problem.ub</code>.</p>
+<h2 id="common-mistakes">Common Mistakes</h2>
+<table>
+<thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>Passing <code>Sobol</code>, <code>FAST</code>, or <code>Morris</code> samples without <code>meta</code></td><td>The method cannot interpret the row structure.</td><td>Use <code>X, meta = sampler.sampleWithMeta(...)</code> and pass <code>meta=meta</code>.</td></tr>
+<tr><td>Generating <code>X</code> with one sampler but <code>meta</code> with another</td><td>Results are invalid or validation fails.</td><td>Keep the <code>X</code> and <code>meta</code> returned by the same call.</td></tr>
+<tr><td>Shuffling <code>Y</code> after evaluation</td><td>Inputs and outputs no longer match row by row.</td><td>Keep <code>X[i]</code> aligned with <code>Y[i]</code>.</td></tr>
+<tr><td>Passing a one-dimensional <code>Y</code> with unclear shape</td><td>The method may reshape it, but intent is less clear.</td><td>Prefer <code>Y</code> with shape <code>(n_samples, n_outputs)</code>.</td></tr>
+<tr><td>Using too few samples</td><td>Rankings can be noisy.</td><td>Start small for smoke tests, then increase sample count for interpretation.</td></tr>
+<tr><td>Comparing sensitivities across different bounds</td><td>Results change because the input uncertainty range changed.</td><td>Document <code>lb</code> and <code>ub</code> with every analysis result.</td></tr>
+<tr><td>Treating <code>S1_norm</code> as an absolute physical contribution</td><td>It is normalized for ranking within one output.</td><td>Use it to compare variables in the same result row.</td></tr>
+<tr><td>Confusing <code>S1</code> and <code>ST</code></td><td>Interactions may be missed.</td><td>If <code>ST</code> is much larger than <code>S1</code>, interactions or nonlinear effects may matter.</td></tr>
+<tr><td>Saving an interactive <code>objFunc</code></td><td>Pickling can fail when <code>saveFlag=True</code>.</td><td>Use importable problem classes or functions for saved sqlite runs.</td></tr>
+</tbody></table>
+<h2 id="next-steps">Next Steps</h2>
+<table>
+<thead><tr><th>Goal</th><th>Read</th></tr></thead>
+<tbody>
+<tr><td>Generate compatible samples</td><td><a href="doe.html">Design of Experiment</a></td></tr>
+<tr><td>Define the evaluated system</td><td><a href="problem.html">Problem</a></td></tr>
+<tr><td>Look up constructors and result fields</td><td><a href="api-analysis.html">Analysis API</a></td></tr>
+<tr><td>See complete workflows</td><td><a href="examples.html">Examples</a></td></tr>
+</tbody></table>
+    </article>
+
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#what-you-need-before-analysis">What You Need Before Analysis</a>
+      <a href="#basic-workflow">Basic Workflow</a>
+      <a href="#understand-x-y-and-meta">Understand `X`, `Y`, and `meta`</a>
+      <a href="#specified-designs-and-free-designs">Specified Designs and Free Designs</a>
+      <a href="#choose-a-method">Choose a Method</a>
+      <a href="#sobol-analysis">Sobol Analysis</a>
+      <a href="#fast-analysis">FAST Analysis</a>
+      <a href="#morris-screening">Morris Screening</a>
+      <a href="#analyze-existing-outputs">Analyze Existing Outputs</a>
+      <a href="#select-targets-and-output-columns">Select Targets and Output Columns</a>
+      <a href="#use-verbose-output">Use Verbose Output</a>
+      <a href="#read-anaresult">Read `AnaResult`</a>
+      <a href="#read-a-saved-sqlite-result">Read a Saved SQLite Result</a>
+      <a href="#interpret-common-metrics">Interpret Common Metrics</a>
+      <a href="#common-mistakes">Common Mistakes</a>
+      <a href="#next-steps">Next Steps</a>
+    </aside>
+  </main>
+  <script src="assets/vendor/prism/prism.min.js"></script>
+  <script src="assets/vendor/prism/prism-python.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

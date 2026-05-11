@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inference - UQPyL</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/vendor/prism/prism.min.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav__inner">
+      <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="UQPyL"></a>
+      <nav class="nav-links" id="site-menu">
+        <span class="nav-drawer-title">UQPyL Docs</span>
+        <a href="quick-start.html">Quick Start</a>
+        <a class="is-active" href="user-guide.html">User Guide</a>
+        <a href="examples.html">Examples</a>
+        <a href="api-reference.html">API Reference</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="#">About Us</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="github-link" href="https://github.com/smasky/UQPyL" aria-label="GitHub" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.85 1.2 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a class="language-pill" href="inference-cn.html" aria-label="Switch language">
+        <span class="is-current">EN</span><span>中文</span>
+      </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <button class="nav-backdrop" type="button" aria-label="Close navigation"></button>
+  </header>
+
+  <main class="article-shell">
+<aside class="doc-sidebar">
+<strong>Documentation</strong>
+<a href="quick-start.html">Quick Start</a>
+<a href="user-guide.html">User Guide</a>
+<a href="problem.html">Problem</a>
+<a href="doe.html">Design of Experiment</a>
+<a href="analysis.html">Sensitivity Analysis</a>
+<a href="surrogate.html">Surrogate Model</a>
+<a class="is-active" href="inference.html">Inference</a>
+<a href="calibration.html">Calibration</a>
+<a href="optimization.html">Optimization</a>
+<span>API Reference</span>
+<a href="api-reference.html">API Overview</a>
+<a href="api-problem.html">Problem API</a>
+<a href="api-doe.html">DOE API</a>
+<a href="api-analysis.html">Analysis API</a>
+<a href="api-surrogate.html">Surrogate API</a>
+<a href="api-inference.html">Inference API</a>
+<a href="api-calibration.html">Calibration API</a>
+<a href="api-optimization.html">Optimization API</a>
+</aside>
+    <article class="article">
+      <span class="kicker">User Guide</span>
+      <h1>Inference</h1>
+      <p class="subtitle">The inference module runs MCMC-style sampling for scalar Problem instances.</p>
+      <div class="byline">
+        <span class="avatar"></span>
+        <span>UQPyL Team · May 10, 2026 · 5 min read</span>
+      </div>
+
+<p>The <code>inference</code> module runs MCMC-style sampling for scalar <code>Problem</code> instances.</p>
+<p>Use inference when you want to explore likely parameter values rather than find only one optimum. Typical examples include posterior sampling, uncertainty estimation, likelihood-based parameter fitting, or sampling around a scalar model score.</p>
+<p>The core workflow is:</p>
+<pre><code class="language-text">define scalar Problem -&gt; choose sampler -&gt; method.run(problem, gamma=..., seed=...) -&gt; InfResult</code></pre>
+<h2 id="what-inference-needs">What Inference Needs</h2>
+<p>Inference needs a <code>Problem</code> with exactly one output.</p>
+<table>
+<thead><tr><th>Item</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>nInput</code></td><td>Number of parameters to sample.</td></tr>
+<tr><td><code>lb</code>, <code>ub</code></td><td>Lower and upper bounds of each parameter. They can be scalars shared by all variables or vectors with one value per variable.</td></tr>
+<tr><td><code>objFunc</code></td><td>A batched function. It accepts an input matrix <code>X</code> and returns one scalar output per row.</td></tr>
+<tr><td><code>optType</code></td><td><code>&quot;min&quot;</code> or <code>&quot;max&quot;</code>. This tells UQPyL how to orient the objective before converting it to log probability.</td></tr>
+<tr><td><code>conFunc</code>, <code>nCon</code></td><td>Optional constraints. Constraint values <code>&lt;= 0</code> are feasible.</td></tr>
+<tr><td><code>logProbFunc</code></td><td>Optional custom function when the objective is not already the score you want to sample from.</td></tr>
+</tbody></table>
+<p>Inference currently rejects multi-output problems. If you have several objectives, first combine them into one scalar score or use optimization instead.</p>
+<h2 id="basic-workflow">Basic Workflow</h2>
+<p>This example samples a two-parameter distribution implied by:</p>
+<pre><code class="language-text">f(x) = x1^2 + x2^2</code></pre>
+<p>Because this is a minimization problem, smaller objective values become more likely by default.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.inference import MH
+from UQPyL.problem import Problem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, lb=-2.0, ub=2.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;SpherePosterior&quot;)
+method = MH(nChains=3, warmUp=5, maxIters=30, verboseFlag=False, logFlag=False, saveFlag=False)
+result = method.run(problem, gamma=0.2, seed=123)
+
+print(result.decs.shape)
+print(result.objs.shape)
+print(result.logProb.shape)
+print(result.acceptanceRate)
+print(result.bestDecs)
+print(result.bestObjs)
+print(round(result.summary()[&quot;acceptance_rate_mean&quot;], 4))</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(3, 30, 2)
+(3, 30, 1)
+(3, 30)
+[0.5862 0.5517 0.5862]
+[[ 0.2532 -0.222 ]]
+[[0.1134]]
+0.5747</code></pre>
+<p>Read this as:</p>
+<table>
+<thead><tr><th>Output</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>(3, 30, 2)</code></td><td>Three chains, thirty stored draws per chain, two parameters per draw.</td></tr>
+<tr><td><code>(3, 30, 1)</code></td><td>The same chain/draw table, with one objective value per draw.</td></tr>
+<tr><td><code>acceptanceRate</code></td><td>One acceptance rate per chain.</td></tr>
+<tr><td><code>bestDecs</code></td><td>The sampled parameter vector with the best scalar score.</td></tr>
+<tr><td><code>bestObjs</code></td><td>The corresponding objective value in the original problem direction.</td></tr>
+</tbody></table>
+<p>For this toy problem, good samples are near <code>[0, 0]</code>.</p>
+<h2 id="understand-batched-functions">Understand Batched Functions</h2>
+<p><code>objFunc</code> receives a matrix, not one parameter vector at a time.</p>
+<pre><code class="language-text">X.shape = (n_samples, n_input)
+X[0, :] = first parameter vector
+X[1, :] = second parameter vector</code></pre>
+<p>The function should return:</p>
+<pre><code class="language-text">Y.shape = (n_samples, 1)
+Y[0, 0] = output for X[0, :]
+Y[1, 0] = output for X[1, :]</code></pre>
+<p>That is why examples use:</p>
+<pre><code class="language-text">X = np.atleast_2d(X)
+return np.sum(X**2, axis=1, keepdims=True)</code></pre>
+<p><code>np.atleast_2d(X)</code> makes the function work even if UQPyL passes only one row. <code>axis=1</code> means &quot;sum across variables for each row&quot;. <code>keepdims=True</code> keeps the result as a two-dimensional column, which is the expected output shape.</p>
+<h2 id="objective-and-log-probability">Objective and Log Probability</h2>
+<p>By default, inference converts the scalar objective to log probability with:</p>
+<pre><code class="language-text">log_prob = -oriented_objective</code></pre>
+<p>The &quot;oriented objective&quot; means UQPyL first applies <code>optType</code>.</p>
+<table>
+<thead><tr><th>Problem direction</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td><code>optType=&quot;min&quot;</code></td><td>Smaller objective values become larger log probabilities.</td></tr>
+<tr><td><code>optType=&quot;max&quot;</code></td><td>Larger original objective values become larger log probabilities after orientation.</td></tr>
+</tbody></table>
+<p>This default is useful when your scalar objective is already a loss, error, negative score, or energy-like value. If your model has a real likelihood or posterior formula, pass <code>logProbFunc</code>.</p>
+<h2 id="use-a-custom-log-probability">Use a Custom Log Probability</h2>
+<p>Use <code>logProbFunc(y, decs=None, cons=None)</code> when the objective output is not the actual log probability.</p>
+<p>In this example, the sampler targets a Gaussian-shaped distribution centered near <code>[0.5, -0.25]</code>. The objective is still evaluated and stored, but the custom log probability controls acceptance.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.inference import MH
+from UQPyL.problem import Problem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+def logProbFunc(y, decs=None, cons=None):
+    decs = np.atleast_2d(decs)
+    target = np.array([0.5, -0.25])
+    return -0.5 * np.sum((decs - target) ** 2, axis=1)
+
+
+problem = Problem(nInput=2, nObj=1, lb=-2.0, ub=2.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;SpherePosterior&quot;)
+method = MH(nChains=3, warmUp=5, maxIters=30, logProbFunc=logProbFunc, verboseFlag=False, logFlag=False, saveFlag=False)
+result = method.run(problem, gamma=0.2, seed=123)
+
+print(result.logProb.shape)
+print(result.bestDecs)
+print(result.logProb[:, -3:])</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(3, 30)
+[[-0.0593  0.2672]]
+[[-0.6783 -0.6783 -1.0424]
+ [-0.3285 -0.0082 -0.1918]
+ [-0.179  -0.0572 -0.7936]]</code></pre>
+<p>The custom function must return one log-probability value per evaluated row. Higher log probability means the proposal is more likely to be accepted.</p>
+<h2 id="choose-an-inference-method">Choose an Inference Method</h2>
+<p>Start simple, then move to stronger samplers if the chains mix poorly.</p>
+<table>
+<thead><tr><th>Method</th><th>Good first use</th></tr></thead>
+<tbody>
+<tr><td><code>MH</code></td><td>Basic random-walk Metropolis-Hastings. Start here for simple scalar problems.</td></tr>
+<tr><td><code>AMH</code></td><td>Adaptive Metropolis-Hastings. Useful when a fixed proposal scale is hard to tune.</td></tr>
+<tr><td><code>MH_Gibbs</code></td><td>Coordinate-wise updates. Useful when changing one variable at a time is more stable.</td></tr>
+<tr><td><code>DEMC</code></td><td>Differential-evolution MCMC. Useful when multiple chains can share information.</td></tr>
+<tr><td><code>DREAM_ZS</code></td><td>DREAM(ZS)-style sampler with archive and adaptive crossover. Useful for harder posterior shapes.</td></tr>
+</tbody></table>
+<p>For constructor parameters, see <a href="api-inference.html">Inference API</a>.</p>
+<p>A compact comparison run looks like this:</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.inference import AMH, DEMC, DREAM_ZS, MH, MH_Gibbs
+from UQPyL.problem import Problem
+
+np.set_printoptions(precision=3, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, lb=-2.0, ub=2.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;SpherePosterior&quot;)
+methods = [
+    MH(nChains=3, warmUp=3, maxIters=12, verboseFlag=False, logFlag=False, saveFlag=False),
+    AMH(nChains=3, warmUp=3, maxIterTimes=12, verboseFlag=False, logFlag=False, saveFlag=False),
+    MH_Gibbs(nChains=3, warmUp=3, maxIters=12, verboseFlag=False, logFlag=False, saveFlag=False),
+    DEMC(nChains=4, warmUp=3, maxIterTimes=12, verboseFlag=False, logFlag=False, saveFlag=False),
+    DREAM_ZS(nChains=4, warmUp=3, maxIters=12, archSize=3, verboseFlag=False, logFlag=False, saveFlag=False),
+]
+
+for method in methods:
+    result = method.run(problem, gamma=0.2, seed=123)
+    print(result.method, result.decs.shape, result.acceptanceRate)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">MH (3, 12, 2) [0.909 0.545 0.727]
+AMH (3, 12, 2) [0.455 0.636 0.818]
+MH-Gibbs (3, 12, 2) [0.545 0.909 0.545]
+DEMC (4, 12, 2) [0.727 0.818 0.727 0.727]
+DREAM-ZS (4, 12, 2) [0.818 1.    1.    1.   ]</code></pre>
+<p>Do not choose a method only because one short run has a higher acceptance rate. Acceptance rate is a diagnostic, not the final quality measure. Also inspect whether chains explore the parameter space and whether summaries are stable under a larger sampling budget.</p>
+<h2 id="set-proposal-scale">Set Proposal Scale</h2>
+<p><code>gamma</code> controls proposal size.</p>
+<table>
+<thead><tr><th><code>gamma</code> form</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>Scalar, such as <code>0.2</code></td><td>Use the same proposal scale for every chain and variable.</td></tr>
+<tr><td>Vector, such as <code>[0.1, 0.2]</code></td><td>Use one proposal scale per input variable.</td></tr>
+<tr><td>Matrix with shape <code>(nChains, nInput)</code></td><td>Use a different per-variable scale for each chain.</td></tr>
+</tbody></table>
+<p>Example with a vector scale:</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.inference import MH
+from UQPyL.problem import Problem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, lb=-2.0, ub=2.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;SpherePosterior&quot;)
+method = MH(nChains=2, warmUp=2, maxIters=10, verboseFlag=False, logFlag=False, saveFlag=False)
+result = method.run(problem, gamma=[0.1, 0.2], seed=123)
+
+print(result.decs.shape)
+print(result.acceptanceRate)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(2, 10, 2)
+[0.8889 0.5556]</code></pre>
+<p>If acceptance is very low, <code>gamma</code> is often too large. If acceptance is very high but chains barely move, <code>gamma</code> may be too small. This is a tuning signal, not a guarantee; always look at the chain values and domain plausibility.</p>
+<h2 id="work-with-constraints">Work With Constraints</h2>
+<p>Constraints use the same convention as optimization:</p>
+<pre><code class="language-text">cons &lt;= 0 means feasible</code></pre>
+<p>During inference, infeasible proposals are hard rejected. The chain stores feasibility in <code>feasibleMask</code>.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.inference import MH
+from UQPyL.problem import Problem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+def conFunc(X):
+    X = np.atleast_2d(X)
+    return (X[:, 0] + X[:, 1] - 0.5).reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, nCon=1, lb=-2.0, ub=2.0, objFunc=objFunc, conFunc=conFunc, optType=&quot;min&quot;, name=&quot;ConstrainedInference&quot;)
+method = MH(nChains=2, warmUp=2, maxIters=10, verboseFlag=False, logFlag=False, saveFlag=False)
+result = method.run(problem, gamma=0.1, seed=123)
+
+print(result.feasibleMask.shape)
+print(result.acceptanceRate)
+print(result.bestFeasible)
+print(result.bestCons)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(2, 10)
+[0.7778 0.7778]
+True
+[[-1.2823]]</code></pre>
+<p>Here <code>bestCons</code> is negative, so the best sampled point is feasible.</p>
+<h2 id="use-verbose-output">Use Verbose Output</h2>
+<p>Set <code>verboseFlag=True</code> to see progress during a run. Use <code>verboseFreq</code> to control how often progress is printed.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.inference import MH
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, lb=-2.0, ub=2.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;SpherePosterior&quot;)
+method = MH(nChains=2, warmUp=2, maxIters=8, verboseFlag=True, verboseFreq=2, logFlag=False, saveFlag=False)
+result = method.run(problem, gamma=0.2, seed=123)</code></pre>
+<p>Example verbose output:</p>
+<pre><code class="language-text">Inference: MH
+Problem: SpherePosterior
+nInput: 2
+nOutput: 1
+maxIters: 8
+MH | iter=0 eval=6 curLogp=-2.0645e+00 accept=1.0000e+00 feasible=1.0000e+00 best=1.2846e-01 time=0.0s
+MH | iter=2 eval=10 curLogp=-1.3276e+00 accept=7.5000e-01 feasible=1.0000e+00 best=1.2846e-01 time=0.0s
+MH | iter=4 eval=14 curLogp=-1.1271e-01 accept=6.2500e-01 feasible=1.0000e+00 best=5.1974e-02 time=0.0s
+MH | iter=6 eval=18 curLogp=-1.1043e+00 accept=5.8333e-01 feasible=1.0000e+00 best=5.1974e-02 time=0.0s
+Inference finished
+  method          : MH
+  status          : finished
+  iterations      : 7
+  evaluations     : 20
+  chains          : 2
+  draws           : 8
+  mean logProb    : -1.0207e+00
+  acceptance mean : 6.4286e-01
+  acceptance min  : 5.7143e-01
+  acceptance max  : 7.1429e-01
+  feasible rate   : 1.0000e+00
+  best value      : 5.1974e-02
+  bestX           : [3.8025e-03, 2.2795e-01]
+  meanX           : [6.8361e-02, -4.4492e-01]
+  stdX            : [5.4821e-01, 7.1938e-01]
+  elapsed         : 0.0s</code></pre>
+<p>The most useful fields during early tuning are <code>accept</code>, <code>feasible</code>, <code>best</code>, <code>meanX</code>, and <code>stdX</code>.</p>
+<h2 id="read-infresult">Read <code>InfResult</code></h2>
+<p><code>method.run()</code> returns an <code>InfResult</code>.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.inference import MH
+from UQPyL.problem import Problem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, lb=-2.0, ub=2.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;SpherePosterior&quot;)
+method = MH(nChains=3, warmUp=5, maxIters=30, verboseFlag=False, logFlag=False, saveFlag=False)
+result = method.run(problem, gamma=0.2, seed=123)
+
+print(result.decs.shape)
+print(result.objs.shape)
+print(result.logProb.shape)
+print(result.accepted.shape)
+print(result.feasibleMask.shape)
+print(result.acceptanceRate)
+print(result.summary())</code></pre>
+<p>Important fields:</p>
+<table>
+<thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>decs</code></td><td>Decision draws with shape <code>(n_chains, draws, n_input)</code>.</td></tr>
+<tr><td><code>objs</code></td><td>Objective values with shape <code>(n_chains, draws, n_output)</code>.</td></tr>
+<tr><td><code>cons</code></td><td>Constraint values, or <code>None</code> for unconstrained problems.</td></tr>
+<tr><td><code>logProb</code></td><td>Log-probability values with shape <code>(n_chains, draws)</code>.</td></tr>
+<tr><td><code>accepted</code></td><td>Boolean mask showing which draws were accepted proposals.</td></tr>
+<tr><td><code>feasibleMask</code></td><td>Boolean feasibility mask.</td></tr>
+<tr><td><code>acceptanceRate</code></td><td>Acceptance rate per chain.</td></tr>
+<tr><td><code>bestDecs</code></td><td>Best sampled parameter vector.</td></tr>
+<tr><td><code>bestObjs</code></td><td>Objective value at <code>bestDecs</code>, reported in the original problem direction.</td></tr>
+<tr><td><code>bestCons</code></td><td>Constraint values at <code>bestDecs</code>, or <code>None</code>.</td></tr>
+<tr><td><code>FEs</code></td><td>Number of function evaluations.</td></tr>
+<tr><td><code>iters</code></td><td>Final iteration count.</td></tr>
+<tr><td><code>history</code></td><td>Runtime history snapshots.</td></tr>
+</tbody></table>
+<p>For example, to compute a simple posterior mean after dropping the first five draws:</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.inference import MH
+from UQPyL.problem import Problem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, lb=-2.0, ub=2.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;SpherePosterior&quot;)
+result = MH(nChains=3, warmUp=5, maxIters=30, verboseFlag=False, logFlag=False, saveFlag=False).run(problem, gamma=0.2, seed=123)
+samples = result.decs[:, 5:, :].reshape(-1, result.nInput)
+print(samples.mean(axis=0))
+print(samples.std(axis=0))</code></pre>
+<p>This reshapes all chains into one sample table. Use a larger warm-up and sampling budget for real inference work.</p>
+<h2 id="read-a-saved-sqlite-result">Read a Saved SQLite Result</h2>
+<p>Set <code>saveFlag=True</code> to save a sqlite result under <code>Result/</code>. Use <code>InfReader</code> to inspect it later.</p>
+<p>For saved examples, prefer benchmark problems such as <code>Sphere</code>. They are easier to serialize than temporary functions typed in an interactive session.</p>
+<pre><code class="language-python">from pathlib import Path
+
+import numpy as np
+
+from UQPyL.inference import InfReader, MH
+from UQPyL.problem import Sphere
+
+np.set_printoptions(precision=4, suppress=True)
+
+problem = Sphere(nInput=2, ub=2.0, lb=-2.0)
+method = MH(nChains=2, warmUp=2, maxIters=10, verboseFlag=False, logFlag=False, saveFlag=True, saveFreq=2)
+result = method.run(problem, gamma=0.2, seed=123)
+
+dbPath = sorted(Path(&quot;Result&quot;).glob(&quot;mh_Sphere_*.sqlite3&quot;))[-1]
+
+with InfReader(dbPath) as reader:
+    summary = reader.get_run_summary()
+    params = reader.get_run_params()
+    snapshots = reader.list_snapshots()
+    members = reader.load_last_snapshot_members()
+    loaded = reader.load_result()
+
+print(dbPath.as_posix())
+print(summary[&quot;method&quot;], summary[&quot;problem_name&quot;])
+print(summary[&quot;final_fes&quot;], summary[&quot;final_iters&quot;])
+print(params[&quot;seed&quot;])
+print(len(snapshots), len(members))
+print(loaded.decs.shape)
+print(loaded.acceptanceRate)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">Result/mh_Sphere_20260510_1840_a780.sqlite3
+MH Sphere
+24 9
+123
+6 2
+(2, 10, 2)
+[0.6667 0.5556]</code></pre>
+<p><code>snapshots</code> are saved runtime checkpoints. <code>members</code> are the chain members stored in the latest checkpoint. <code>loaded</code> is the final <code>InfResult</code>, so you can read it the same way as a result returned directly by <code>run()</code>.</p>
+<h2 id="common-mistakes">Common Mistakes</h2>
+<table>
+<thead><tr><th>Mistake</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>Returning a one-dimensional objective such as <code>(n_samples,)</code>.</td><td>Return a column with shape <code>(n_samples, 1)</code>, for example <code>y.reshape(-1, 1)</code> or <code>keepdims=True</code>.</td></tr>
+<tr><td>Passing a multi-objective problem to inference.</td><td>Combine outputs into one scalar score, or use optimization if you need a Pareto set.</td></tr>
+<tr><td>Forgetting that <code>lb</code> and <code>ub</code> can be scalars or vectors.</td><td>Use scalars when all variables share the same bounds; use vectors when each variable has different bounds.</td></tr>
+<tr><td>Using a very large <code>gamma</code>.</td><td>Reduce <code>gamma</code> when proposals are rejected too often.</td></tr>
+<tr><td>Using a very small <code>gamma</code>.</td><td>Increase <code>gamma</code> when acceptance is high but chains barely move.</td></tr>
+<tr><td>Treating <code>bestDecs</code> as the whole inference result.</td><td>Use the full chains in <code>result.decs</code> for uncertainty summaries.</td></tr>
+<tr><td>Expecting constraints to be soft penalties.</td><td>Inference hard rejects infeasible proposals. Put soft penalties into the objective or <code>logProbFunc</code> if that is what you need.</td></tr>
+<tr><td>Saving runs with locally defined custom functions and then moving code around.</td><td>For long-term saved runs, define problems and functions in importable Python files or use built-in benchmark problems.</td></tr>
+</tbody></table>
+<h2 id="next-steps">Next Steps</h2>
+<table>
+<thead><tr><th>Goal</th><th>Read</th></tr></thead>
+<tbody>
+<tr><td>Look up sampler constructors and result fields</td><td><a href="api-inference.html">Inference API</a></td></tr>
+<tr><td>Define scalar objectives, bounds, and constraints</td><td><a href="problem.html">Problem</a></td></tr>
+<tr><td>Compare optimization and inference workflows</td><td><a href="optimization.html">Optimization</a></td></tr>
+<tr><td>Build calibration workflows around parameter fitting</td><td><a href="calibration.html">Calibration</a></td></tr>
+</tbody></table>
+    </article>
+
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#what-inference-needs">What Inference Needs</a>
+      <a href="#basic-workflow">Basic Workflow</a>
+      <a href="#understand-batched-functions">Understand Batched Functions</a>
+      <a href="#objective-and-log-probability">Objective and Log Probability</a>
+      <a href="#use-a-custom-log-probability">Use a Custom Log Probability</a>
+      <a href="#choose-an-inference-method">Choose an Inference Method</a>
+      <a href="#set-proposal-scale">Set Proposal Scale</a>
+      <a href="#work-with-constraints">Work With Constraints</a>
+      <a href="#use-verbose-output">Use Verbose Output</a>
+      <a href="#read-infresult">Read `InfResult`</a>
+      <a href="#read-a-saved-sqlite-result">Read a Saved SQLite Result</a>
+      <a href="#common-mistakes">Common Mistakes</a>
+      <a href="#next-steps">Next Steps</a>
+    </aside>
+  </main>
+  <script src="assets/vendor/prism/prism.min.js"></script>
+  <script src="assets/vendor/prism/prism-python.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

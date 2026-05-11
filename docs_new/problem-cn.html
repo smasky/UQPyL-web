@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Problem - UQPyL</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/vendor/prism/prism.min.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav__inner">
+      <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="UQPyL"></a>
+      <nav class="nav-links" id="site-menu">
+        <span class="nav-drawer-title">UQPyL Docs</span>
+        <a href="quick-start-cn.html">Quick Start</a>
+        <a class="is-active" href="user-guide-cn.html">User Guide</a>
+        <a href="examples-cn.html">Examples</a>
+        <a href="api-reference-cn.html">API Reference</a>
+        <a href="changelog-cn.html">Changelog</a>
+        <a href="#">About Us</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="github-link" href="https://github.com/smasky/UQPyL" aria-label="GitHub" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.85 1.2 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a class="language-pill" href="problem.html" aria-label="Switch language">
+        <span>EN</span><span class="is-current">中文</span>
+      </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <button class="nav-backdrop" type="button" aria-label="Close navigation"></button>
+  </header>
+
+  <main class="article-shell">
+<aside class="doc-sidebar">
+<strong>Documentation</strong>
+<a href="quick-start-cn.html">Quick Start</a>
+<a href="user-guide-cn.html">User Guide</a>
+<a class="is-active" href="problem-cn.html">Problem</a>
+<a href="doe-cn.html">Design of Experiment</a>
+<a href="analysis-cn.html">Sensitivity Analysis</a>
+<a href="surrogate-cn.html">Surrogate Model</a>
+<a href="inference-cn.html">Inference</a>
+<a href="calibration-cn.html">Calibration</a>
+<a href="optimization-cn.html">Optimization</a>
+<span>API Reference</span>
+<a href="api-reference-cn.html">API Overview</a>
+<a href="api-problem-cn.html">Problem API</a>
+<a href="api-doe-cn.html">DOE API</a>
+<a href="api-analysis-cn.html">Analysis API</a>
+<a href="api-surrogate-cn.html">Surrogate API</a>
+<a href="api-inference-cn.html">Inference API</a>
+<a href="api-calibration-cn.html">Calibration API</a>
+<a href="api-optimization-cn.html">Optimization API</a>
+</aside>
+    <article class="article">
+      <span class="kicker">User Guide</span>
+      <h1>Problem</h1>
+      <p class="subtitle">problem 模块是 UQPyL 的建模核心。采样、分析、优化、推断、校准和代理建模等工作流，都是从一个 Problem 类对象开始的。</p>
+      <div class="byline">
+        <span class="avatar"></span>
+        <span>UQPyL Team · 2026年5月10日 · 5 分钟阅读</span>
+      </div>
+
+<p><code>problem</code> 模块是 UQPyL 的建模核心。采样、分析、优化、推断、校准和代理建模等工作流，都是从一个 <code>Problem</code> 类对象开始的。</p>
+<p>如果你想把自己的数学模型、仿真模型或目标函数接入 UQPyL，这一页就是入口。</p>
+<h2 id="你需要先定义什么">你需要先定义什么</h2>
+<p>大多数用户只需要先回答四个问题：</p>
+<table>
+<thead><tr><th>问题</th><th>对应到哪里</th></tr></thead>
+<tbody>
+<tr><td>输入变量有哪些？</td><td><code>nInput</code>、<code>lb</code>、<code>ub</code>，可选 <code>xLabels</code></td></tr>
+<tr><td>一次模型评估会计算什么？</td><td><code>objFunc</code>、<code>conFunc</code>、<code>simFunc</code> 或 <code>evaluate</code></td></tr>
+<tr><td>目标是最小化还是最大化？</td><td><code>optType</code></td></tr>
+<tr><td>这是普通目标问题，还是带观测的仿真问题？</td><td><code>Problem</code> 或 <code>ModelProblem</code></td></tr>
+</tbody></table>
+<p>普通目标和约束问题用 <code>Problem</code>。如果主要输出是时间序列仿真或多序列仿真，尤其是校准场景，用 <code>ModelProblem</code>。</p>
+<h2 id="从一个简单的-problem-开始">从一个简单的 <code>Problem</code> 开始</h2>
+<p>这个例子定义了一个双变量目标：</p>
+<pre><code class="language-text">f(x) = x1^2 + x2^2</code></pre>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, ub=1.0, lb=-1.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;Sphere2D&quot;)
+
+res = problem.evaluate([[0.2, 0.3]])
+print(res.objs)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[0.13]]</code></pre>
+<p>最重要的契约是：</p>
+<pre><code class="language-text">input X -&gt; objFunc(X) -&gt; objective values</code></pre>
+<h2 id="定义输入空间">定义输入空间</h2>
+<p><code>nInput</code> 表示输入变量个数，<code>lb</code> 和 <code>ub</code> 分别是下界和上界。</p>
+<h3 id="标量边界">标量边界</h3>
+<p>如果所有变量都共享同一个范围，可以直接给标量。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=3, nObj=1, lb=0.0, ub=1.0, objFunc=objFunc)
+
+print(problem.lb)
+print(problem.ub)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[0. 0. 0.]]
+[[1. 1. 1.]]</code></pre>
+<p>这里三个变量都在 <code>[0.0, 1.0]</code> 内。</p>
+<h3 id="按变量分别设边界">按变量分别设边界</h3>
+<p>如果每个变量范围不同，就传列表或 NumPy 数组。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(
+    nInput=3,
+    nObj=1,
+    lb=[0.0, -5.0, 50.0],
+    ub=[1.0, 10.0, 100.0],
+    objFunc=objFunc,
+    xLabels=[&quot;width&quot;, &quot;slope&quot;, &quot;storage&quot;],
+)
+
+print(problem.lb)
+print(problem.ub)
+print(problem.xLabels)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[ 0. -5. 50.]]
+[[  1.  10. 100.]]
+[&#x27;width&#x27;, &#x27;slope&#x27;, &#x27;storage&#x27;]</code></pre>
+<p>可以把它理解成：</p>
+<table>
+<thead><tr><th>变量</th><th>下界</th><th>上界</th></tr></thead>
+<tbody>
+<tr><td><code>width</code></td><td><code>0.0</code></td><td><code>1.0</code></td></tr>
+<tr><td><code>slope</code></td><td><code>-5.0</code></td><td><code>10.0</code></td></tr>
+<tr><td><code>storage</code></td><td><code>50.0</code></td><td><code>100.0</code></td></tr>
+</tbody></table>
+<h2 id="理解批量评估">理解批量评估</h2>
+<p>UQPyL 通常一次会评估很多候选点，所以函数一般都要接受表格形式的 <code>X</code>。</p>
+<table>
+<thead><tr><th>形状</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>(n_samples, n_input)</code></td><td>一批输入样本</td></tr>
+<tr><td><code>X</code> 的一行</td><td>一个候选输入向量</td></tr>
+<tr><td><code>X</code> 的一列</td><td>一个输入变量</td></tr>
+</tbody></table>
+<p>例如：</p>
+<pre><code class="language-python">import numpy as np
+
+
+single_x = np.array([0.2, 0.3])
+batch_x = np.array([
+    [0.2, 0.3],
+    [0.5, 0.1],
+    [0.0, 1.0],
+])
+
+print(np.atleast_2d(single_x).shape)
+print(np.atleast_2d(batch_x).shape)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(1, 2)
+(3, 2)</code></pre>
+<p><code>np.atleast_2d(X)</code> 很有用，因为无论你传单个样本还是一批样本，都会变成统一的二维表。</p>
+<p>做完 <code>X = np.atleast_2d(X)</code> 之后：</p>
+<table>
+<thead><tr><th>表达式</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>X[:, 0]</code></td><td>所有样本的第一个变量</td></tr>
+<tr><td><code>X[:, 1]</code></td><td>所有样本的第二个变量</td></tr>
+<tr><td><code>X.shape[0]</code></td><td>样本数</td></tr>
+<tr><td><code>reshape(-1, 1)</code></td><td>转成一列输出</td></tr>
+<tr><td><code>keepdims=True</code></td><td>让 NumPy 规约结果保持列形状</td></tr>
+</tbody></table>
+<h2 id="编写目标函数">编写目标函数</h2>
+<h3 id="单目标">单目标</h3>
+<p>单目标时，返回形状应为 <code>(n_samples, 1)</code>。</p>
+<pre><code class="language-python">import numpy as np
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    y = X[:, 0] ** 2 + X[:, 1] ** 2
+    return y.reshape(-1, 1)
+
+
+print(objFunc([0.2, 0.3]))
+print(objFunc([[0.2, 0.3], [0.5, 0.1]]))</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[0.13]]
+[[0.13]
+ [0.26]]</code></pre>
+<h3 id="多目标">多目标</h3>
+<p>多目标时，每个目标占一列。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    f1 = np.sum(X**2, axis=1)
+    f2 = np.sum((X - 0.5) ** 2, axis=1)
+    return np.vstack([f1, f2]).T
+
+
+problem = Problem(nInput=2, nObj=2, ub=1.0, lb=0.0, objFunc=objFunc, optType=[&quot;min&quot;, &quot;min&quot;])
+
+print(problem.evaluate([[0.2, 0.3], [0.5, 0.1]]).objs)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[0.13 0.13]
+ [0.26 0.16]]</code></pre>
+<p>第一行输出属于第一行输入，第二行输出属于第二行输入。</p>
+<h2 id="编写约束函数">编写约束函数</h2>
+<p>如果问题有约束，用 <code>conFunc</code>。约束满足的判定规则是：</p>
+<pre><code class="language-text">cons &lt;= 0</code></pre>
+<p>这个例子表示 <code>x1 + x2 &lt;= 1.0</code>。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+def conFunc(X):
+    X = np.atleast_2d(X)
+    return (X[:, 0] + X[:, 1] - 1.0).reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, nCon=1, ub=1.0, lb=0.0, objFunc=objFunc, conFunc=conFunc)
+
+res = problem.evaluate([[0.2, 0.3], [0.8, 0.4]])
+print(res.objs)
+print(res.cons)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[0.13]
+ [0.8 ]]
+[[-0.5]
+ [ 0.2]]</code></pre>
+<p>第一行是可行的，因为 <code>-0.5 &lt;= 0</code>；第二行不可行，因为 <code>0.2 &gt; 0</code>。</p>
+<p>如果有两个约束，就返回两列：</p>
+<pre><code class="language-python">def conFunc(X):
+    X = np.atleast_2d(X)
+    c1 = X[:, 0] + X[:, 1] - 1.0
+    c2 = 0.2 - X[:, 0]
+    return np.vstack([c1, c2]).T</code></pre>
+<p>这里 <code>c1 &lt;= 0</code> 表示 <code>x1 + x2 &lt;= 1.0</code>，<code>c2 &lt;= 0</code> 表示 <code>x1 &gt;= 0.2</code>。</p>
+<h2 id="检查返回形状">检查返回形状</h2>
+<p>UQPyL 期望这些函数返回如下形状：</p>
+<table>
+<thead><tr><th>函数</th><th>输入形状</th><th>返回形状</th></tr></thead>
+<tbody>
+<tr><td>单目标 <code>objFunc(X)</code></td><td><code>(n_samples, n_input)</code></td><td><code>(n_samples, 1)</code></td></tr>
+<tr><td>双目标 <code>objFunc(X)</code></td><td><code>(n_samples, n_input)</code></td><td><code>(n_samples, 2)</code></td></tr>
+<tr><td>单约束 <code>conFunc(X)</code></td><td><code>(n_samples, n_input)</code></td><td><code>(n_samples, 1)</code></td></tr>
+<tr><td>仿真模型 <code>simFunc(X)</code></td><td><code>(n_samples, n_input)</code></td><td><code>(n_samples, n_time, n_series)</code></td></tr>
+</tbody></table>
+<p>常见形状错误：</p>
+<table>
+<thead><tr><th>错误</th><th>为什么会出问题</th><th>修法</th></tr></thead>
+<tbody>
+<tr><td>返回 <code>0.13</code></td><td>这是标量，不是按样本逐行返回。</td><td>返回 <code>[[0.13]]</code>。</td></tr>
+<tr><td>返回 <code>(n_samples,)</code></td><td>这是扁平向量，不是列矩阵。</td><td>用 <code>reshape(-1, 1)</code> 或 <code>keepdims=True</code>。</td></tr>
+<tr><td>把 <code>X[0]</code> 当成第一个变量</td><td><code>X[0]</code> 是第一行，不是第一列。</td><td>用 <code>X[:, 0]</code>。</td></tr>
+<tr><td>忘记 <code>np.atleast_2d(X)</code></td><td>单样本和批量输入行为会不一致。</td><td>一开始就写 <code>X = np.atleast_2d(X)</code>。</td></tr>
+</tbody></table>
+<h2 id="使用-evaluate">使用 <code>evaluate()</code></h2>
+<p><code>problem.evaluate(X)</code> 返回的是 <code>Eval</code> 对象。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+def conFunc(X):
+    X = np.atleast_2d(X)
+    return (X[:, 0] + X[:, 1] - 1.0).reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, nCon=1, ub=1.0, lb=0.0, objFunc=objFunc, conFunc=conFunc)
+res = problem.evaluate([[0.2, 0.3], [0.8, 0.4]])
+
+print(res.objs)
+print(res.cons)</code></pre>
+<table>
+<thead><tr><th>字段</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>objs</code></td><td>目标值；如果没请求则为 <code>None</code>。</td></tr>
+<tr><td><code>cons</code></td><td>约束值；如果没有或未请求则为 <code>None</code>。</td></tr>
+<tr><td><code>sim</code></td><td><code>ModelProblem</code> 的仿真输出；普通 <code>Problem</code> 一般为 <code>None</code>。</td></tr>
+</tbody></table>
+<p>可以用 <code>target</code> 只请求其中一个输出块。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+def conFunc(X):
+    X = np.atleast_2d(X)
+    return (X[:, 0] + X[:, 1] - 1.0).reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, nCon=1, ub=1.0, lb=0.0, objFunc=objFunc, conFunc=conFunc)
+obj_res = problem.evaluate([[0.2, 0.3]], target=&quot;objs&quot;)
+con_res = problem.evaluate([[0.2, 0.3]], target=&quot;cons&quot;)
+
+print(obj_res.objs)
+print(obj_res.cons)
+print(con_res.objs)
+print(con_res.cons)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[0.13]]
+None
+None
+[[-0.5]]</code></pre>
+<h2 id="什么时候用组合式-evaluate">什么时候用组合式 <code>evaluate</code></h2>
+<p>如果目标和约束共享昂贵的中间计算，建议直接写 <code>evaluate</code>。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import Eval, Problem
+
+
+def evaluate(X):
+    X = np.atleast_2d(X)
+    total = np.sum(X, axis=1, keepdims=True)
+    return Eval(objs=total**2, cons=total - 1.0)
+
+
+problem = Problem(nInput=2, nObj=1, nCon=1, ub=1.0, lb=0.0, evaluate=evaluate)
+
+res = problem.evaluate([[0.2, 0.3], [0.8, 0.4]])
+print(res.objs)
+print(res.cons)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[0.25]
+ [1.44]]
+[[-0.5]
+ [ 0.2]]</code></pre>
+<p><code>Problem</code> 只接受一种 callable 配置：</p>
+<table>
+<thead><tr><th>配置方式</th><th>适用场景</th></tr></thead>
+<tbody>
+<tr><td><code>objFunc</code></td><td>只有目标，没有约束。</td></tr>
+<tr><td><code>objFunc</code> + <code>conFunc</code></td><td>有目标，也有约束。</td></tr>
+<tr><td><code>evaluate</code></td><td>目标和约束要一起计算。</td></tr>
+</tbody></table>
+<p>不要把 <code>evaluate</code> 和 <code>objFunc</code> / <code>conFunc</code> 混用。</p>
+<h2 id="使用单样本函数">使用单样本函数</h2>
+<p>如果你觉得写 batched 函数不自然，可以写单样本函数，然后用 <code>singleFunc</code> 包装。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import Problem, singleFunc
+
+
+@singleFunc
+def objFunc(x):
+    return float(np.sum(x**2))
+
+
+problem = Problem(nInput=2, nObj=1, ub=1.0, lb=-1.0, objFunc=objFunc)
+
+print(problem.evaluate([[0.2, 0.3], [0.5, 0.1]]).objs)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[0.13]
+ [0.26]]</code></pre>
+<p>如果是目标和约束一起返回，则用 <code>singleEval</code>。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import Eval, Problem, singleEval
+
+
+@singleEval
+def evaluate(x):
+    return Eval(objs=float(np.sum(x**2)), cons=np.array([x[0] + x[1] - 1.0]))
+
+
+problem = Problem(nInput=2, nObj=1, nCon=1, ub=1.0, lb=0.0, evaluate=evaluate)
+
+print(problem.evaluate([[0.2, 0.3], [0.8, 0.4]]).objs)
+print(problem.evaluate([[0.2, 0.3], [0.8, 0.4]]).cons)</code></pre>
+<h2 id="使用变量类型">使用变量类型</h2>
+<p>默认所有变量都是连续变量。整数变量和离散变量通过 <code>varType</code> 指定。</p>
+<table>
+<thead><tr><th>值</th><th>类型</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>0</code></td><td>Continuous</td><td>边界内任意连续值。</td></tr>
+<tr><td><code>1</code></td><td>Integer</td><td>边界内整数值。</td></tr>
+<tr><td><code>2</code></td><td>Discrete</td><td>从 <code>varSet</code> 中映射的离散值。</td></tr>
+</tbody></table>
+<p>离散变量必须配合 <code>varSet</code> 使用。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X, axis=1, keepdims=True)
+
+
+problem = Problem(
+    nInput=3,
+    nObj=1,
+    ub=[1.0, 10.0, 1.0],
+    lb=[0.0, 0.0, 0.0],
+    varType=[0, 1, 2],
+    varSet={2: [0.1, 0.5, 0.9]},
+    objFunc=objFunc,
+)
+
+X = np.array([[0.2, 3.7, 0.8]])
+print(problem.apply_var_type(X))</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[0.2 4.  0.9]]</code></pre>
+<h2 id="使用-modelproblem-处理仿真">使用 <code>ModelProblem</code> 处理仿真</h2>
+<p>如果主要 callable 是仿真模型，就用 <code>ModelProblem</code>。这在校准、时间序列模型、水文模型等场景很常见。</p>
+<p>仿真函数同样接收 batched 输入，它通常返回：</p>
+<pre><code class="language-text">(n_samples, n_time, n_series)</code></pre>
+<p>下面这个例子有两个参数、两个时刻、一个仿真序列。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import ModelProblem
+
+
+obs = np.array([[1.0], [2.0]])
+
+
+def simFunc(X):
+    X = np.atleast_2d(X)
+    sim = np.zeros((X.shape[0], 2, 1))
+    sim[:, 0, 0] = X[:, 0]
+    sim[:, 1, 0] = X[:, 1]
+    return sim
+
+
+problem = ModelProblem(nInput=2, ub=3.0, lb=0.0, simFunc=simFunc, obs=obs, simLabels=[&quot;Q&quot;], name=&quot;ToyModel&quot;)
+
+res = problem.evaluate([[1.0, 2.0], [1.5, 2.5]], target=&quot;sim&quot;)
+print(res.sim.shape)
+print(res.sim)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(2, 2, 1)
+[[[1. ]
+  [2. ]]
+
+ [[1.5]
+  [2.5]]]</code></pre>
+<p>这三个维度分别表示：</p>
+<table>
+<thead><tr><th>下标</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>sim[i, :, :]</code></td><td>第 <code>i</code> 个样本的全部仿真输出</td></tr>
+<tr><td><code>sim[:, t, :]</code></td><td>所有样本在第 <code>t</code> 个时刻的输出</td></tr>
+<tr><td><code>sim[:, :, j]</code></td><td>第 <code>j</code> 个序列在所有样本和时刻上的输出</td></tr>
+</tbody></table>
+<h3 id="用仿真误差构造目标">用仿真误差构造目标</h3>
+<p>如果提供了 <code>obs</code>，那么 <code>objFunc</code> 可以通过 <code>context</code> 访问仿真结果和观测值。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import ModelProblem
+
+
+obs = np.array([[1.0], [2.0]])
+
+
+def simFunc(X):
+    X = np.atleast_2d(X)
+    sim = np.zeros((X.shape[0], 2, 1))
+    sim[:, 0, 0] = X[:, 0]
+    sim[:, 1, 0] = X[:, 1]
+    return sim
+
+
+def objFunc(X, context):
+    err = context.sim - context.obs
+    return np.mean(err**2, axis=(1, 2)).reshape(-1, 1)
+
+
+problem = ModelProblem(nInput=2, nObj=1, ub=3.0, lb=0.0, simFunc=simFunc, objFunc=objFunc, obs=obs, simLabels=[&quot;Q&quot;])
+
+res = problem.evaluate([[1.0, 2.2], [0.0, 0.0]])
+print(res.objs)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[0.02]
+ [2.5 ]]</code></pre>
+<h3 id="modelproblem-检查清单">ModelProblem 检查清单</h3>
+<table>
+<thead><tr><th>检查项</th><th>期望</th></tr></thead>
+<tbody>
+<tr><td><code>obs</code></td><td>二维数组，通常是 <code>(n_time, n_series)</code></td></tr>
+<tr><td><code>mask</code></td><td>与 <code>obs</code> 同形状；<code>True</code> 表示忽略该位置</td></tr>
+<tr><td><code>simFunc(X).shape[0]</code></td><td>必须等于 <code>np.atleast_2d(X).shape[0]</code></td></tr>
+<tr><td><code>simFunc(X).shape[1:]</code></td><td>如果用了观测，应该与 <code>obs.shape</code> 匹配</td></tr>
+<tr><td><code>objFunc(X, context)</code></td><td>返回 <code>(n_samples, n_obj)</code></td></tr>
+</tbody></table>
+<h2 id="核心对象">核心对象</h2>
+<table>
+<thead><tr><th>概念</th><th>作用</th></tr></thead>
+<tbody>
+<tr><td><code>Space</code></td><td>定义输入维度、边界、标签和变量类型。</td></tr>
+<tr><td><code>Problem</code></td><td>定义静态问题的目标和可选约束。</td></tr>
+<tr><td><code>ModelProblem</code></td><td>定义带观测、掩码和仿真上下文的仿真问题。</td></tr>
+<tr><td><code>Eval</code></td><td><code>evaluate()</code> 的标准返回对象。</td></tr>
+<tr><td><code>singleFunc</code></td><td>把单样本目标函数包装成 batched 接口。</td></tr>
+<tr><td><code>singleEval</code></td><td>把单样本组合评估函数包装成 batched 接口。</td></tr>
+</tbody></table>
+<h2 id="常见错误">常见错误</h2>
+<table>
+<thead><tr><th>错误</th><th>会发生什么</th><th>修法</th></tr></thead>
+<tbody>
+<tr><td>目标函数返回 <code>(n_samples,)</code></td><td>下游方法通常希望读到二维目标表，可能报错或解释错形状。</td><td>返回 <code>(n_samples, n_obj)</code>，例如 <code>y.reshape(-1, 1)</code> 或 <code>keepdims=True</code>。</td></tr>
+<tr><td><code>objFunc</code> 只按单样本写，却直接接收 batched <code>X</code></td><td>单个样本能跑，多行样本就坏。</td><td>用 <code>np.atleast_2d(X)</code> 并按行计算，或者用 <code>@singleFunc</code> 包装。</td></tr>
+<tr><td>仍然写 <code>res[&quot;objs&quot;]</code> 这种字典式访问</td><td><code>Problem.evaluate()</code> 返回的是 <code>Eval</code>，不是字典。</td><td>用 <code>res.objs</code>、<code>res.cons</code> 和 <code>res.sim</code>。</td></tr>
+<tr><td>本来每个变量范围不同，却把 <code>lb</code>、<code>ub</code> 写成标量</td><td>所有变量会共享同一组边界。</td><td>用向量形式，例如 <code>lb=[0.0, -5.0]</code>、<code>ub=[1.0, 10.0]</code>。</td></tr>
+<tr><td>把约束符号写反</td><td>可行和不可行会被颠倒。</td><td>记住规则是 <code>cons &lt;= 0</code> 才可行。</td></tr>
+<tr><td><code>nCon=1</code>，但没有返回约束值</td><td>需要约束信息的方法无法判断可行性。</td><td>提供 <code>conFunc</code>，或在组合式 <code>evaluate()</code> 里返回 <code>Eval(cons=...)</code>。</td></tr>
+<tr><td><code>ModelProblem</code> 的 <code>simFunc(X)</code> 返回 <code>(n_time, n_series)</code></td><td>校准期望每个输入样本都有一份仿真结果。</td><td>返回 <code>(n_samples, n_time, n_series)</code>。</td></tr>
+<tr><td>把需要参与计算的观测位置设成 <code>mask=True</code></td><td>这些位置会被忽略。</td><td>只有缺失值或明确想忽略的位置才设 <code>True</code>。</td></tr>
+<tr><td><code>optType</code> 写反</td><td>优化和推断内部会把目标方向理解错。</td><td>损失/误差用 <code>&quot;min&quot;</code>，收益/分数用 <code>&quot;max&quot;</code>。</td></tr>
+</tbody></table>
+<h2 id="基准问题">基准问题</h2>
+<p>UQPyL 在 <code>UQPyL.problem</code> 下内置了一些 benchmark problem。</p>
+<table>
+<thead><tr><th>类型</th><th>例子</th></tr></thead>
+<tbody>
+<tr><td>单目标</td><td><code>Sphere</code>、<code>Ackley</code>、<code>Rosenbrock</code>、<code>Rastrigin</code>、<code>Griewank</code>、<code>Trid</code></td></tr>
+<tr><td>带约束单目标</td><td><code>RosenbrockWithCon</code></td></tr>
+<tr><td>多目标</td><td><code>ZDT1</code>、<code>ZDT2</code>、<code>ZDT3</code>、<code>ZDT4</code>、<code>ZDT6</code>、<code>DTLZ1</code>-<code>DTLZ7</code></td></tr>
+</tbody></table>
+<pre><code class="language-python">from UQPyL.problem import Sphere, ZDT1
+
+
+sphere = Sphere(nInput=10)
+zdt1 = ZDT1(nInput=5)
+
+print(sphere.evaluate([[0.0] * 10]).objs)
+print(zdt1.evaluate([[0.5] * 5]).objs)</code></pre>
+<h2 id="下一步">下一步</h2>
+<table>
+<thead><tr><th>目标</th><th>阅读</th></tr></thead>
+<tbody>
+<tr><td>查构造参数</td><td><a href="api-problem-cn.html">Problem API</a></td></tr>
+<tr><td>从问题对象生成样本</td><td><a href="doe-cn.html">Design of Experiment</a></td></tr>
+<tr><td>查看完整工作流示例</td><td><a href="examples-cn.html">Examples</a></td></tr>
+</tbody></table>
+    </article>
+
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#你需要先定义什么">你需要先定义什么</a>
+      <a href="#从一个简单的-problem-开始">从一个简单的 `Problem` 开始</a>
+      <a href="#定义输入空间">定义输入空间</a>
+      <a href="#理解批量评估">理解批量评估</a>
+      <a href="#编写目标函数">编写目标函数</a>
+      <a href="#编写约束函数">编写约束函数</a>
+      <a href="#检查返回形状">检查返回形状</a>
+      <a href="#使用-evaluate">使用 `evaluate()`</a>
+      <a href="#什么时候用组合式-evaluate">什么时候用组合式 `evaluate`</a>
+      <a href="#使用单样本函数">使用单样本函数</a>
+      <a href="#使用变量类型">使用变量类型</a>
+      <a href="#使用-modelproblem-处理仿真">使用 `ModelProblem` 处理仿真</a>
+      <a href="#核心对象">核心对象</a>
+      <a href="#常见错误">常见错误</a>
+      <a href="#基准问题">基准问题</a>
+      <a href="#下一步">下一步</a>
+    </aside>
+  </main>
+  <script src="assets/vendor/prism/prism.min.js"></script>
+  <script src="assets/vendor/prism/prism-python.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

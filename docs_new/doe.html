@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design of Experiment - UQPyL</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/vendor/prism/prism.min.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav__inner">
+      <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="UQPyL"></a>
+      <nav class="nav-links" id="site-menu">
+        <span class="nav-drawer-title">UQPyL Docs</span>
+        <a href="quick-start.html">Quick Start</a>
+        <a class="is-active" href="user-guide.html">User Guide</a>
+        <a href="examples.html">Examples</a>
+        <a href="api-reference.html">API Reference</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="#">About Us</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="github-link" href="https://github.com/smasky/UQPyL" aria-label="GitHub" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.85 1.2 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a class="language-pill" href="doe-cn.html" aria-label="Switch language">
+        <span class="is-current">EN</span><span>中文</span>
+      </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <button class="nav-backdrop" type="button" aria-label="Close navigation"></button>
+  </header>
+
+  <main class="article-shell">
+<aside class="doc-sidebar">
+<strong>Documentation</strong>
+<a href="quick-start.html">Quick Start</a>
+<a href="user-guide.html">User Guide</a>
+<a href="problem.html">Problem</a>
+<a class="is-active" href="doe.html">Design of Experiment</a>
+<a href="analysis.html">Sensitivity Analysis</a>
+<a href="surrogate.html">Surrogate Model</a>
+<a href="inference.html">Inference</a>
+<a href="calibration.html">Calibration</a>
+<a href="optimization.html">Optimization</a>
+<span>API Reference</span>
+<a href="api-reference.html">API Overview</a>
+<a href="api-problem.html">Problem API</a>
+<a href="api-doe.html">DOE API</a>
+<a href="api-analysis.html">Analysis API</a>
+<a href="api-surrogate.html">Surrogate API</a>
+<a href="api-inference.html">Inference API</a>
+<a href="api-calibration.html">Calibration API</a>
+<a href="api-optimization.html">Optimization API</a>
+</aside>
+    <article class="article">
+      <span class="kicker">User Guide</span>
+      <h1>Design of Experiment</h1>
+      <p class="subtitle">The doe module generates input samples from a Problem or ModelProblem input space.</p>
+      <div class="byline">
+        <span class="avatar"></span>
+        <span>UQPyL Team · May 10, 2026 · 5 min read</span>
+      </div>
+
+<p>The <code>doe</code> module generates input samples from a <code>Problem</code> or <code>ModelProblem</code> input space.</p>
+<p>Use DOE when you need model evaluation points for sensitivity analysis, surrogate training, calibration candidates, plotting, or optimizer initialization.</p>
+<h2 id="what-sampling-does">What Sampling Does</h2>
+<p>A sampler first creates points in unit space, then maps them to the bounds defined by the problem.</p>
+<pre><code class="language-text">unit samples in [0, 1] -&gt; problem.unit_to_space(...) -&gt; samples in [lb, ub]</code></pre>
+<p>For example, if <code>x1 in [0, 10]</code> and <code>x2 in [-1, 1]</code>, the returned sample matrix already uses those real problem bounds.</p>
+<h2 id="basic-workflow">Basic Workflow</h2>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.doe import LHS
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, lb=[0.0, -1.0], ub=[10.0, 1.0], objFunc=objFunc, name=&quot;BoundedSphere&quot;)
+
+X = LHS(&quot;classic&quot;).sample(problem, nSamples=5, seed=123)
+Y = problem.evaluate(X).objs
+
+print(X)
+print(Y.shape)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[ 7.84669     0.1248378 ]
+ [ 4.3518118   0.95595708]
+ [ 1.36470373 -0.97847159]
+ [ 2.44071975 -0.52625128]
+ [ 9.63950912  0.31062976]]
+(5, 1)</code></pre>
+<p><code>X</code> has shape <code>(n_samples, n_input)</code>. <code>Y</code> has shape <code>(n_samples, n_obj)</code>.</p>
+<h2 id="choose-a-sampler">Choose a Sampler</h2>
+<p>Start from the task, not the class name.</p>
+<table>
+<thead><tr><th>Task</th><th>Recommended sampler</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>General model exploration</td><td><code>LHS(&quot;classic&quot;)</code></td><td>Covers each variable range more evenly than plain random sampling.</td></tr>
+<tr><td>Small quick smoke test</td><td><code>Random()</code></td><td>Simple and cheap. Good for checking code paths.</td></tr>
+<tr><td>Grid over a few variables</td><td><code>FFD()</code></td><td>Deterministic full factorial grid. Useful when dimensions and levels are small.</td></tr>
+<tr><td>Low-discrepancy sequence</td><td><code>Sobol()</code></td><td>Useful when you want structured space-filling samples.</td></tr>
+<tr><td>Sobol sensitivity analysis</td><td><code>SaltelliDesign()</code></td><td>Produces the exact design metadata <code>Sobol</code> analysis expects.</td></tr>
+<tr><td>FAST sensitivity analysis</td><td><code>FASTDesign()</code></td><td>Produces the exact design metadata <code>FAST</code> analysis expects.</td></tr>
+<tr><td>Morris screening</td><td><code>MorrisDesign()</code></td><td>Produces Morris trajectories and metadata.</td></tr>
+</tbody></table>
+<p>Practical default: use <code>LHS(&quot;classic&quot;)</code> unless a downstream method explicitly requires a special design.</p>
+<h2 id="how-many-samples">How Many Samples</h2>
+<p>There is no universal sample count. The right number depends on dimension, model cost, and the downstream method.</p>
+<table>
+<thead><tr><th>Goal</th><th>Starting point</th></tr></thead>
+<tbody>
+<tr><td>Smoke test</td><td><code>nSamples = 5</code> to <code>20</code></td></tr>
+<tr><td>Plotting or rough exploration</td><td><code>nSamples = 20</code> to <code>100</code></td></tr>
+<tr><td>Surrogate training</td><td>Start around <code>10 * nInput</code>, then validate on held-out data.</td></tr>
+<tr><td>RBDFAST / RSA / DeltaTest</td><td>Start around <code>100</code> to <code>500</code>, depending on <code>nInput</code>.</td></tr>
+<tr><td>Sobol analysis</td><td>Use <code>SaltelliDesign</code>; choose base <code>N</code> such as <code>128</code>, <code>256</code>, or <code>512</code>.</td></tr>
+<tr><td>FAST analysis</td><td>Use <code>FASTDesign</code>; <code>N</code> must satisfy <code>N &gt; 4 * M^2</code>.</td></tr>
+<tr><td>Morris screening</td><td>Use <code>numTrajectory</code>, often <code>10</code> to <code>50</code> for a first pass.</td></tr>
+</tbody></table>
+<p>For expensive simulations, begin small and increase only after the workflow is correct.</p>
+<h2 id="reproducible-sampling">Reproducible Sampling</h2>
+<p>Pass <code>seed</code> when you need repeatable samples.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.doe import Random
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, lb=0.0, ub=1.0, objFunc=objFunc)
+
+X1 = Random().sample(problem, nSamples=4, seed=42)
+X2 = Random().sample(problem, nSamples=4, seed=42)
+
+print(X1)
+print((X1 == X2).all())</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[0.77395605 0.43887844]
+ [0.85859792 0.69736803]
+ [0.09417735 0.97562235]
+ [0.7611397  0.78606431]]
+True</code></pre>
+<p>Use the same seed for reproducibility. Change the seed when you want a different random design.</p>
+<h2 id="sample-vs-samplewithmeta"><code>sample()</code> vs <code>sampleWithMeta()</code></h2>
+<p>Use <code>sample()</code> when you only need the sample matrix.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.doe import LHS
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, lb=0.0, ub=1.0, objFunc=objFunc)
+
+X = LHS(&quot;classic&quot;).sample(problem, nSamples=6, seed=123)
+print(X.shape)</code></pre>
+<p>Use <code>sampleWithMeta()</code> when a downstream method needs design metadata.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.doe import LHS
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, lb=0.0, ub=1.0, objFunc=objFunc)
+
+X, meta = LHS(&quot;classic&quot;).sampleWithMeta(problem, nSamples=6, seed=123)
+
+print(X.shape)
+print(meta)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(6, 2)
+{&#x27;designType&#x27;: &#x27;lhs&#x27;, &#x27;criterion&#x27;: &#x27;classic&#x27;, &#x27;iterations&#x27;: 5, &#x27;seed&#x27;: 123}</code></pre>
+<p>Metadata records how the design was generated. Some analysis methods require it.</p>
+<h2 id="what-meta-is-for">What <code>meta</code> Is For</h2>
+<p><code>meta</code> is a small dictionary that describes the sampling design. It is not model output. It tells downstream methods how to interpret the rows of <code>X</code>.</p>
+<p>For ordinary sampling, <code>meta</code> is mostly record keeping:</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.doe import LHS
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, lb=0.0, ub=1.0, objFunc=objFunc)
+
+X, meta = LHS(&quot;classic&quot;).sampleWithMeta(problem, nSamples=6, seed=123)
+
+print(meta[&quot;designType&quot;])
+print(meta[&quot;criterion&quot;])
+print(meta[&quot;seed&quot;])</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">lhs
+classic
+123</code></pre>
+<p>For method-specific analysis designs, <code>meta</code> is part of the required input. For example, <code>Sobol</code> needs to know that <code>X</code> came from <code>SaltelliDesign</code>, whether second-order samples were generated, and what base sample size was used.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.analysis import Sobol
+from UQPyL.doe import SaltelliDesign
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return (X[:, 0] + X[:, 1]).reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, lb=0.0, ub=1.0, objFunc=objFunc)
+
+X, meta = SaltelliDesign(secondOrder=False).sampleWithMeta(problem, N=64, seed=123)
+Y = problem.evaluate(X).objs
+
+result = Sobol(verboseFlag=False).analyze(problem, X, Y=Y, meta=meta)
+
+print(meta)
+print(result.metricNames)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">{&#x27;designType&#x27;: &#x27;saltelli&#x27;, &#x27;N&#x27;: 64, &#x27;secondOrder&#x27;: False, &#x27;skipValue&#x27;: 0, &#x27;scramble&#x27;: True, &#x27;blockSize&#x27;: 4, &#x27;seed&#x27;: 123}
+[&#x27;S1&#x27;, &#x27;S1_norm&#x27;, &#x27;ST&#x27;, &#x27;ST_norm&#x27;]</code></pre>
+<p>Rule of thumb:</p>
+<table>
+<thead><tr><th>Situation</th><th>Use <code>meta</code>?</th></tr></thead>
+<tbody>
+<tr><td>You only need <code>X</code> for evaluation, optimization initialization, or surrogate training</td><td>Optional</td></tr>
+<tr><td>You need reproducibility records for a design</td><td>Useful</td></tr>
+<tr><td>You will run <code>Sobol</code>, <code>FAST</code>, or <code>Morris</code> analysis</td><td>Required</td></tr>
+<tr><td>You are not sure whether the downstream method needs metadata</td><td>Use <code>sampleWithMeta()</code> and keep it</td></tr>
+</tbody></table>
+<h2 id="full-factorial-design">Full Factorial Design</h2>
+<p><code>FFD</code> builds a grid. It uses <code>levels</code>, not <code>nSamples</code>.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.doe import FFD
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, lb=[0.0, -1.0], ub=[1.0, 1.0], objFunc=objFunc)
+
+X, meta = FFD().sampleWithMeta(problem, levels=[3, 4])
+
+print(X.shape)
+print(X[:5])
+print(meta[&quot;levels&quot;])</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(12, 2)
+[[ 0.         -1.        ]
+ [ 0.         -0.33333333]
+ [ 0.          0.33333333]
+ [ 0.          1.        ]
+ [ 0.5        -1.        ]]
+[3, 4]</code></pre>
+<p>For two variables with <code>[3, 4]</code> levels, the design contains <code>3 * 4 = 12</code> rows. Full factorial designs grow quickly as dimensions increase.</p>
+<h2 id="designs-for-sensitivity-analysis">Designs for Sensitivity Analysis</h2>
+<p>Some sensitivity methods need special sampling patterns. Use the matching DOE class and keep the returned <code>meta</code>.</p>
+<h3 id="sobol">Sobol</h3>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.analysis import Sobol
+from UQPyL.doe import SaltelliDesign
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    y = X[:, 0] + 0.1 * X[:, 1]
+    return y.reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, lb=0.0, ub=1.0, objFunc=objFunc)
+
+X, meta = SaltelliDesign(secondOrder=False).sampleWithMeta(problem, N=64, seed=123)
+Y = problem.evaluate(X).objs
+result = Sobol(verboseFlag=False).analyze(problem, X, Y=Y, meta=meta)
+
+print(X.shape)
+print(meta[&quot;designType&quot;])
+print(result.metricNames)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(256, 2)
+saltelli
+[&#x27;S1&#x27;, &#x27;S1_norm&#x27;, &#x27;ST&#x27;, &#x27;ST_norm&#x27;]</code></pre>
+<p>For <code>D</code> inputs and base size <code>N</code>, <code>SaltelliDesign(secondOrder=False)</code> returns <code>(D + 2) * N</code> rows.</p>
+<h3 id="fast">FAST</h3>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.doe import FASTDesign
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=3, nObj=1, lb=0.0, ub=1.0, objFunc=objFunc)
+
+X, meta = FASTDesign(M=4).sampleWithMeta(problem, N=256, seed=123)
+
+print(X.shape)
+print(meta[&quot;designType&quot;])
+print(meta[&quot;M&quot;])</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(768, 3)
+fast
+4</code></pre>
+<p>For FAST, <code>N</code> must satisfy <code>N &gt; 4 * M^2</code>. With <code>M=4</code>, use <code>N &gt; 64</code>.</p>
+<h3 id="morris">Morris</h3>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.doe import MorrisDesign
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=3, nObj=1, lb=0.0, ub=1.0, objFunc=objFunc)
+
+X, meta = MorrisDesign(numLevels=4).sampleWithMeta(problem, numTrajectory=5, seed=123)
+
+print(X.shape)
+print(meta[&quot;designType&quot;])
+print(meta[&quot;trajectorySize&quot;])</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(20, 3)
+morris
+4</code></pre>
+<p>For <code>D</code> inputs and <code>numTrajectory</code> trajectories, Morris returns <code>numTrajectory * (D + 1)</code> rows.</p>
+<h2 id="method-matching">Method Matching</h2>
+<table>
+<thead><tr><th>Downstream method</th><th>Use this design</th><th>Keep <code>meta</code>?</th></tr></thead>
+<tbody>
+<tr><td><code>RBDFAST</code></td><td><code>LHS</code>, <code>Random</code>, or another ordinary sample matrix</td><td>Optional</td></tr>
+<tr><td><code>RSA</code></td><td><code>LHS</code>, <code>Random</code>, or another ordinary sample matrix</td><td>Optional</td></tr>
+<tr><td><code>DeltaTest</code></td><td><code>LHS</code>, <code>Random</code>, or another ordinary sample matrix</td><td>Optional</td></tr>
+<tr><td><code>Sobol</code></td><td><code>SaltelliDesign</code></td><td>Required</td></tr>
+<tr><td><code>FAST</code></td><td><code>FASTDesign</code></td><td>Required</td></tr>
+<tr><td><code>Morris</code></td><td><code>MorrisDesign</code></td><td>Required</td></tr>
+</tbody></table>
+<p>If an analysis method expects <code>meta</code>, generate samples with <code>sampleWithMeta()</code> and pass both <code>X</code> and <code>meta</code>.</p>
+<h2 id="common-mistakes">Common Mistakes</h2>
+<table>
+<thead><tr><th>Mistake</th><th>Why it matters</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>Using <code>sample()</code> for Sobol/FAST/Morris analysis</td><td>The analysis method needs design metadata.</td><td>Use <code>sampleWithMeta()</code> and pass <code>meta</code>.</td></tr>
+<tr><td>Treating <code>nSamples</code> as final row count for Saltelli</td><td>Saltelli expands base <code>N</code> into more rows.</td><td>Check <code>X.shape</code> after sampling.</td></tr>
+<tr><td>Using <code>FFD</code> in high dimensions</td><td>Grid size grows as the product of levels.</td><td>Use <code>LHS</code> or <code>Sobol</code> for high-dimensional exploration.</td></tr>
+<tr><td>Forgetting <code>seed</code></td><td>Results change between runs.</td><td>Pass <code>seed</code> for reproducible examples and tests.</td></tr>
+<tr><td>Sampling before checking bounds</td><td>Bad bounds produce bad samples.</td><td>Print <code>problem.lb</code>, <code>problem.ub</code>, and a few sample rows.</td></tr>
+</tbody></table>
+<h2 id="next-steps">Next Steps</h2>
+<table>
+<thead><tr><th>Goal</th><th>Read</th></tr></thead>
+<tbody>
+<tr><td>Look up sampler constructors and metadata fields</td><td><a href="api-doe.html">DOE API</a></td></tr>
+<tr><td>Define input bounds and variable types</td><td><a href="problem.html">Problem</a></td></tr>
+<tr><td>Use samples for sensitivity analysis</td><td><a href="analysis.html">Analysis</a></td></tr>
+<tr><td>Use samples for surrogate training</td><td><a href="surrogate.html">Surrogate Modeling</a></td></tr>
+</tbody></table>
+    </article>
+
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#what-sampling-does">What Sampling Does</a>
+      <a href="#basic-workflow">Basic Workflow</a>
+      <a href="#choose-a-sampler">Choose a Sampler</a>
+      <a href="#how-many-samples">How Many Samples</a>
+      <a href="#reproducible-sampling">Reproducible Sampling</a>
+      <a href="#sample-vs-samplewithmeta">`sample()` vs `sampleWithMeta()`</a>
+      <a href="#what-meta-is-for">What `meta` Is For</a>
+      <a href="#full-factorial-design">Full Factorial Design</a>
+      <a href="#designs-for-sensitivity-analysis">Designs for Sensitivity Analysis</a>
+      <a href="#method-matching">Method Matching</a>
+      <a href="#common-mistakes">Common Mistakes</a>
+      <a href="#next-steps">Next Steps</a>
+    </aside>
+  </main>
+  <script src="assets/vendor/prism/prism.min.js"></script>
+  <script src="assets/vendor/prism/prism-python.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

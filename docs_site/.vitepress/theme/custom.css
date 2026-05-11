@@ -1,0 +1,119 @@
+@import './legacy.css';
+
+#app {
+  min-height: 100vh;
+}
+
+.nav-open .menu-toggle span:nth-child(1) {
+  transform: translateY(5px) rotate(45deg);
+}
+
+.nav-open .menu-toggle span:nth-child(2) {
+  opacity: 0;
+}
+
+.nav-open .menu-toggle span:nth-child(3) {
+  transform: translateY(-5px) rotate(-45deg);
+}
+
+.nav-open {
+  overflow: hidden;
+}
+
+.nav-open .nav-links {
+  transform: translateX(0);
+}
+
+.nav-open .nav-backdrop {
+  display: block;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.article .header-anchor,
+.article .VPBadge {
+  display: none;
+}
+
+.article-content h1:first-of-type {
+  display: none;
+}
+
+.article-content h1:first-of-type + p {
+  margin-top: 0;
+}
+
+.article div[class*='language-'] {
+  position: relative;
+  margin: 30px 0;
+  border: 0;
+  background: transparent;
+}
+
+.article div[class*='language-'] pre {
+  margin: 0;
+  position: relative;
+  max-width: 100%;
+  border: 1px solid #dce5ef;
+  border-radius: 10px;
+  background: #f7fafc !important;
+  color: #18324d;
+  font-family: var(--mono);
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-x: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.article div[class*='language-'] button.copy,
+.article div[class*='language-'] > span.lang {
+  display: none;
+}
+
+.article pre code {
+  display: block;
+  white-space: inherit;
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.article pre[class*='language-'],
+.article div[class*='language-'] pre {
+  padding: 44px 20px 20px;
+}
+
+.article table {
+  font-size: 17px;
+}
+
+.article :not(pre) > code {
+  color: #18324d;
+  background: #f3f7fb;
+  border-radius: 5px;
+  padding: 0.08em 0.22em;
+}
+
+.article table code {
+  font-size: 1em;
+}
+
+.article .line {
+  white-space: inherit;
+}
+
+.article .shiki span {
+  color: var(--shiki-light);
+}
+
+.article .shiki {
+  background: #f7fafc !important;
+}
+
+@media (max-width: 640px) {
+  .article pre[class*='language-'],
+  .article div[class*='language-'] pre {
+    padding: 44px 16px 16px;
+  }
+}

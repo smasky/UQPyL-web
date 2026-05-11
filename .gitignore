@@ -1,0 +1,12 @@
+node_modules/
+**/.vitepress/cache/
+**/.vitepress/.temp/
+**/.vitepress/dist/
+dist/
+build/
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
+*.log

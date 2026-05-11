@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calibration API - UQPyL</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/vendor/prism/prism.min.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav__inner">
+      <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="UQPyL"></a>
+      <nav class="nav-links" id="site-menu">
+        <span class="nav-drawer-title">UQPyL Docs</span>
+        <a href="quick-start.html">Quick Start</a>
+        <a href="user-guide.html">User Guide</a>
+        <a href="examples.html">Examples</a>
+        <a class="is-active" href="api-reference.html">API Reference</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="#">About Us</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="github-link" href="https://github.com/smasky/UQPyL" aria-label="GitHub" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.85 1.2 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a class="language-pill" href="api-calibration-cn.html" aria-label="Switch language">
+        <span class="is-current">EN</span><span>中文</span>
+      </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <button class="nav-backdrop" type="button" aria-label="Close navigation"></button>
+  </header>
+
+  <main class="article-shell">
+<aside class="doc-sidebar">
+<strong>Documentation</strong>
+<a href="quick-start.html">Quick Start</a>
+<a href="user-guide.html">User Guide</a>
+<a href="problem.html">Problem</a>
+<a href="doe.html">Design of Experiment</a>
+<a href="analysis.html">Sensitivity Analysis</a>
+<a href="surrogate.html">Surrogate Model</a>
+<a href="inference.html">Inference</a>
+<a href="calibration.html">Calibration</a>
+<a href="optimization.html">Optimization</a>
+<span>API Reference</span>
+<a href="api-reference.html">API Overview</a>
+<a href="api-problem.html">Problem API</a>
+<a href="api-doe.html">DOE API</a>
+<a href="api-analysis.html">Analysis API</a>
+<a href="api-surrogate.html">Surrogate API</a>
+<a href="api-inference.html">Inference API</a>
+<a class="is-active" href="api-calibration.html">Calibration API</a>
+<a href="api-optimization.html">Optimization API</a>
+</aside>
+    <article class="article">
+      <span class="kicker">API Reference</span>
+      <h1>Calibration API</h1>
+      <p class="subtitle">The calibration module calibrates simulation models represented by ModelProblem.</p>
+      <div class="byline">
+        <span class="avatar"></span>
+        <span>UQPyL Team · May 10, 2026 · 5 min read</span>
+      </div>
+
+<h2 id="uqpyl-calibration"><code>UQPyL.calibration</code></h2>
+<p>The <code>calibration</code> module calibrates simulation models represented by <code>ModelProblem</code>.</p>
+<h3 id="import">Import</h3>
+<pre><code class="language-python">from UQPyL.calibration import GLUE, SUFI2, ES, IES
+from UQPyL.calibration import CalReader, CalResult</code></pre>
+<h3 id="public-objects">Public Objects</h3>
+<table>
+<thead><tr><th>Object</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td><code>CalibrationABC</code></td><td>Base class for calibration methods.</td></tr>
+<tr><td><code>GLUE</code></td><td>Generalized likelihood uncertainty estimation.</td></tr>
+<tr><td><code>SUFI2</code></td><td>Sequential uncertainty fitting version 2.</td></tr>
+<tr><td><code>ES</code></td><td>Ensemble smoother.</td></tr>
+<tr><td><code>IES</code></td><td>Iterative ensemble smoother.</td></tr>
+<tr><td><code>CalResult</code></td><td>Standard result object returned by calibration runs.</td></tr>
+<tr><td><code>CalHistory</code></td><td>Runtime history stored inside <code>CalResult</code>.</td></tr>
+<tr><td><code>CalReader</code></td><td>Reader for sqlite results saved with <code>saveFlag=True</code>.</td></tr>
+</tbody></table>
+<h2 id="calibration-workflow">Calibration Workflow</h2>
+<p>Calibration methods only accept <code>ModelProblem</code>.</p>
+<pre><code class="language-python">result = method.run(problem, ...)</code></pre>
+<p>The <code>ModelProblem</code> must include:</p>
+<table>
+<thead><tr><th>Requirement</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>simFunc</code></td><td>Batched simulation function.</td></tr>
+<tr><td><code>obs</code></td><td>2D observation array with shape <code>(n_time, n_series)</code>.</td></tr>
+<tr><td><code>mask</code></td><td>Optional boolean mask with the same shape as <code>obs</code>.</td></tr>
+</tbody></table>
+<p><code>problem.simFunc(X)</code> must return simulation output whose first dimension is <code>n_samples</code>. Calibration methods flatten simulations and observations into a shared observation vector for scoring.</p>
+<p>Shared constructor controls:</p>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>verboseFlag</code></td><td>Print final summary when enabled.</td></tr>
+<tr><td><code>verboseFreq</code></td><td>Runtime summary frequency for methods that record iterative history.</td></tr>
+<tr><td><code>saveFlag</code></td><td>Persist final result and artifacts to sqlite.</td></tr>
+<tr><td><code>logFlag</code></td><td>Write a text log when enabled.</td></tr>
+<tr><td><code>metric</code></td><td>Calibration metric name or callable.</td></tr>
+</tbody></table>
+<p>Supported metric names:</p>
+<table>
+<thead><tr><th>Metric</th><th>Better direction</th></tr></thead>
+<tbody>
+<tr><td><code>mse</code></td><td>Lower is better</td></tr>
+<tr><td><code>mae</code></td><td>Lower is better</td></tr>
+<tr><td><code>rmse</code></td><td>Lower is better</td></tr>
+<tr><td><code>nse</code></td><td>Higher is better</td></tr>
+<tr><td><code>r2</code></td><td>Higher is better</td></tr>
+<tr><td><code>pbias</code></td><td>Lower is better</td></tr>
+<tr><td><code>pearson_r</code></td><td>Higher is better</td></tr>
+<tr><td><code>kge</code></td><td>Higher is better</td></tr>
+</tbody></table>
+<p>Example:</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.calibration import GLUE
+from UQPyL.problem import ModelProblem
+
+
+obs = np.array([[1.0], [2.0]])
+
+
+def simFunc(X):
+    X = np.atleast_2d(X)
+    sim = np.zeros((X.shape[0], 2, 1))
+    sim[:, 0, 0] = X[:, 0]
+    sim[:, 1, 0] = X[:, 1]
+    return sim
+
+
+problem = ModelProblem(
+    nInput=2,
+    ub=3.0,
+    lb=0.0,
+    simFunc=simFunc,
+    obs=obs,
+    simLabels=[&quot;Q&quot;],
+)
+
+X = np.array([
+    [1.0, 2.0],
+    [1.0, 2.4],
+    [0.0, 0.0],
+])
+
+result = GLUE(metric=&quot;rmse&quot;, verboseFlag=False).run(problem, X, threshold=0.3)
+print(result.bestDecs)
+print(result.behavioralDecs)</code></pre>
+<h2 id="calresult"><code>CalResult</code></h2>
+<p><code>CalResult</code> is returned by every calibration method.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>runId</code></td><td><code>str</code> or <code>None</code></td><td>Saved run id when <code>saveFlag=True</code>.</td></tr>
+<tr><td><code>method</code></td><td><code>str</code></td><td>Calibration method name.</td></tr>
+<tr><td><code>problemName</code></td><td><code>str</code></td><td>Problem name.</td></tr>
+<tr><td><code>nInput</code></td><td><code>int</code></td><td>Number of input variables.</td></tr>
+<tr><td><code>nTime</code></td><td><code>int</code></td><td>Number of observation time steps.</td></tr>
+<tr><td><code>nSeries</code></td><td><code>int</code></td><td>Number of observation series.</td></tr>
+<tr><td><code>nObs</code></td><td><code>int</code></td><td>Total observation count.</td></tr>
+<tr><td><code>settings</code></td><td><code>dict</code></td><td>Method settings.</td></tr>
+<tr><td><code>runtime</code></td><td><code>float</code></td><td>Runtime in seconds.</td></tr>
+<tr><td><code>createdAt</code></td><td><code>str</code></td><td>Creation timestamp.</td></tr>
+<tr><td><code>obs</code></td><td><code>np.ndarray</code></td><td>Observation array.</td></tr>
+<tr><td><code>mask</code></td><td><code>np.ndarray</code></td><td>Boolean mask array.</td></tr>
+<tr><td><code>simLabels</code></td><td><code>list[str]</code></td><td>Simulation series labels.</td></tr>
+<tr><td><code>bestDecs</code></td><td><code>np.ndarray</code> or <code>None</code></td><td>Best decision variables.</td></tr>
+<tr><td><code>bestSim</code></td><td><code>np.ndarray</code> or <code>None</code></td><td>Simulation output for the best decision.</td></tr>
+<tr><td><code>posteriorDecs</code></td><td><code>np.ndarray</code> or <code>None</code></td><td>Posterior decision ensemble.</td></tr>
+<tr><td><code>posteriorSims</code></td><td><code>np.ndarray</code> or <code>None</code></td><td>Posterior simulation ensemble.</td></tr>
+<tr><td><code>behavioralDecs</code></td><td><code>np.ndarray</code> or <code>None</code></td><td>Behavioral samples retained by GLUE.</td></tr>
+<tr><td><code>behavioralSims</code></td><td><code>np.ndarray</code> or <code>None</code></td><td>Behavioral simulations retained by GLUE.</td></tr>
+<tr><td><code>eliteDecs</code></td><td><code>np.ndarray</code> or <code>None</code></td><td>Elite samples retained by SUFI2.</td></tr>
+<tr><td><code>eliteSims</code></td><td><code>np.ndarray</code> or <code>None</code></td><td>Elite simulations retained by SUFI2.</td></tr>
+<tr><td><code>diagnostics</code></td><td><code>dict</code></td><td>Method diagnostics.</td></tr>
+<tr><td><code>history</code></td><td><code>CalHistory</code></td><td>Iterative metric history.</td></tr>
+<tr><td><code>extra</code></td><td><code>dict</code></td><td>Extra method-specific payload.</td></tr>
+</tbody></table>
+<p>Method:</p>
+<table>
+<thead><tr><th>API</th><th>Returns</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>summary()</code></td><td><code>dict</code></td><td>Compact runtime summary.</td></tr>
+</tbody></table>
+<h2 id="calhistory"><code>CalHistory</code></h2>
+<p><code>CalHistory</code> stores method progress.</p>
+<table>
+<thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>metricsHistory</code></td><td>List of per-iteration metric summaries.</td></tr>
+</tbody></table>
+<h2 id="glue"><code>GLUE</code></h2>
+<p>Generalized likelihood uncertainty estimation.</p>
+<pre><code class="language-python">GLUE(
+    verboseFlag=False,
+    verboseFreq=1,
+    saveFlag=False,
+    logFlag=False,
+    metric=&quot;rmse&quot;,
+)</code></pre>
+<p>Run signature:</p>
+<pre><code class="language-python">result = method.run(problem, X, threshold)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>X</code></td><td>Candidate parameter matrix.</td></tr>
+<tr><td><code>threshold</code></td><td>Behavioral threshold under the configured metric.</td></tr>
+</tbody></table>
+<p>For higher-is-better metrics such as <code>nse</code>, behavioral samples satisfy <code>score &gt;= threshold</code>. For lower-is-better metrics such as <code>rmse</code>, behavioral samples satisfy <code>score &lt;= threshold</code>.</p>
+<p>Recorded outputs:</p>
+<table>
+<thead><tr><th>Output</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>bestDecs</code>, <code>bestSim</code></td><td>Best sample under the configured metric.</td></tr>
+<tr><td><code>behavioralDecs</code>, <code>behavioralSims</code></td><td>Samples passing the threshold.</td></tr>
+<tr><td><code>diagnostics[&quot;scores&quot;]</code></td><td>Scores for all candidate samples.</td></tr>
+<tr><td><code>diagnostics[&quot;behavioralMask&quot;]</code></td><td>Boolean mask for retained samples.</td></tr>
+</tbody></table>
+<h2 id="sufi2"><code>SUFI2</code></h2>
+<p>Sequential uncertainty fitting version 2.</p>
+<pre><code class="language-python">SUFI2(
+    verboseFlag=False,
+    verboseFreq=1,
+    saveFlag=False,
+    logFlag=False,
+    maxIters=1,
+    nSamples=None,
+    metric=&quot;rmse&quot;,
+)</code></pre>
+<p>Run signature:</p>
+<pre><code class="language-python">result = method.run(problem, X=None, eliteSize=5, seed=None)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>X</code></td><td>Optional sample matrix. If omitted, <code>nSamples</code> must be set and samples are generated internally by LHS.</td></tr>
+<tr><td><code>eliteSize</code></td><td>Number of elite samples retained each iteration.</td></tr>
+<tr><td><code>seed</code></td><td>Optional seed used for internally generated samples.</td></tr>
+<tr><td><code>maxIters</code></td><td>Number of SUFI2 iterations.</td></tr>
+<tr><td><code>nSamples</code></td><td>Internal sample count when <code>X</code> is omitted.</td></tr>
+</tbody></table>
+<p>Recorded outputs:</p>
+<table>
+<thead><tr><th>Output</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>bestDecs</code>, <code>bestSim</code></td><td>Best sample from the final iteration.</td></tr>
+<tr><td><code>posteriorDecs</code>, <code>posteriorSims</code></td><td>Final sampled population and simulations.</td></tr>
+<tr><td><code>eliteDecs</code>, <code>eliteSims</code></td><td>Final elite samples and simulations.</td></tr>
+<tr><td><code>diagnostics[&quot;updatedLb&quot;]</code></td><td>Updated lower bounds from elite samples.</td></tr>
+<tr><td><code>diagnostics[&quot;updatedUb&quot;]</code></td><td>Updated upper bounds from elite samples.</td></tr>
+<tr><td><code>diagnostics[&quot;pfactor&quot;]</code></td><td>P-factor from the final elite set.</td></tr>
+<tr><td><code>diagnostics[&quot;rfactor&quot;]</code></td><td>R-factor from the final elite set.</td></tr>
+</tbody></table>
+<h2 id="es"><code>ES</code></h2>
+<p>Single-pass ensemble smoother.</p>
+<pre><code class="language-python">ES(
+    verboseFlag=False,
+    verboseFreq=1,
+    saveFlag=False,
+    logFlag=False,
+    metric=&quot;rmse&quot;,
+)</code></pre>
+<p>Run signature:</p>
+<pre><code class="language-python">result = method.run(problem, X, r=None)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>X</code></td><td>Initial ensemble matrix with shape <code>(n_samples, n_input)</code>.</td></tr>
+<tr><td><code>r</code></td><td>Optional observation error covariance matrix with shape <code>(n_valid_obs, n_valid_obs)</code>. If omitted, zeros are used.</td></tr>
+</tbody></table>
+<p>Recorded outputs:</p>
+<table>
+<thead><tr><th>Output</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>posteriorDecs</code>, <code>posteriorSims</code></td><td>Updated ensemble and simulations.</td></tr>
+<tr><td><code>bestDecs</code>, <code>bestSim</code></td><td>Best posterior member under the configured metric.</td></tr>
+<tr><td><code>diagnostics[&quot;priorMean&quot;]</code></td><td>Prior ensemble mean.</td></tr>
+<tr><td><code>diagnostics[&quot;posteriorMean&quot;]</code></td><td>Posterior ensemble mean.</td></tr>
+<tr><td><code>diagnostics[&quot;scores&quot;]</code></td><td>Posterior scores.</td></tr>
+</tbody></table>
+<h2 id="ies"><code>IES</code></h2>
+<p>Iterative ensemble smoother.</p>
+<pre><code class="language-python">IES(
+    verboseFlag=False,
+    verboseFreq=1,
+    saveFlag=False,
+    logFlag=False,
+    maxIters=5,
+    lam=0.0,
+    metric=&quot;rmse&quot;,
+)</code></pre>
+<p>Run signature:</p>
+<pre><code class="language-python">result = method.run(problem, X, r=None)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>X</code></td><td>Initial ensemble matrix with shape <code>(n_samples, n_input)</code>.</td></tr>
+<tr><td><code>r</code></td><td>Optional observation error covariance matrix with shape <code>(n_valid_obs, n_valid_obs)</code>.</td></tr>
+<tr><td><code>maxIters</code></td><td>Number of smoother iterations.</td></tr>
+<tr><td><code>lam</code></td><td>Diagonal regularization strength added to <code>C_yy + R</code>.</td></tr>
+</tbody></table>
+<p>Recorded outputs are the same shape as <code>ES</code>, with per-iteration summaries in <code>result.history.metricsHistory</code>.</p>
+<h2 id="calreader"><code>CalReader</code></h2>
+<p>Use <code>CalReader</code> to read sqlite results saved with <code>saveFlag=True</code>.</p>
+<pre><code class="language-python">from UQPyL.calibration import CalReader
+
+
+with CalReader(&quot;Result/glue_ToyModel_20260509_1200_0000.sqlite3&quot;) as reader:
+    result = reader.load_result()
+    print(result.summary())</code></pre>
+<table>
+<thead><tr><th>Method</th><th>Returns</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>CalReader.list_runs(result_dir)</code></td><td>table-like data</td><td>List saved calibration runs in a result directory.</td></tr>
+<tr><td><code>get_run()</code></td><td><code>dict</code> or <code>None</code></td><td>Return raw run metadata.</td></tr>
+<tr><td><code>get_run_params()</code></td><td><code>dict</code></td><td>Return stored method parameters.</td></tr>
+<tr><td><code>get_run_summary()</code></td><td><code>dict</code></td><td>Return compact run summary.</td></tr>
+<tr><td><code>get_artifacts()</code></td><td><code>dict</code></td><td>Load saved artifacts.</td></tr>
+<tr><td><code>load_problem()</code></td><td>problem object</td><td>Load the saved <code>ModelProblem</code>.</td></tr>
+<tr><td><code>load_result()</code></td><td><code>CalResult</code></td><td>Load the saved final calibration result.</td></tr>
+<tr><td><code>close()</code></td><td><code>None</code></td><td>Close the sqlite connection.</td></tr>
+</tbody></table>
+    </article>
+
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#uqpyl-calibration">`UQPyL.calibration`</a>
+      <a href="#calibration-workflow">Calibration Workflow</a>
+      <a href="#calresult">`CalResult`</a>
+      <a href="#calhistory">`CalHistory`</a>
+      <a href="#glue">`GLUE`</a>
+      <a href="#sufi2">`SUFI2`</a>
+      <a href="#es">`ES`</a>
+      <a href="#ies">`IES`</a>
+      <a href="#calreader">`CalReader`</a>
+    </aside>
+  </main>
+  <script src="assets/vendor/prism/prism.min.js"></script>
+  <script src="assets/vendor/prism/prism-python.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,303 @@
+.bd-sidebar-primary,
+.bd-header-article {
+  display: none !important;
+}
+
+.bd-container,
+.bd-container .bd-container__inner,
+.bd-main,
+.bd-main .bd-content {
+  max-width: none;
+}
+
+.bd-main .bd-content {
+  display: grid;
+  grid-template-columns: minmax(0, 720px) 220px;
+  gap: 64px;
+  justify-content: center;
+  align-items: start;
+  padding: 64px 32px 96px;
+}
+
+.bd-main .bd-content .bd-article-container {
+  width: 720px;
+  max-width: 720px;
+  padding: 0;
+}
+
+.bd-article {
+  max-width: 720px;
+  padding-top: 0;
+}
+
+.bd-article section#quick-start > h1:first-child {
+  display: none;
+}
+
+.uq-article-hero {
+  margin-bottom: 2.75rem;
+}
+
+.uq-article-kicker {
+  margin-bottom: 1.65rem;
+  color: #184786;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.uq-article-hero h1 {
+  max-width: 720px;
+  margin: 0;
+  color: #242424;
+  font-family: Charter, Georgia, "Times New Roman", serif;
+  font-size: clamp(4.1rem, 8vw, 5.9rem);
+  font-weight: 760;
+  line-height: 0.98;
+  letter-spacing: 0;
+}
+
+.uq-article-subtitle {
+  max-width: 720px;
+  margin: 1rem 0 2.35rem;
+  color: #5d6672;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 1.55rem;
+  line-height: 1.58;
+}
+
+.uq-article-byline {
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+  color: #4b5563;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 0.98rem;
+  line-height: 1.4;
+}
+
+.uq-article-avatar {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: #1f5f9f;
+}
+
+.bd-article > p:first-of-type {
+  color: #5f6875;
+  font-family: var(--pst-font-family-base);
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+.bd-article h2 {
+  margin: 3rem 0 0.9rem;
+  padding-top: 0;
+  border-top: 0;
+  font-size: 1.875rem;
+  line-height: 1.18;
+}
+
+.bd-article h2:first-of-type {
+  margin-top: 3rem;
+}
+
+.bd-article p,
+.bd-article li {
+  font-size: 1.25rem;
+  line-height: 1.78;
+}
+
+.bd-article p {
+  margin: 0 0 1.5rem;
+}
+
+.bd-article div.highlight,
+.bd-article pre.literal-block {
+  margin: 1.875rem 0;
+  border-radius: 10px;
+}
+
+.bd-sidebar-secondary {
+  position: sticky;
+  top: 92px;
+  width: 220px;
+  max-height: calc(100vh - 120px);
+  margin-top: 0;
+  padding: 0 0 0 24px;
+  border: 0 !important;
+  box-shadow: none !important;
+  overflow-y: auto;
+}
+
+.bd-sidebar-secondary::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: #e6e6e6;
+}
+
+.bd-sidebar-secondary,
+.bd-sidebar-secondary * {
+  border: 0 !important;
+  border-left: 0 !important;
+  box-shadow: none !important;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+
+.bd-sidebar-secondary .sidebar-secondary-items {
+  padding: 0 !important;
+  border: 0 !important;
+}
+
+.bd-sidebar-secondary .sidebar-secondary-item {
+  padding: 0 !important;
+}
+
+.bd-sidebar-secondary .tocsection.onthispage {
+  display: block !important;
+  margin: 0 0 0.7rem !important;
+  padding: 0 !important;
+  color: #242424 !important;
+  font-size: 0.92rem !important;
+  font-weight: 800 !important;
+  line-height: 1.25 !important;
+  text-transform: none !important;
+}
+
+.bd-sidebar-secondary .tocsection.onthispage i {
+  display: none !important;
+}
+
+.bd-sidebar-secondary .tocsection.onthispage .fa-solid,
+.bd-sidebar-secondary .tocsection.onthispage .fa-list {
+  display: none !important;
+}
+
+.bd-sidebar-secondary nav.page-toc {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-left: 0 !important;
+  box-shadow: none !important;
+}
+
+.bd-sidebar-secondary ul.section-nav {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-left: 0 !important;
+  box-shadow: none !important;
+}
+
+.bd-sidebar-secondary li.toc-entry {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
+}
+
+.bd-sidebar-secondary li.toc-entry::before {
+  display: none !important;
+}
+
+.bd-sidebar-secondary li.toc-entry > a.nav-link {
+  display: block;
+  margin: 0 !important;
+  padding: 0.31rem 0 !important;
+  border: 0 !important;
+  border-left: 0 !important;
+  box-shadow: none !important;
+  color: #777 !important;
+  font-size: 0.95rem !important;
+  font-weight: 400 !important;
+  line-height: 1.35 !important;
+  text-decoration: none !important;
+}
+
+.bd-sidebar-secondary li.toc-entry > a.nav-link::before,
+.bd-sidebar-secondary li.toc-entry > a.nav-link::after {
+  display: none !important;
+}
+
+.bd-sidebar-secondary li.toc-entry > a.nav-link:hover,
+.bd-sidebar-secondary li.toc-entry > a.nav-link.active {
+  color: #242424 !important;
+  border: 0 !important;
+  border-left: 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .bd-article h2 {
+  border-color: #253247;
+}
+
+html[data-theme="dark"] .bd-sidebar-secondary {
+  border-color: #253247;
+}
+
+@media (max-width: 768px) {
+  .bd-main .bd-content {
+    display: block;
+    padding: 32px 20px 72px;
+  }
+
+  .bd-main .bd-content .bd-article-container {
+    width: auto;
+    max-width: none;
+  }
+
+  .bd-sidebar-secondary {
+    display: none;
+  }
+
+  .bd-article {
+    max-width: none;
+    padding-top: 1.5rem;
+  }
+
+  .uq-article-kicker {
+    margin-bottom: 1.1rem;
+    font-size: 0.78rem;
+  }
+
+  .uq-article-hero h1 {
+    font-size: 3.05rem;
+  }
+
+  .uq-article-subtitle {
+    margin-bottom: 1.8rem;
+    font-size: 1.18rem;
+    line-height: 1.5;
+  }
+
+  .uq-article-avatar {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .bd-article > p:first-of-type {
+    font-size: 1.12rem;
+  }
+
+  .bd-article p,
+  .bd-article li {
+    font-size: 1.08rem;
+    line-height: 1.68;
+  }
+
+  .bd-article div.highlight,
+  .bd-article pre.literal-block {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}

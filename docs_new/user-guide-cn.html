@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UQPyL 文档 - UQPyL</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/vendor/prism/prism.min.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav__inner">
+      <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="UQPyL"></a>
+      <nav class="nav-links" id="site-menu">
+        <span class="nav-drawer-title">UQPyL Docs</span>
+        <a href="quick-start-cn.html">Quick Start</a>
+        <a class="is-active" href="user-guide-cn.html">User Guide</a>
+        <a href="examples-cn.html">Examples</a>
+        <a href="api-reference-cn.html">API Reference</a>
+        <a href="changelog-cn.html">Changelog</a>
+        <a href="#">About Us</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="github-link" href="https://github.com/smasky/UQPyL" aria-label="GitHub" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.85 1.2 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a class="language-pill" href="user-guide.html" aria-label="Switch language">
+        <span>EN</span><span class="is-current">中文</span>
+      </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <button class="nav-backdrop" type="button" aria-label="Close navigation"></button>
+  </header>
+
+  <main class="article-shell">
+<aside class="doc-sidebar">
+<strong>Documentation</strong>
+<a href="quick-start-cn.html">Quick Start</a>
+<a class="is-active" href="user-guide-cn.html">User Guide</a>
+<a href="problem-cn.html">Problem</a>
+<a href="doe-cn.html">Design of Experiment</a>
+<a href="analysis-cn.html">Sensitivity Analysis</a>
+<a href="surrogate-cn.html">Surrogate Model</a>
+<a href="inference-cn.html">Inference</a>
+<a href="calibration-cn.html">Calibration</a>
+<a href="optimization-cn.html">Optimization</a>
+<span>API Reference</span>
+<a href="api-reference-cn.html">API Overview</a>
+<a href="api-problem-cn.html">Problem API</a>
+<a href="api-doe-cn.html">DOE API</a>
+<a href="api-analysis-cn.html">Analysis API</a>
+<a href="api-surrogate-cn.html">Surrogate API</a>
+<a href="api-inference-cn.html">Inference API</a>
+<a href="api-calibration-cn.html">Calibration API</a>
+<a href="api-optimization-cn.html">Optimization API</a>
+</aside>
+    <article class="article">
+      <span class="kicker">User Guide</span>
+      <h1>UQPyL 文档</h1>
+      <p class="subtitle">UQPyL 提供统一的问题建模协议，以及一组用于采样、敏感性分析、优化、推断、校准和代理建模的不确定性量化工作流。</p>
+      <div class="byline">
+        <span class="avatar"></span>
+        <span>UQPyL Team · 2026年5月10日 · 5 分钟阅读</span>
+      </div>
+
+<p>UQPyL 提供统一的问题建模协议，以及一组用于采样、敏感性分析、优化、推断、校准和代理建模的不确定性量化工作流。</p>
+<p>大多数工作流都从 <code>Problem</code> 或 <code>ModelProblem</code> 开始，然后将该对象传给一个或多个功能模块。</p>
+<pre><code class="language-text">Problem / ModelProblem -&gt; Method -&gt; Result</code></pre>
+<h2 id="从这里开始">从这里开始</h2>
+<table>
+<thead><tr><th>目标</th><th>阅读</th></tr></thead>
+<tbody>
+<tr><td>跑通最短完整工作流</td><td><a href="quick-start-cn.html">Quick Start</a></td></tr>
+<tr><td>理解统一的建模协议</td><td><a href="problem-cn.html">Problem</a></td></tr>
+<tr><td>查看完整工作流示例</td><td><a href="examples-cn.html">Examples</a></td></tr>
+<tr><td>查类、参数和结果对象</td><td><a href="api-reference-cn.html">API Reference</a></td></tr>
+</tbody></table>
+<h2 id="选择工作流">选择工作流</h2>
+<table>
+<thead><tr><th>任务</th><th>模块指南</th><th>API</th></tr></thead>
+<tbody>
+<tr><td>定义输入空间、目标、约束、仿真和评估输出</td><td><a href="problem-cn.html">Problem</a></td><td><a href="api-problem-cn.html">Problem API</a></td></tr>
+<tr><td>为实验、分析、初始化或建模生成设计样本</td><td><a href="doe-cn.html">Design of Experiment</a></td><td><a href="api-doe-cn.html">DOE API</a></td></tr>
+<tr><td>分析输入如何影响模型或目标输出</td><td><a href="analysis-cn.html">Analysis</a></td><td><a href="api-analysis-cn.html">Analysis API</a></td></tr>
+<tr><td>搜索单目标、多目标或昂贵模型的最优解</td><td><a href="optimization-cn.html">Optimization</a></td><td><a href="api-optimization-cn.html">Optimization API</a></td></tr>
+<tr><td>运行 MCMC 风格的参数推断</td><td><a href="inference-cn.html">Inference</a></td><td><a href="api-inference-cn.html">Inference API</a></td></tr>
+<tr><td>让仿真模型拟合观测数据</td><td><a href="calibration-cn.html">Calibration</a></td><td><a href="api-calibration-cn.html">Calibration API</a></td></tr>
+<tr><td>训练预测型代理模型</td><td><a href="surrogate-cn.html">Surrogate Modeling</a></td><td><a href="api-surrogate-cn.html">Surrogate API</a></td></tr>
+</tbody></table>
+<h2 id="推荐阅读路径">推荐阅读路径</h2>
+<p>1. 先看 <a href="quick-start-cn.html">Quick Start</a>，理解整个工作流的基本形状。 2. 在使用任何功能模块前，先看 <a href="problem-cn.html">Problem</a>。 3. 再从上面的工作流表里选择一个你需要的模块页。 4. 当你需要查构造参数、返回字段或 reader 类时，再看 <a href="api-reference-cn.html">API Reference</a>。 5. 如果你想复制完整模式，继续看 <a href="examples-cn.html">Examples</a>。</p>
+<h2 id="核心概念">核心概念</h2>
+<table>
+<thead><tr><th>概念</th><th>在哪里看</th></tr></thead>
+<tbody>
+<tr><td><code>Problem</code></td><td>静态目标与约束问题。见 <a href="problem-cn.html">Problem</a>。</td></tr>
+<tr><td><code>ModelProblem</code></td><td>带观测、掩码和仿真上下文的仿真模型。见 <a href="problem-cn.html">Problem</a>。</td></tr>
+<tr><td><code>Eval</code></td><td><code>problem.evaluate()</code> 的标准输出对象。见 <a href="api-problem-cn.html">Problem API</a>。</td></tr>
+<tr><td>结果对象</td><td>如 <code>AnaResult</code>、<code>OptResult</code>、<code>InfResult</code>、<code>CalResult</code> 等模块结果对象。见 <a href="api-reference-cn.html">API Reference</a>。</td></tr>
+<tr><td>保存结果</td><td>如 <code>AnaReader</code>、<code>OptReader</code>、<code>InfReader</code>、<code>CalReader</code> 等 sqlite reader。见各模块 API 页面。</td></tr>
+</tbody></table>
+<h2 id="api-参考">API 参考</h2>
+<p>API 参考按模块拆分。</p>
+<table>
+<thead><tr><th>模块</th><th>API 页面</th></tr></thead>
+<tbody>
+<tr><td><code>UQPyL.problem</code></td><td><a href="api-problem-cn.html">Problem API</a></td></tr>
+<tr><td><code>UQPyL.doe</code></td><td><a href="api-doe-cn.html">DOE API</a></td></tr>
+<tr><td><code>UQPyL.analysis</code></td><td><a href="api-analysis-cn.html">Analysis API</a></td></tr>
+<tr><td><code>UQPyL.optimization</code></td><td><a href="api-optimization-cn.html">Optimization API</a></td></tr>
+<tr><td><code>UQPyL.inference</code></td><td><a href="api-inference-cn.html">Inference API</a></td></tr>
+<tr><td><code>UQPyL.calibration</code></td><td><a href="api-calibration-cn.html">Calibration API</a></td></tr>
+<tr><td><code>UQPyL.surrogate</code></td><td><a href="api-surrogate-cn.html">Surrogate API</a></td></tr>
+</tbody></table>
+<h2 id="项目说明">项目说明</h2>
+<table>
+<thead><tr><th>页面</th><th>用途</th></tr></thead>
+<tbody>
+<tr><td><a href="changelog-cn.html">Changelog</a></td><td>面向用户的版本变更记录。</td></tr>
+</tbody></table>
+    </article>
+
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#从这里开始">从这里开始</a>
+      <a href="#选择工作流">选择工作流</a>
+      <a href="#推荐阅读路径">推荐阅读路径</a>
+      <a href="#核心概念">核心概念</a>
+      <a href="#api-参考">API 参考</a>
+      <a href="#项目说明">项目说明</a>
+    </aside>
+  </main>
+  <script src="assets/vendor/prism/prism.min.js"></script>
+  <script src="assets/vendor/prism/prism-python.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

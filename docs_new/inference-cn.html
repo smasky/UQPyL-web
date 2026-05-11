@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inference - UQPyL</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/vendor/prism/prism.min.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav__inner">
+      <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="UQPyL"></a>
+      <nav class="nav-links" id="site-menu">
+        <span class="nav-drawer-title">UQPyL Docs</span>
+        <a href="quick-start-cn.html">Quick Start</a>
+        <a class="is-active" href="user-guide-cn.html">User Guide</a>
+        <a href="examples-cn.html">Examples</a>
+        <a href="api-reference-cn.html">API Reference</a>
+        <a href="changelog-cn.html">Changelog</a>
+        <a href="#">About Us</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="github-link" href="https://github.com/smasky/UQPyL" aria-label="GitHub" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.85 1.2 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a class="language-pill" href="inference.html" aria-label="Switch language">
+        <span>EN</span><span class="is-current">中文</span>
+      </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <button class="nav-backdrop" type="button" aria-label="Close navigation"></button>
+  </header>
+
+  <main class="article-shell">
+<aside class="doc-sidebar">
+<strong>Documentation</strong>
+<a href="quick-start-cn.html">Quick Start</a>
+<a href="user-guide-cn.html">User Guide</a>
+<a href="problem-cn.html">Problem</a>
+<a href="doe-cn.html">Design of Experiment</a>
+<a href="analysis-cn.html">Sensitivity Analysis</a>
+<a href="surrogate-cn.html">Surrogate Model</a>
+<a class="is-active" href="inference-cn.html">Inference</a>
+<a href="calibration-cn.html">Calibration</a>
+<a href="optimization-cn.html">Optimization</a>
+<span>API Reference</span>
+<a href="api-reference-cn.html">API Overview</a>
+<a href="api-problem-cn.html">Problem API</a>
+<a href="api-doe-cn.html">DOE API</a>
+<a href="api-analysis-cn.html">Analysis API</a>
+<a href="api-surrogate-cn.html">Surrogate API</a>
+<a href="api-inference-cn.html">Inference API</a>
+<a href="api-calibration-cn.html">Calibration API</a>
+<a href="api-optimization-cn.html">Optimization API</a>
+</aside>
+    <article class="article">
+      <span class="kicker">User Guide</span>
+      <h1>Inference</h1>
+      <p class="subtitle">inference 模块用于对标量 Problem 做 MCMC 风格采样。</p>
+      <div class="byline">
+        <span class="avatar"></span>
+        <span>UQPyL Team · 2026年5月10日 · 5 分钟阅读</span>
+      </div>
+
+<p><code>inference</code> 模块用于对标量 <code>Problem</code> 做 MCMC 风格采样。</p>
+<p>当你关心的不是单个最优解，而是一组可能的参数值、参数不确定性、后验分布或围绕标量评分的采样结果时，使用推断模块。</p>
+<p>核心流程：</p>
+<pre><code class="language-text">定义标量 Problem -&gt; 选择采样方法 -&gt; method.run(problem, gamma=..., seed=...) -&gt; InfResult</code></pre>
+<h2 id="推断需要什么">推断需要什么</h2>
+<p>推断当前要求 <code>Problem</code> 只有一个输出。</p>
+<table>
+<thead><tr><th>项</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>nInput</code></td><td>要采样的参数个数。</td></tr>
+<tr><td><code>lb</code>, <code>ub</code></td><td>每个参数的下界和上界。可以是标量，也可以是向量。</td></tr>
+<tr><td><code>objFunc</code></td><td>批量目标函数，输入矩阵 <code>X</code>，每行返回一个标量输出。</td></tr>
+<tr><td><code>optType</code></td><td><code>&quot;min&quot;</code> 或 <code>&quot;max&quot;</code>，用于决定目标值如何转成默认 log probability。</td></tr>
+<tr><td><code>conFunc</code>, <code>nCon</code></td><td>可选约束。约束值 <code>&lt;= 0</code> 表示可行。</td></tr>
+<tr><td><code>logProbFunc</code></td><td>可选自定义对数概率函数。</td></tr>
+</tbody></table>
+<p>如果你有多个目标，先把它们组合成一个标量评分；如果目标本身不能合并，应该使用优化模块而不是推断模块。</p>
+<h2 id="基本工作流">基本工作流</h2>
+<p>这个例子对二维 sphere 问题采样：</p>
+<pre><code class="language-text">f(x) = x1^2 + x2^2</code></pre>
+<p>这是最小化问题，所以默认情况下，目标值越小，log probability 越高。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.inference import MH
+from UQPyL.problem import Problem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, lb=-2.0, ub=2.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;SpherePosterior&quot;)
+method = MH(nChains=3, warmUp=5, maxIters=30, verboseFlag=False, logFlag=False, saveFlag=False)
+result = method.run(problem, gamma=0.2, seed=123)
+
+print(result.decs.shape)
+print(result.objs.shape)
+print(result.logProb.shape)
+print(result.acceptanceRate)
+print(result.bestDecs)
+print(result.bestObjs)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(3, 30, 2)
+(3, 30, 1)
+(3, 30)
+[0.5862 0.5517 0.5862]
+[[ 0.2532 -0.222 ]]
+[[0.1134]]</code></pre>
+<table>
+<thead><tr><th>输出</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>decs.shape</code></td><td><code>(n_chains, draws, n_input)</code>，即链数、每条链的样本数、参数维度。</td></tr>
+<tr><td><code>objs.shape</code></td><td>每个样本对应的目标值。</td></tr>
+<tr><td><code>logProb.shape</code></td><td>每个样本对应的对数概率。</td></tr>
+<tr><td><code>acceptanceRate</code></td><td>每条链的接受率。</td></tr>
+<tr><td><code>bestDecs</code></td><td>采样过程中评分最好的参数行。</td></tr>
+<tr><td><code>bestObjs</code></td><td><code>bestDecs</code> 对应的原始目标值。</td></tr>
+</tbody></table>
+<h2 id="批量目标函数">批量目标函数</h2>
+<p><code>objFunc</code> 接收的是矩阵，不是单个参数向量。</p>
+<pre><code class="language-text">X.shape = (n_samples, n_input)
+返回 shape = (n_samples, 1)</code></pre>
+<p>因此示例里使用：</p>
+<pre><code class="language-text">X = np.atleast_2d(X)
+return np.sum(X**2, axis=1, keepdims=True)</code></pre>
+<p><code>np.atleast_2d(X)</code> 让函数在只传入一行时也能工作。<code>keepdims=True</code> 保证输出仍是二维列。</p>
+<h2 id="目标值和-log-probability">目标值和 Log Probability</h2>
+<p>默认情况下，推断会把标量目标转换为：</p>
+<pre><code class="language-text">log_prob = -oriented_objective</code></pre>
+<table>
+<thead><tr><th><code>optType</code></th><th>效果</th></tr></thead>
+<tbody>
+<tr><td><code>&quot;min&quot;</code></td><td>目标越小，log probability 越高。</td></tr>
+<tr><td><code>&quot;max&quot;</code></td><td>原始目标越大，log probability 越高。</td></tr>
+</tbody></table>
+<p>如果你的模型已经有明确的似然、后验或能量函数，应该传入 <code>logProbFunc</code>，不要依赖默认转换。</p>
+<h2 id="自定义-log-probability">自定义 Log Probability</h2>
+<p><code>logProbFunc(y, decs=None, cons=None)</code> 必须为每个样本返回一个对数概率值。值越大，样本越容易被接受。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.inference import MH
+from UQPyL.problem import Problem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+def logProbFunc(y, decs=None, cons=None):
+    decs = np.atleast_2d(decs)
+    target = np.array([0.5, -0.25])
+    return -0.5 * np.sum((decs - target) ** 2, axis=1)
+
+
+problem = Problem(nInput=2, nObj=1, lb=-2.0, ub=2.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;SpherePosterior&quot;)
+method = MH(nChains=3, warmUp=5, maxIters=30, logProbFunc=logProbFunc, verboseFlag=False, logFlag=False, saveFlag=False)
+result = method.run(problem, gamma=0.2, seed=123)
+
+print(result.logProb.shape)
+print(result.bestDecs)
+print(result.logProb[:, -3:])</code></pre>
+<h2 id="选择推断方法">选择推断方法</h2>
+<table>
+<thead><tr><th>方法</th><th>适合场景</th></tr></thead>
+<tbody>
+<tr><td><code>MH</code></td><td>基础随机游走 Metropolis-Hastings。简单标量问题先用它。</td></tr>
+<tr><td><code>AMH</code></td><td>自适应 Metropolis-Hastings。固定 proposal scale 难调时使用。</td></tr>
+<tr><td><code>MH_Gibbs</code></td><td>坐标逐个更新。一次只改一个变量更稳定时使用。</td></tr>
+<tr><td><code>DEMC</code></td><td>差分进化 MCMC。多链之间可以互相提供 proposal 信息。</td></tr>
+<tr><td><code>DREAM_ZS</code></td><td>DREAM(ZS) 风格采样器，用于更难的后验形状。</td></tr>
+</tbody></table>
+<p>不要只因为一次短运行接受率更高就选择某个方法。接受率只是诊断信号，还要检查链是否充分探索参数空间，以及扩大预算后统计量是否稳定。</p>
+<h2 id="设置-proposal-scale">设置 Proposal Scale</h2>
+<p><code>gamma</code> 控制 proposal 大小。</p>
+<table>
+<thead><tr><th><code>gamma</code> 形式</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td>标量，如 <code>0.2</code></td><td>所有链、所有变量使用同一个 proposal scale。</td></tr>
+<tr><td>向量，如 <code>[0.1, 0.2]</code></td><td>每个变量一个 proposal scale。</td></tr>
+<tr><td>矩阵，shape 为 <code>(nChains, nInput)</code></td><td>每条链、每个变量分别设置 proposal scale。</td></tr>
+</tbody></table>
+<p>如果接受率很低，<code>gamma</code> 通常太大。如果接受率很高但链几乎不移动，<code>gamma</code> 可能太小。</p>
+<h2 id="处理约束">处理约束</h2>
+<p>约束约定与优化模块一致：</p>
+<pre><code class="language-text">cons &lt;= 0 表示可行</code></pre>
+<p>推断中不可行 proposal 会被硬拒绝。可行性保存在 <code>result.feasibleMask</code>。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.inference import MH
+from UQPyL.problem import Problem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+def conFunc(X):
+    X = np.atleast_2d(X)
+    return (X[:, 0] + X[:, 1] - 0.5).reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, nCon=1, lb=-2.0, ub=2.0, objFunc=objFunc, conFunc=conFunc, optType=&quot;min&quot;, name=&quot;ConstrainedInference&quot;)
+method = MH(nChains=2, warmUp=2, maxIters=10, verboseFlag=False, logFlag=False, saveFlag=False)
+result = method.run(problem, gamma=0.1, seed=123)
+
+print(result.feasibleMask.shape)
+print(result.acceptanceRate)
+print(result.bestFeasible)
+print(result.bestCons)</code></pre>
+<h2 id="读取-infresult">读取 <code>InfResult</code></h2>
+<p><code>method.run()</code> 返回 <code>InfResult</code>。</p>
+<table>
+<thead><tr><th>字段</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>decs</code></td><td>参数样本，shape 为 <code>(n_chains, draws, n_input)</code>。</td></tr>
+<tr><td><code>objs</code></td><td>目标值，shape 为 <code>(n_chains, draws, n_output)</code>。</td></tr>
+<tr><td><code>cons</code></td><td>约束值；无约束时为 <code>None</code>。</td></tr>
+<tr><td><code>logProb</code></td><td>对数概率，shape 为 <code>(n_chains, draws)</code>。</td></tr>
+<tr><td><code>accepted</code></td><td>每个样本是否来自 accepted proposal。</td></tr>
+<tr><td><code>feasibleMask</code></td><td>每个样本是否可行。</td></tr>
+<tr><td><code>acceptanceRate</code></td><td>每条链的接受率。</td></tr>
+<tr><td><code>bestDecs</code></td><td>最佳采样参数行。</td></tr>
+<tr><td><code>bestObjs</code></td><td><code>bestDecs</code> 对应的原始目标值。</td></tr>
+<tr><td><code>FEs</code></td><td>函数评估次数。</td></tr>
+<tr><td><code>iters</code></td><td>最终迭代数。</td></tr>
+<tr><td><code>history</code></td><td>运行历史快照。</td></tr>
+</tbody></table>
+<p>例如，丢弃前 5 个 draw 后计算简单均值：</p>
+<pre><code class="language-text">samples = result.decs[:, 5:, :].reshape(-1, result.nInput)
+print(samples.mean(axis=0))
+print(samples.std(axis=0))</code></pre>
+<p>真实推断任务应使用更长 warm-up 和更大的采样预算。</p>
+<h2 id="常见错误">常见错误</h2>
+<table>
+<thead><tr><th>错误</th><th>修正</th></tr></thead>
+<tbody>
+<tr><td><code>objFunc</code> 返回 <code>(n_samples,)</code></td><td>返回 <code>(n_samples, 1)</code>，例如 <code>reshape(-1, 1)</code>。</td></tr>
+<tr><td>把多目标问题传给推断</td><td>先合并成一个标量评分，或改用优化。</td></tr>
+<tr><td><code>gamma</code> 太大</td><td>proposal 经常被拒绝，减小 <code>gamma</code>。</td></tr>
+<tr><td><code>gamma</code> 太小</td><td>接受率很高但链不移动，增大 <code>gamma</code>。</td></tr>
+<tr><td>只看 <code>bestDecs</code></td><td>推断的核心是整条链，用 <code>result.decs</code> 做不确定性统计。</td></tr>
+<tr><td>把约束当软惩罚</td><td>推断会硬拒绝不可行 proposal；软惩罚应放入目标或 <code>logProbFunc</code>。</td></tr>
+</tbody></table>
+<h2 id="下一步">下一步</h2>
+<table>
+<thead><tr><th>目标</th><th>阅读</th></tr></thead>
+<tbody>
+<tr><td>查构造参数和结果字段</td><td><a href="api-inference-cn.html">Inference API</a></td></tr>
+<tr><td>定义标量目标、边界和约束</td><td><a href="problem-cn.html">Problem</a></td></tr>
+<tr><td>对比优化和推断</td><td><a href="optimization-cn.html">Optimization</a></td></tr>
+<tr><td>围绕参数拟合构建校准流程</td><td><a href="calibration-cn.html">Calibration</a></td></tr>
+</tbody></table>
+    </article>
+
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#推断需要什么">推断需要什么</a>
+      <a href="#基本工作流">基本工作流</a>
+      <a href="#批量目标函数">批量目标函数</a>
+      <a href="#目标值和-log-probability">目标值和 Log Probability</a>
+      <a href="#自定义-log-probability">自定义 Log Probability</a>
+      <a href="#选择推断方法">选择推断方法</a>
+      <a href="#设置-proposal-scale">设置 Proposal Scale</a>
+      <a href="#处理约束">处理约束</a>
+      <a href="#读取-infresult">读取 `InfResult`</a>
+      <a href="#常见错误">常见错误</a>
+      <a href="#下一步">下一步</a>
+    </aside>
+  </main>
+  <script src="assets/vendor/prism/prism.min.js"></script>
+  <script src="assets/vendor/prism/prism-python.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

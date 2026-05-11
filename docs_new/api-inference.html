@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inference API - UQPyL</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/vendor/prism/prism.min.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav__inner">
+      <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="UQPyL"></a>
+      <nav class="nav-links" id="site-menu">
+        <span class="nav-drawer-title">UQPyL Docs</span>
+        <a href="quick-start.html">Quick Start</a>
+        <a href="user-guide.html">User Guide</a>
+        <a href="examples.html">Examples</a>
+        <a class="is-active" href="api-reference.html">API Reference</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="#">About Us</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="github-link" href="https://github.com/smasky/UQPyL" aria-label="GitHub" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.85 1.2 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a class="language-pill" href="api-inference-cn.html" aria-label="Switch language">
+        <span class="is-current">EN</span><span>中文</span>
+      </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <button class="nav-backdrop" type="button" aria-label="Close navigation"></button>
+  </header>
+
+  <main class="article-shell">
+<aside class="doc-sidebar">
+<strong>Documentation</strong>
+<a href="quick-start.html">Quick Start</a>
+<a href="user-guide.html">User Guide</a>
+<a href="problem.html">Problem</a>
+<a href="doe.html">Design of Experiment</a>
+<a href="analysis.html">Sensitivity Analysis</a>
+<a href="surrogate.html">Surrogate Model</a>
+<a href="inference.html">Inference</a>
+<a href="calibration.html">Calibration</a>
+<a href="optimization.html">Optimization</a>
+<span>API Reference</span>
+<a href="api-reference.html">API Overview</a>
+<a href="api-problem.html">Problem API</a>
+<a href="api-doe.html">DOE API</a>
+<a href="api-analysis.html">Analysis API</a>
+<a href="api-surrogate.html">Surrogate API</a>
+<a class="is-active" href="api-inference.html">Inference API</a>
+<a href="api-calibration.html">Calibration API</a>
+<a href="api-optimization.html">Optimization API</a>
+</aside>
+    <article class="article">
+      <span class="kicker">API Reference</span>
+      <h1>Inference API</h1>
+      <p class="subtitle">The inference module runs MCMC-style parameter inference on scalar-objective Problem instances.</p>
+      <div class="byline">
+        <span class="avatar"></span>
+        <span>UQPyL Team · May 10, 2026 · 5 min read</span>
+      </div>
+
+<h2 id="uqpyl-inference"><code>UQPyL.inference</code></h2>
+<p>The <code>inference</code> module runs MCMC-style parameter inference on scalar-objective <code>Problem</code> instances.</p>
+<h3 id="import">Import</h3>
+<pre><code class="language-python">from UQPyL.inference import MH, AMH, MH_Gibbs, DEMC, DREAM_ZS
+from UQPyL.inference import InfReader, InfResult</code></pre>
+<h3 id="public-objects">Public Objects</h3>
+<table>
+<thead><tr><th>Object</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td><code>MH</code></td><td>Random-walk Metropolis-Hastings sampler.</td></tr>
+<tr><td><code>AMH</code></td><td>Adaptive Metropolis-Hastings sampler.</td></tr>
+<tr><td><code>MH_Gibbs</code></td><td>Metropolis-Hastings within Gibbs sampler.</td></tr>
+<tr><td><code>DEMC</code></td><td>Differential evolution MCMC sampler.</td></tr>
+<tr><td><code>DREAM_ZS</code></td><td>DREAM(ZS) sampler.</td></tr>
+<tr><td><code>InfResult</code></td><td>Standard result object returned by inference runs.</td></tr>
+<tr><td><code>InfReader</code></td><td>Reader for sqlite results saved with <code>saveFlag=True</code>.</td></tr>
+</tbody></table>
+<h2 id="inference-workflow">Inference Workflow</h2>
+<p>All inference methods use:</p>
+<pre><code class="language-python">result = method.run(problem, gamma=0.1, seed=None)</code></pre>
+<p><code>problem</code> must provide a scalar objective. Inference currently rejects problems where <code>problem.nOutput != 1</code>.</p>
+<p>Shared constructor controls:</p>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>nChains</code></td><td>Number of parallel chains.</td></tr>
+<tr><td><code>warmUp</code></td><td>Number of warm-up iterations before formal sampling.</td></tr>
+<tr><td><code>maxIters</code> / <code>maxIterTimes</code></td><td>Number of formal sampling draws, including the initial draw.</td></tr>
+<tr><td><code>verboseFlag</code></td><td>Print compact runtime summaries.</td></tr>
+<tr><td><code>verboseFreq</code></td><td>Iteration interval for terminal and log summaries.</td></tr>
+<tr><td><code>logFlag</code></td><td>Write a text log when enabled.</td></tr>
+<tr><td><code>saveFlag</code></td><td>Persist sqlite snapshots and final result when enabled.</td></tr>
+<tr><td><code>saveFreq</code></td><td>Snapshot save frequency.</td></tr>
+<tr><td><code>logProbFunc</code></td><td>Optional custom log-probability function.</td></tr>
+<tr><td><code>maxInitAttempts</code></td><td>Maximum LHS batches used to find feasible initial chains.</td></tr>
+</tbody></table>
+<p>Default log-probability convention:</p>
+<pre><code class="language-text">log_prob = -oriented_objective</code></pre>
+<p>For minimization problems, this means lower objective values have higher default log probability. Provide <code>logProbFunc(y, decs=None, cons=None)</code> to override this convention.</p>
+<p>Example:</p>
+<pre><code class="language-python">from UQPyL.inference import MH
+from UQPyL.problem import Sphere
+
+
+problem = Sphere(nInput=2)
+method = MH(
+    nChains=3,
+    warmUp=5,
+    maxIters=30,
+    verboseFlag=False,
+    logFlag=False,
+    saveFlag=False,
+)
+
+result = method.run(problem, gamma=0.2, seed=123)
+print(result.decs.shape)
+print(result.acceptanceRate)</code></pre>
+<h2 id="infresult"><code>InfResult</code></h2>
+<p><code>InfResult</code> is returned by <code>run()</code>.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>runId</code></td><td><code>str</code> or <code>None</code></td><td>Saved run id when <code>saveFlag=True</code>.</td></tr>
+<tr><td><code>method</code></td><td><code>str</code></td><td>Inference method name.</td></tr>
+<tr><td><code>problemName</code></td><td><code>str</code></td><td>Problem name.</td></tr>
+<tr><td><code>nInput</code></td><td><code>int</code></td><td>Number of input variables.</td></tr>
+<tr><td><code>nOutput</code></td><td><code>int</code></td><td>Number of outputs.</td></tr>
+<tr><td><code>nCon</code></td><td><code>int</code></td><td>Number of constraints.</td></tr>
+<tr><td><code>settings</code></td><td><code>dict</code></td><td>Method settings.</td></tr>
+<tr><td><code>runtime</code></td><td><code>float</code></td><td>Runtime in seconds.</td></tr>
+<tr><td><code>createdAt</code></td><td><code>str</code></td><td>Creation timestamp.</td></tr>
+<tr><td><code>decs</code></td><td><code>np.ndarray</code></td><td>Decision draws with shape <code>(n_chains, draws, n_input)</code>.</td></tr>
+<tr><td><code>objs</code></td><td><code>np.ndarray</code></td><td>Objective draws with shape <code>(n_chains, draws, n_output)</code>.</td></tr>
+<tr><td><code>cons</code></td><td><code>np.ndarray</code> or <code>None</code></td><td>Constraint draws with shape <code>(n_chains, draws, n_con)</code>.</td></tr>
+<tr><td><code>logProb</code></td><td><code>np.ndarray</code></td><td>Log-probability values with shape <code>(n_chains, draws)</code>.</td></tr>
+<tr><td><code>accepted</code></td><td><code>np.ndarray</code></td><td>Boolean acceptance mask with shape <code>(n_chains, draws)</code>.</td></tr>
+<tr><td><code>feasibleMask</code></td><td><code>np.ndarray</code></td><td>Boolean feasibility mask with shape <code>(n_chains, draws)</code>.</td></tr>
+<tr><td><code>acceptanceRate</code></td><td><code>np.ndarray</code></td><td>Acceptance rate per chain.</td></tr>
+<tr><td><code>bestDecs</code></td><td><code>np.ndarray</code> or <code>None</code></td><td>Best decision found.</td></tr>
+<tr><td><code>bestObjs</code></td><td><code>np.ndarray</code> or <code>None</code></td><td>Best objective in original optimization direction.</td></tr>
+<tr><td><code>bestCons</code></td><td><code>np.ndarray</code> or <code>None</code></td><td>Constraint values for <code>bestDecs</code>.</td></tr>
+<tr><td><code>bestFeasible</code></td><td><code>bool</code></td><td>Whether the best sample is feasible.</td></tr>
+<tr><td><code>FEs</code></td><td><code>int</code></td><td>Number of function evaluations.</td></tr>
+<tr><td><code>iters</code></td><td><code>int</code></td><td>Final iteration count.</td></tr>
+<tr><td><code>history</code></td><td><code>InfHistory</code></td><td>Runtime history.</td></tr>
+<tr><td><code>diagnostics</code></td><td><code>dict</code></td><td>Method diagnostics.</td></tr>
+<tr><td><code>extra</code></td><td><code>dict</code></td><td>Extra method-specific payload.</td></tr>
+</tbody></table>
+<p>Methods:</p>
+<table>
+<thead><tr><th>API</th><th>Returns</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>summary()</code></td><td><code>dict</code></td><td>Compact runtime summary.</td></tr>
+<tr><td><code>toDict()</code></td><td><code>dict</code></td><td>Full result dictionary.</td></tr>
+</tbody></table>
+<h2 id="infhistory"><code>InfHistory</code></h2>
+<p><code>InfHistory</code> stores runtime progress.</p>
+<table>
+<thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>snapshots</code></td><td>Runtime snapshot summaries.</td></tr>
+<tr><td><code>iterToFEs</code></td><td>Iteration to function-evaluation mapping.</td></tr>
+<tr><td><code>meanLogProbHistory</code></td><td>Mean log-probability history.</td></tr>
+<tr><td><code>acceptanceRateHistory</code></td><td>Mean acceptance-rate history.</td></tr>
+<tr><td><code>feasibleRateHistory</code></td><td>Feasible-rate history.</td></tr>
+<tr><td><code>bestObjHistory</code></td><td>Best objective history.</td></tr>
+</tbody></table>
+<h2 id="mh"><code>MH</code></h2>
+<p>Random-walk Metropolis-Hastings sampler.</p>
+<pre><code class="language-python">MH(
+    nChains=1,
+    warmUp=1000,
+    propDist=&quot;gauss&quot;,
+    maxIters=10000,
+    verboseFlag=True,
+    verboseFreq=10,
+    logFlag=False,
+    saveFlag=True,
+    saveFreq=100,
+    logProbFunc=None,
+    maxInitAttempts=1000,
+)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>propDist</code></td><td>Proposal distribution. One of <code>&quot;gauss&quot;</code> or <code>&quot;uniform&quot;</code>.</td></tr>
+<tr><td><code>gamma</code></td><td>Proposal scale passed to <code>run()</code>. Can be scalar, list, or array.</td></tr>
+</tbody></table>
+<h2 id="amh"><code>AMH</code></h2>
+<p>Adaptive Metropolis-Hastings sampler.</p>
+<pre><code class="language-python">AMH(
+    nChains=1,
+    warmUp=1000,
+    maxIterTimes=1000,
+    propDist=&quot;gauss&quot;,
+    verboseFlag=True,
+    verboseFreq=10,
+    logFlag=False,
+    saveFlag=True,
+    saveFreq=100,
+    logProbFunc=None,
+    maxInitAttempts=1000,
+)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>maxIterTimes</code></td><td>Number of formal sampling draws.</td></tr>
+<tr><td><code>propDist</code></td><td>Proposal distribution. One of <code>&quot;gauss&quot;</code> or <code>&quot;uniform&quot;</code>.</td></tr>
+<tr><td><code>gamma</code></td><td>Initial proposal scale passed to <code>run()</code>.</td></tr>
+</tbody></table>
+<h2 id="mh_gibbs"><code>MH_Gibbs</code></h2>
+<p>Metropolis-Hastings within Gibbs sampler.</p>
+<pre><code class="language-python">MH_Gibbs(
+    nChains=1,
+    warmUp=1000,
+    maxIters=1000,
+    propDist=&quot;gauss&quot;,
+    verboseFlag=True,
+    verboseFreq=10,
+    logFlag=False,
+    saveFlag=True,
+    saveFreq=100,
+    logProbFunc=None,
+    maxInitAttempts=1000,
+)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>propDist</code></td><td>Proposal distribution. One of <code>&quot;gauss&quot;</code> or <code>&quot;uniform&quot;</code>.</td></tr>
+<tr><td><code>gamma</code></td><td>Per-variable proposal scale passed to <code>run()</code>.</td></tr>
+</tbody></table>
+<h2 id="demc"><code>DEMC</code></h2>
+<p>Differential evolution MCMC sampler.</p>
+<pre><code class="language-python">DEMC(
+    nChains=1,
+    warmUp=1000,
+    maxIterTimes=1000,
+    verboseFlag=True,
+    verboseFreq=10,
+    logFlag=False,
+    saveFlag=True,
+    saveFreq=100,
+    logProbFunc=None,
+    maxInitAttempts=1000,
+)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>gamma</code></td><td>Optional differential-evolution scale passed to <code>run()</code>. If omitted, the method uses its internal default.</td></tr>
+</tbody></table>
+<h2 id="dream_zs"><code>DREAM_ZS</code></h2>
+<p>DREAM(ZS) sampler with snooker updates and adaptive crossover weights.</p>
+<pre><code class="language-python">DREAM_ZS(
+    nChains=10,
+    warmUp=1000,
+    ps=0.1,
+    k=1,
+    jitter=0.1,
+    adpInterval=50,
+    archSize=10,
+    acTarget=0.25,
+    nCR=5,
+    maxIters=1000,
+    verboseFlag=True,
+    verboseFreq=10,
+    logFlag=False,
+    saveFlag=True,
+    saveFreq=100,
+    logProbFunc=None,
+    maxInitAttempts=1000,
+)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>ps</code></td><td>Probability of snooker update.</td></tr>
+<tr><td><code>k</code></td><td>Number of differential evolution pairs.</td></tr>
+<tr><td><code>jitter</code></td><td>Multiplicative proposal jitter scale.</td></tr>
+<tr><td><code>adpInterval</code></td><td>Interval for adaptive crossover updates.</td></tr>
+<tr><td><code>archSize</code></td><td>Archive size multiplier relative to chain count.</td></tr>
+<tr><td><code>acTarget</code></td><td>Target acceptance rate for gamma scaling.</td></tr>
+<tr><td><code>nCR</code></td><td>Number of crossover rate candidates.</td></tr>
+<tr><td><code>gamma</code></td><td>Optional scale passed to <code>run()</code>. If omitted, the method uses <code>2.38 / sqrt(2 * nInput)</code>.</td></tr>
+</tbody></table>
+<h2 id="chain"><code>Chain</code></h2>
+<p><code>Chain</code> is the fixed-length storage container used internally for one inference chain.</p>
+<pre><code class="language-python">Chain(nInput, nOutput, nCons, length)</code></pre>
+<table>
+<thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>decs</code></td><td>Decision draws.</td></tr>
+<tr><td><code>objs</code></td><td>Objective draws.</td></tr>
+<tr><td><code>cons</code></td><td>Constraint draws, or <code>None</code> for unconstrained problems.</td></tr>
+<tr><td><code>logProb</code></td><td>Log-probability values.</td></tr>
+<tr><td><code>accepted</code></td><td>Acceptance mask.</td></tr>
+<tr><td><code>count</code></td><td>Number of stored draws.</td></tr>
+</tbody></table>
+<p>Method:</p>
+<table>
+<thead><tr><th>Method</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>add(decs, objs, cons=None, logProb=None, accepted=True)</code></td><td>Append one draw to the chain.</td></tr>
+</tbody></table>
+<h2 id="infreader"><code>InfReader</code></h2>
+<p>Use <code>InfReader</code> to read sqlite results saved with <code>saveFlag=True</code>.</p>
+<pre><code class="language-python">from UQPyL.inference import InfReader
+
+
+with InfReader(&quot;Result/mh_Sphere_20260509_1200_0000.sqlite3&quot;) as reader:
+    result = reader.load_result()
+    print(result.acceptanceRate)</code></pre>
+<table>
+<thead><tr><th>Method</th><th>Returns</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>InfReader.list_runs(result_dir)</code></td><td>table-like data</td><td>List saved inference runs in a result directory.</td></tr>
+<tr><td><code>get_run()</code></td><td><code>dict</code> or <code>None</code></td><td>Return raw run metadata.</td></tr>
+<tr><td><code>get_run_params()</code></td><td><code>dict</code></td><td>Return stored method parameters.</td></tr>
+<tr><td><code>get_run_summary()</code></td><td><code>dict</code></td><td>Return compact run summary.</td></tr>
+<tr><td><code>load_problem()</code></td><td>problem object</td><td>Load the saved problem payload.</td></tr>
+<tr><td><code>list_snapshots()</code></td><td><code>list[dict]</code></td><td>List saved snapshots.</td></tr>
+<tr><td><code>load_snapshot_members(snapshotId)</code></td><td><code>list[dict]</code></td><td>Load chain members for a snapshot.</td></tr>
+<tr><td><code>load_last_snapshot_members()</code></td><td><code>list[dict]</code></td><td>Load chain members from the latest snapshot.</td></tr>
+<tr><td><code>load_result()</code></td><td><code>InfResult</code></td><td>Load the saved final result artifact.</td></tr>
+<tr><td><code>close()</code></td><td><code>None</code></td><td>Close the sqlite connection.</td></tr>
+</tbody></table>
+    </article>
+
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#uqpyl-inference">`UQPyL.inference`</a>
+      <a href="#inference-workflow">Inference Workflow</a>
+      <a href="#infresult">`InfResult`</a>
+      <a href="#infhistory">`InfHistory`</a>
+      <a href="#mh">`MH`</a>
+      <a href="#amh">`AMH`</a>
+      <a href="#mh_gibbs">`MH_Gibbs`</a>
+      <a href="#demc">`DEMC`</a>
+      <a href="#dream_zs">`DREAM_ZS`</a>
+      <a href="#chain">`Chain`</a>
+      <a href="#infreader">`InfReader`</a>
+    </aside>
+  </main>
+  <script src="assets/vendor/prism/prism.min.js"></script>
+  <script src="assets/vendor/prism/prism-python.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

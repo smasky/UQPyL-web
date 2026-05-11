@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calibration - UQPyL</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/vendor/prism/prism.min.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav__inner">
+      <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="UQPyL"></a>
+      <nav class="nav-links" id="site-menu">
+        <span class="nav-drawer-title">UQPyL Docs</span>
+        <a href="quick-start.html">Quick Start</a>
+        <a class="is-active" href="user-guide.html">User Guide</a>
+        <a href="examples.html">Examples</a>
+        <a href="api-reference.html">API Reference</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="#">About Us</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="github-link" href="https://github.com/smasky/UQPyL" aria-label="GitHub" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.85 1.2 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a class="language-pill" href="calibration-cn.html" aria-label="Switch language">
+        <span class="is-current">EN</span><span>中文</span>
+      </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <button class="nav-backdrop" type="button" aria-label="Close navigation"></button>
+  </header>
+
+  <main class="article-shell">
+<aside class="doc-sidebar">
+<strong>Documentation</strong>
+<a href="quick-start.html">Quick Start</a>
+<a href="user-guide.html">User Guide</a>
+<a href="problem.html">Problem</a>
+<a href="doe.html">Design of Experiment</a>
+<a href="analysis.html">Sensitivity Analysis</a>
+<a href="surrogate.html">Surrogate Model</a>
+<a href="inference.html">Inference</a>
+<a class="is-active" href="calibration.html">Calibration</a>
+<a href="optimization.html">Optimization</a>
+<span>API Reference</span>
+<a href="api-reference.html">API Overview</a>
+<a href="api-problem.html">Problem API</a>
+<a href="api-doe.html">DOE API</a>
+<a href="api-analysis.html">Analysis API</a>
+<a href="api-surrogate.html">Surrogate API</a>
+<a href="api-inference.html">Inference API</a>
+<a href="api-calibration.html">Calibration API</a>
+<a href="api-optimization.html">Optimization API</a>
+</aside>
+    <article class="article">
+      <span class="kicker">User Guide</span>
+      <h1>Calibration</h1>
+      <p class="subtitle">The calibration module estimates model parameters by comparing simulations with observations.</p>
+      <div class="byline">
+        <span class="avatar"></span>
+        <span>UQPyL Team · May 10, 2026 · 5 min read</span>
+      </div>
+
+<p>The <code>calibration</code> module estimates model parameters by comparing simulations with observations.</p>
+<p>Use calibration when you have:</p>
+<table>
+<thead><tr><th>Item</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>Observed data</td><td>Measured time series, event values, or other reference outputs.</td></tr>
+<tr><td>A simulation model</td><td>A function that maps parameter rows to simulated outputs.</td></tr>
+<tr><td>Parameter bounds</td><td>Lower and upper limits for the parameters to calibrate.</td></tr>
+<tr><td>A performance metric</td><td>For example <code>rmse</code>, <code>nse</code>, or <code>kge</code>.</td></tr>
+</tbody></table>
+<p>Calibration methods in UQPyL work with <code>ModelProblem</code>, not ordinary <code>Problem</code>.</p>
+<h2 id="choose-a-calibration-method">Choose a Calibration Method</h2>
+<p>Start from how you want to use candidate parameter sets.</p>
+<table>
+<thead><tr><th>Method</th><th>Use when</th><th>Main output</th></tr></thead>
+<tbody>
+<tr><td><code>GLUE</code></td><td>You already have candidate parameters and want to keep behavioral samples under a threshold.</td><td><code>behavioralDecs</code>, <code>behavioralSims</code></td></tr>
+<tr><td><code>SUFI2</code></td><td>You want elite samples and updated uncertainty bounds.</td><td><code>eliteDecs</code>, <code>updatedLb</code>, <code>updatedUb</code>, <code>pfactor</code>, <code>rfactor</code></td></tr>
+<tr><td><code>ES</code></td><td>You want one ensemble-smoother update.</td><td><code>posteriorDecs</code>, <code>posteriorSims</code></td></tr>
+<tr><td><code>IES</code></td><td>You want repeated ensemble-smoother updates.</td><td><code>posteriorDecs</code>, <code>posteriorSims</code>, iterative history</td></tr>
+</tbody></table>
+<p>Practical default: use <code>GLUE</code> when you want a simple first calibration pass with existing samples. Use <code>SUFI2</code> when uncertainty bounds matter. Use <code>ES</code> or <code>IES</code> when you are working with ensemble smoothing.</p>
+<h2 id="calibration-workflow">Calibration Workflow</h2>
+<p>The usual workflow is:</p>
+<pre><code class="language-text">obs + simFunc + parameter bounds -&gt; ModelProblem -&gt; calibration.run(...) -&gt; CalResult</code></pre>
+<table>
+<thead><tr><th>Step</th><th>Action</th></tr></thead>
+<tbody>
+<tr><td>Prepare observations</td><td>Store observations as a 2D array with shape <code>(n_time, n_series)</code>.</td></tr>
+<tr><td>Define simulation</td><td>Write <code>simFunc(X)</code> for batched parameter rows.</td></tr>
+<tr><td>Build <code>ModelProblem</code></td><td>Provide <code>nInput</code>, <code>lb</code>, <code>ub</code>, <code>simFunc</code>, <code>obs</code>, and optional <code>mask</code>.</td></tr>
+<tr><td>Choose method</td><td>Use <code>GLUE</code>, <code>SUFI2</code>, <code>ES</code>, or <code>IES</code>.</td></tr>
+<tr><td>Read result</td><td>Inspect <code>bestDecs</code>, <code>bestSim</code>, posterior, elite, or behavioral samples.</td></tr>
+</tbody></table>
+<h2 id="build-a-modelproblem">Build a <code>ModelProblem</code></h2>
+<p><code>ModelProblem</code> connects parameter samples to simulation outputs.</p>
+<p>In this toy model, the two parameters directly simulate two time steps:</p>
+<pre><code class="language-text">params [p1, p2] -&gt; simulation [p1, p2]
+obs = [1.0, 2.0]</code></pre>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import ModelProblem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+obs = np.array([[1.0], [2.0]])
+
+
+def simFunc(X):
+    X = np.atleast_2d(X)
+    sim = np.zeros((X.shape[0], 2, 1))
+    sim[:, 0, 0] = X[:, 0]
+    sim[:, 1, 0] = X[:, 1]
+    return sim
+
+
+problem = ModelProblem(nInput=2, ub=3.0, lb=0.0, simFunc=simFunc, obs=obs, simLabels=[&quot;Q&quot;], name=&quot;ToyModel&quot;)
+
+sim = problem.simFunc([[1.0, 2.0]])
+
+print(sim.shape)
+print(problem.flattenObs())
+print(problem.flattenMask())</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(1, 2, 1)
+[1. 2.]
+[False False]</code></pre>
+<p>Shape rules:</p>
+<table>
+<thead><tr><th>Object</th><th>Required shape</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>X</code></td><td><code>(n_samples, n_input)</code></td><td>Candidate parameter rows.</td></tr>
+<tr><td><code>obs</code></td><td><code>(n_time, n_series)</code></td><td>Observed values.</td></tr>
+<tr><td><code>simFunc(X)</code></td><td><code>(n_samples, n_time, n_series)</code></td><td>Simulated values for every candidate row.</td></tr>
+<tr><td>flattened simulation</td><td><code>(n_samples, n_time * n_series)</code></td><td>Internal scoring layout.</td></tr>
+</tbody></table>
+<p>For non-computer-science users, read <code>X</code> as a table:</p>
+<pre><code class="language-text">one row = one parameter set
+one column = one parameter</code></pre>
+<p><code>simFunc</code> must return one simulation for each row of <code>X</code>.</p>
+<h2 id="run-glue">Run GLUE</h2>
+<p><code>GLUE</code> scores every candidate parameter row and keeps behavioral samples.</p>
+<p>For lower-is-better metrics such as <code>rmse</code>, a sample is behavioral when:</p>
+<pre><code class="language-text">score &lt;= threshold</code></pre>
+<p>For higher-is-better metrics such as <code>nse</code>, a sample is behavioral when:</p>
+<pre><code class="language-text">score &gt;= threshold</code></pre>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.calibration import GLUE
+from UQPyL.problem import ModelProblem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+obs = np.array([[1.0], [2.0]])
+
+
+def simFunc(X):
+    X = np.atleast_2d(X)
+    sim = np.zeros((X.shape[0], 2, 1))
+    sim[:, 0, 0] = X[:, 0]
+    sim[:, 1, 0] = X[:, 1]
+    return sim
+
+
+problem = ModelProblem(nInput=2, ub=3.0, lb=0.0, simFunc=simFunc, obs=obs, simLabels=[&quot;Q&quot;], name=&quot;ToyModel&quot;)
+
+X = np.array([[1.0, 2.0], [1.0, 2.4], [0.0, 0.0]])
+
+result = GLUE(metric=&quot;rmse&quot;, verboseFlag=False, logFlag=False, saveFlag=False).run(problem, X, threshold=0.3)
+
+print(result.bestDecs)
+print(result.bestSim)
+print(result.behavioralDecs)
+print(result.diagnostics[&quot;scores&quot;])
+print(result.diagnostics[&quot;behavioralMask&quot;])</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[1. 2.]]
+[[1. 2.]]
+[[1.  2. ]
+ [1.  2.4]]
+[0.     0.2828 1.5811]
+[ True  True False]</code></pre>
+<p>Interpretation:</p>
+<table>
+<thead><tr><th>Output</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>bestDecs</code></td><td>Best parameter row.</td></tr>
+<tr><td><code>bestSim</code></td><td>Simulation from the best parameter row.</td></tr>
+<tr><td><code>behavioralDecs</code></td><td>Candidate rows that pass the threshold.</td></tr>
+<tr><td><code>scores</code></td><td>Metric value for every candidate row.</td></tr>
+<tr><td><code>behavioralMask</code></td><td>Boolean mask showing which rows passed.</td></tr>
+</tbody></table>
+<p>The first sample is perfect. The second sample has RMSE below <code>0.3</code>, so it is also behavioral. The third sample is rejected.</p>
+<h2 id="metric-direction">Metric Direction</h2>
+<p>Calibration methods accept metric names or a custom callable.</p>
+<table>
+<thead><tr><th>Metric</th><th>Better direction</th></tr></thead>
+<tbody>
+<tr><td><code>mse</code></td><td>Lower is better</td></tr>
+<tr><td><code>mae</code></td><td>Lower is better</td></tr>
+<tr><td><code>rmse</code></td><td>Lower is better</td></tr>
+<tr><td><code>nse</code></td><td>Higher is better</td></tr>
+<tr><td><code>r2</code></td><td>Higher is better</td></tr>
+<tr><td><code>pbias</code></td><td>Lower is better</td></tr>
+<tr><td><code>pearson_r</code></td><td>Higher is better</td></tr>
+<tr><td><code>kge</code></td><td>Higher is better</td></tr>
+</tbody></table>
+<p>For example, <code>nse</code> uses a higher-is-better threshold:</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.calibration import GLUE
+from UQPyL.problem import ModelProblem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+obs = np.array([[1.0], [2.0]])
+
+
+def simFunc(X):
+    X = np.atleast_2d(X)
+    sim = np.zeros((X.shape[0], 2, 1))
+    sim[:, 0, 0] = X[:, 0]
+    sim[:, 1, 0] = X[:, 1]
+    return sim
+
+
+problem = ModelProblem(nInput=2, ub=3.0, lb=0.0, simFunc=simFunc, obs=obs, simLabels=[&quot;Q&quot;], name=&quot;ToyModel&quot;)
+
+X = np.array([[1.0, 2.0], [1.0, 3.0], [0.0, 0.0]])
+result = GLUE(metric=&quot;nse&quot;, verboseFlag=False, logFlag=False, saveFlag=False).run(problem, X, threshold=0.0)
+
+print(result.diagnostics[&quot;scores&quot;])
+print(result.diagnostics[&quot;behavioralMask&quot;])</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[ 1. -1. -9.]
+[ True False False]</code></pre>
+<p>Only the first sample has <code>nse &gt;= 0.0</code>.</p>
+<h2 id="use-masks">Use Masks</h2>
+<p>Use <code>mask</code> to ignore observation entries during scoring.</p>
+<p><code>mask</code> must have the same shape as <code>obs</code>.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import ModelProblem
+
+
+obs = np.array([[1.0, 10.0], [2.0, 20.0]])
+mask = np.array([[False, True], [False, True]])
+
+
+def simFunc(X):
+    X = np.atleast_2d(X)
+    sim = np.zeros((X.shape[0], 2, 2))
+    sim[:, 0, 0] = X[:, 0]
+    sim[:, 1, 0] = X[:, 1]
+    sim[:, :, 1] = 999.0
+    return sim
+
+
+problem = ModelProblem(nInput=2, ub=3.0, lb=0.0, simFunc=simFunc, obs=obs, mask=mask, simLabels=[&quot;Q&quot;, &quot;Ignored&quot;], name=&quot;MaskedToyModel&quot;)
+
+print(problem.obs.shape)
+print(problem.mask.shape)
+print(problem.flattenMask())</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(2, 2)
+(2, 2)
+[False  True False  True]</code></pre>
+<p>Masked entries are ignored by calibration metrics. In this example, the second series is ignored even though the simulation writes <code>999.0</code> into it.</p>
+<h2 id="run-sufi2">Run SUFI2</h2>
+<p><code>SUFI2</code> selects elite samples and updates uncertainty bounds from those elite samples.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.calibration import SUFI2
+from UQPyL.problem import ModelProblem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+obs = np.array([[1.0], [2.0]])
+
+
+def simFunc(X):
+    X = np.atleast_2d(X)
+    sim = np.zeros((X.shape[0], 2, 1))
+    sim[:, 0, 0] = X[:, 0]
+    sim[:, 1, 0] = X[:, 1]
+    return sim
+
+
+problem = ModelProblem(nInput=2, ub=3.0, lb=0.0, simFunc=simFunc, obs=obs, simLabels=[&quot;Q&quot;], name=&quot;ToyModel&quot;)
+
+X = np.array([[1.0, 2.0], [1.0, 2.4], [0.0, 0.0]])
+
+result = SUFI2(verboseFlag=False, logFlag=False, saveFlag=False).run(problem, X, eliteSize=2)
+
+print(result.bestDecs)
+print(result.eliteDecs)
+print(result.diagnostics[&quot;scores&quot;])
+print(result.diagnostics[&quot;updatedLb&quot;])
+print(result.diagnostics[&quot;updatedUb&quot;])
+print(result.diagnostics[&quot;pfactor&quot;], result.diagnostics[&quot;rfactor&quot;])</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[1. 2.]]
+[[1.  2. ]
+ [1.  2.4]]
+[0.     0.2828 1.5811]
+[1. 2.]
+[1.  2.4]
+0.5 0.38000000000000034</code></pre>
+<p>Read this as:</p>
+<table>
+<thead><tr><th>Output</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>eliteDecs</code></td><td>Best <code>eliteSize</code> parameter rows.</td></tr>
+<tr><td><code>updatedLb</code>, <code>updatedUb</code></td><td>New parameter bounds inferred from elite samples.</td></tr>
+<tr><td><code>pfactor</code></td><td>Fraction of observations bracketed by the prediction uncertainty band.</td></tr>
+<tr><td><code>rfactor</code></td><td>Average width of the uncertainty band relative to observation variability.</td></tr>
+</tbody></table>
+<p><code>SUFI2</code> can also generate samples internally. Set <code>nSamples</code> on the method and omit <code>X</code>:</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.calibration import SUFI2
+from UQPyL.problem import ModelProblem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+obs = np.array([[1.0], [2.0]])
+
+
+def simFunc(X):
+    X = np.atleast_2d(X)
+    sim = np.zeros((X.shape[0], 2, 1))
+    sim[:, 0, 0] = X[:, 0]
+    sim[:, 1, 0] = X[:, 1]
+    return sim
+
+
+problem = ModelProblem(nInput=2, ub=3.0, lb=0.0, simFunc=simFunc, obs=obs, simLabels=[&quot;Q&quot;], name=&quot;ToyModel&quot;)
+
+result = SUFI2(maxIters=3, nSamples=12, verboseFlag=False, logFlag=False, saveFlag=False).run(problem, eliteSize=4, seed=123)
+
+print(result.bestDecs)
+print(result.posteriorDecs.shape)
+print(len(result.history.metricsHistory))
+print(result.history.metricsHistory[-1].keys())</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[0.9825 1.8991]]
+(12, 2)
+3
+dict_keys([&#x27;iter&#x27;, &#x27;pfactor&#x27;, &#x27;rfactor&#x27;, &#x27;updatedLb&#x27;, &#x27;updatedUb&#x27;])</code></pre>
+<h2 id="run-es">Run ES</h2>
+<p><code>ES</code> performs one ensemble-smoother update.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.calibration import ES
+from UQPyL.problem import ModelProblem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+obs = np.array([[1.0], [2.0]])
+
+
+def simFunc(X):
+    X = np.atleast_2d(X)
+    sim = np.zeros((X.shape[0], 2, 1))
+    sim[:, 0, 0] = X[:, 0]
+    sim[:, 1, 0] = X[:, 1]
+    return sim
+
+
+problem = ModelProblem(nInput=2, ub=3.0, lb=0.0, simFunc=simFunc, obs=obs, simLabels=[&quot;Q&quot;], name=&quot;ToyModel&quot;)
+
+X = np.array([[0.0, 0.0], [2.0, 3.0], [1.5, 0.5]])
+
+result = ES(verboseFlag=False, logFlag=False, saveFlag=False).run(problem, X)
+
+print(result.posteriorDecs)
+print(result.bestDecs)
+print(result.posteriorSims.shape)
+print(result.diagnostics[&quot;priorMean&quot;])
+print(result.diagnostics[&quot;posteriorMean&quot;])
+print(result.diagnostics[&quot;scores&quot;])</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[1. 2.]
+ [1. 2.]
+ [1. 2.]]
+[[1. 2.]]
+(3, 2)
+[1.1667 1.1667]
+[1. 2.]
+[0. 0. 0.]</code></pre>
+<p>In this linear toy model, the ensemble update moves all members exactly to the observation-matching parameters.</p>
+<h2 id="run-ies">Run IES</h2>
+<p><code>IES</code> repeats the ensemble-smoother update for multiple iterations.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.calibration import ES, IES
+from UQPyL.problem import ModelProblem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+obs = np.array([[1.0], [2.0]])
+
+
+def simFunc(X):
+    X = np.atleast_2d(X)
+    sim = np.zeros((X.shape[0], 2, 1))
+    sim[:, 0, 0] = X[:, 0]
+    sim[:, 1, 0] = X[:, 1] ** 2
+    return sim
+
+
+problem = ModelProblem(nInput=2, ub=3.0, lb=0.0, simFunc=simFunc, obs=obs, simLabels=[&quot;Q&quot;], name=&quot;NonlinearToyModel&quot;)
+
+X = np.array([[0.0, 0.5], [2.0, 1.0], [1.5, 2.0]])
+
+esResult = ES(verboseFlag=False, logFlag=False, saveFlag=False).run(problem, X)
+iesResult = IES(maxIters=4, lam=1e-6, verboseFlag=False, logFlag=False, saveFlag=False).run(problem, X)
+
+print(iesResult.bestDecs)
+print(iesResult.posteriorDecs.shape)
+print(iesResult.posteriorSims.shape)
+print(len(iesResult.history.metricsHistory))
+print(np.mean(esResult.diagnostics[&quot;scores&quot;]), np.mean(iesResult.diagnostics[&quot;scores&quot;]))</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[1.     1.2353]]
+(3, 2)
+(3, 2)
+4
+0.33520286859016274 0.3352026900493963</code></pre>
+<p>Use <code>history.metricsHistory</code> to inspect iteration-level summaries.</p>
+<h2 id="use-verbose-output">Use Verbose Output</h2>
+<p>Set <code>verboseFlag=True</code> to print a compact final summary.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.calibration import GLUE
+from UQPyL.problem import ModelProblem
+
+
+obs = np.array([[1.0], [2.0]])
+
+
+def simFunc(X):
+    X = np.atleast_2d(X)
+    sim = np.zeros((X.shape[0], 2, 1))
+    sim[:, 0, 0] = X[:, 0]
+    sim[:, 1, 0] = X[:, 1]
+    return sim
+
+
+problem = ModelProblem(nInput=2, ub=3.0, lb=0.0, simFunc=simFunc, obs=obs, simLabels=[&quot;Q&quot;], name=&quot;ToyModel&quot;)
+X = np.array([[1.0, 2.0], [1.0, 2.4], [0.0, 0.0]])
+
+result = GLUE(metric=&quot;rmse&quot;, verboseFlag=True, logFlag=False, saveFlag=False).run(problem, X, threshold=0.3)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">GLUE finished
+  problem   : ToyModel
+  metric    : rmse
+  bestScore : 0
+  bestX     : [1.0000e+00, 2.0000e+00]
+  iters     : 0
+  runtime   : 0.000s</code></pre>
+<h2 id="read-calresult">Read <code>CalResult</code></h2>
+<p>Every calibration method returns a <code>CalResult</code>.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.calibration import GLUE
+from UQPyL.problem import ModelProblem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+obs = np.array([[1.0], [2.0]])
+
+
+def simFunc(X):
+    X = np.atleast_2d(X)
+    sim = np.zeros((X.shape[0], 2, 1))
+    sim[:, 0, 0] = X[:, 0]
+    sim[:, 1, 0] = X[:, 1]
+    return sim
+
+
+problem = ModelProblem(nInput=2, ub=3.0, lb=0.0, simFunc=simFunc, obs=obs, simLabels=[&quot;Q&quot;], name=&quot;ToyModel&quot;)
+X = np.array([[1.0, 2.0], [1.0, 2.4], [0.0, 0.0]])
+
+result = GLUE(metric=&quot;rmse&quot;, verboseFlag=False, logFlag=False, saveFlag=False).run(problem, X, threshold=0.3)
+
+print(result.method)
+print(result.bestDecs)
+print(result.bestSim)
+print(result.diagnostics[&quot;scores&quot;])
+print(result.summary()[&quot;best_score&quot;])</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">GLUE
+[[1. 2.]]
+[[1. 2.]]
+[0.     0.2828 1.5811]
+0.0</code></pre>
+<p>Important fields:</p>
+<table>
+<thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>bestDecs</code></td><td>Best parameter row under the configured metric.</td></tr>
+<tr><td><code>bestSim</code></td><td>Simulation output for <code>bestDecs</code>, flattened to the observation vector layout.</td></tr>
+<tr><td><code>behavioralDecs</code>, <code>behavioralSims</code></td><td>GLUE samples that pass the threshold.</td></tr>
+<tr><td><code>eliteDecs</code>, <code>eliteSims</code></td><td>SUFI2 elite samples.</td></tr>
+<tr><td><code>posteriorDecs</code>, <code>posteriorSims</code></td><td>ES or IES posterior ensemble.</td></tr>
+<tr><td><code>diagnostics</code></td><td>Method-specific scores, masks, bounds, and summary values.</td></tr>
+<tr><td><code>history.metricsHistory</code></td><td>Iteration summaries for iterative methods.</td></tr>
+<tr><td><code>summary()</code></td><td>Compact dictionary for reporting.</td></tr>
+</tbody></table>
+<h2 id="read-a-saved-sqlite-result">Read a Saved SQLite Result</h2>
+<p>Set <code>saveFlag=True</code> to save a sqlite file under <code>Result/</code>.</p>
+<pre><code class="language-python">from pathlib import Path
+
+import numpy as np
+
+from docs_v2.assets.calibration_demo_model import sqliteSimFunc
+from UQPyL.calibration import CalReader, GLUE
+from UQPyL.problem import ModelProblem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+obs = np.array([[1.0], [2.0]])
+
+
+problem = ModelProblem(nInput=2, ub=3.0, lb=0.0, simFunc=sqliteSimFunc, obs=obs, simLabels=[&quot;Q&quot;], name=&quot;ToyModel&quot;)
+X = np.array([[1.0, 2.0], [1.0, 2.4], [0.0, 0.0]])
+
+resultDir = Path(&quot;Result&quot;)
+before = set(resultDir.glob(&quot;*.sqlite3&quot;)) if resultDir.exists() else set()
+
+GLUE(metric=&quot;rmse&quot;, verboseFlag=False, logFlag=False, saveFlag=True).run(problem, X, threshold=0.3)
+
+after = set(resultDir.glob(&quot;*.sqlite3&quot;))
+dbPath = sorted(after - before)[0]
+
+with CalReader(dbPath) as reader:
+    summary = reader.get_run_summary()
+    params = reader.get_run_params()
+    loaded = reader.load_result()
+
+print(dbPath.as_posix())
+print(summary[&quot;method&quot;], summary[&quot;problem_name&quot;])
+print(summary[&quot;metric&quot;], summary[&quot;best_score&quot;])
+print(params[&quot;metric&quot;])
+print(loaded.bestDecs)
+print(loaded.behavioralDecs)
+print(loaded.diagnostics[&quot;scores&quot;])</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">Result/glue_ToyModel_YYYYMMDD_HHMM_xxxx.sqlite3
+GLUE ToyModel
+rmse 0.0
+&#x27;rmse&#x27;
+[[1. 2.]]
+[[1.  2. ]
+ [1.  2.4]]
+[0.     0.2828 1.5811]</code></pre>
+<p>If you already know the sqlite path, use only the reader part:</p>
+<pre><code class="language-text">from UQPyL.calibration import CalReader
+
+dbPath = &quot;Result/glue_ToyModel_YYYYMMDD_HHMM_xxxx.sqlite3&quot;
+
+with CalReader(dbPath) as reader:
+    summary = reader.get_run_summary()
+    result = reader.load_result()</code></pre>
+<p>Saved calibration runs include a serialized <code>ModelProblem</code>. If you define <code>simFunc</code> interactively inside a notebook cell or temporary script, Python may not be able to pickle it. For persistent sqlite runs, prefer importable simulation functions or model classes.</p>
+<p>Calibration persistence currently saves the final <code>CalResult</code> and related artifacts. It does not save per-iteration snapshots.</p>
+<h2 id="common-mistakes">Common Mistakes</h2>
+<table>
+<thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>Using <code>Problem</code> instead of <code>ModelProblem</code></td><td>Calibration methods reject the problem.</td><td>Build a <code>ModelProblem</code> with <code>simFunc</code> and <code>obs</code>.</td></tr>
+<tr><td>Returning the wrong <code>simFunc</code> shape</td><td>Scoring fails or simulations do not align with observations.</td><td>Return <code>(n_samples, n_time, n_series)</code>.</td></tr>
+<tr><td>Passing one-dimensional observations</td><td><code>ModelProblem</code> rejects <code>obs</code>.</td><td>Use a 2D array, for example <code>obs.reshape(-1, 1)</code>.</td></tr>
+<tr><td>Forgetting metric direction</td><td>GLUE may keep the wrong samples.</td><td>Use <code>&lt;= threshold</code> for lower-is-better metrics and <code>&gt;= threshold</code> for higher-is-better metrics.</td></tr>
+<tr><td>Setting a GLUE threshold too strict</td><td>No behavioral samples are found.</td><td>Inspect <code>diagnostics[&quot;scores&quot;]</code> and adjust the threshold.</td></tr>
+<tr><td>Using a mask with the wrong shape</td><td>The model problem cannot validate it.</td><td>Make <code>mask.shape == obs.shape</code>.</td></tr>
+<tr><td>Expecting <code>bestSim</code> to keep 3D shape</td><td>Result simulations are flattened for scoring.</td><td>Reshape using <code>obs.shape</code> when you need time-series layout.</td></tr>
+<tr><td>Saving an interactive <code>simFunc</code></td><td>Pickling can fail.</td><td>Define persistent functions in importable modules.</td></tr>
+</tbody></table>
+<h2 id="next-steps">Next Steps</h2>
+<table>
+<thead><tr><th>Goal</th><th>Read</th></tr></thead>
+<tbody>
+<tr><td>Build simulation problems</td><td><a href="problem.html">Problem</a></td></tr>
+<tr><td>Generate candidate parameter sets</td><td><a href="doe.html">Design of Experiment</a></td></tr>
+<tr><td>Look up constructors and result fields</td><td><a href="api-calibration.html">Calibration API</a></td></tr>
+<tr><td>Compare with inference workflows</td><td><a href="inference.html">Inference</a></td></tr>
+<tr><td>See complete workflows</td><td><a href="examples.html">Examples</a></td></tr>
+</tbody></table>
+    </article>
+
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#choose-a-calibration-method">Choose a Calibration Method</a>
+      <a href="#calibration-workflow">Calibration Workflow</a>
+      <a href="#build-a-modelproblem">Build a `ModelProblem`</a>
+      <a href="#run-glue">Run GLUE</a>
+      <a href="#metric-direction">Metric Direction</a>
+      <a href="#use-masks">Use Masks</a>
+      <a href="#run-sufi2">Run SUFI2</a>
+      <a href="#run-es">Run ES</a>
+      <a href="#run-ies">Run IES</a>
+      <a href="#use-verbose-output">Use Verbose Output</a>
+      <a href="#read-calresult">Read `CalResult`</a>
+      <a href="#read-a-saved-sqlite-result">Read a Saved SQLite Result</a>
+      <a href="#common-mistakes">Common Mistakes</a>
+      <a href="#next-steps">Next Steps</a>
+    </aside>
+  </main>
+  <script src="assets/vendor/prism/prism.min.js"></script>
+  <script src="assets/vendor/prism/prism-python.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

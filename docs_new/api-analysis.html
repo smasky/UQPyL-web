@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analysis API - UQPyL</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/vendor/prism/prism.min.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav__inner">
+      <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="UQPyL"></a>
+      <nav class="nav-links" id="site-menu">
+        <span class="nav-drawer-title">UQPyL Docs</span>
+        <a href="quick-start.html">Quick Start</a>
+        <a href="user-guide.html">User Guide</a>
+        <a href="examples.html">Examples</a>
+        <a class="is-active" href="api-reference.html">API Reference</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="#">About Us</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="github-link" href="https://github.com/smasky/UQPyL" aria-label="GitHub" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.85 1.2 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a class="language-pill" href="api-analysis-cn.html" aria-label="Switch language">
+        <span class="is-current">EN</span><span>中文</span>
+      </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <button class="nav-backdrop" type="button" aria-label="Close navigation"></button>
+  </header>
+
+  <main class="article-shell">
+<aside class="doc-sidebar">
+<strong>Documentation</strong>
+<a href="quick-start.html">Quick Start</a>
+<a href="user-guide.html">User Guide</a>
+<a href="problem.html">Problem</a>
+<a href="doe.html">Design of Experiment</a>
+<a href="analysis.html">Sensitivity Analysis</a>
+<a href="surrogate.html">Surrogate Model</a>
+<a href="inference.html">Inference</a>
+<a href="calibration.html">Calibration</a>
+<a href="optimization.html">Optimization</a>
+<span>API Reference</span>
+<a href="api-reference.html">API Overview</a>
+<a href="api-problem.html">Problem API</a>
+<a href="api-doe.html">DOE API</a>
+<a class="is-active" href="api-analysis.html">Analysis API</a>
+<a href="api-surrogate.html">Surrogate API</a>
+<a href="api-inference.html">Inference API</a>
+<a href="api-calibration.html">Calibration API</a>
+<a href="api-optimization.html">Optimization API</a>
+</aside>
+    <article class="article">
+      <span class="kicker">API Reference</span>
+      <h1>Analysis API</h1>
+      <p class="subtitle">The analysis module evaluates how input variables affect objective or constraint outputs.</p>
+      <div class="byline">
+        <span class="avatar"></span>
+        <span>UQPyL Team · May 10, 2026 · 5 min read</span>
+      </div>
+
+<h2 id="uqpyl-analysis"><code>UQPyL.analysis</code></h2>
+<p>The <code>analysis</code> module evaluates how input variables affect objective or constraint outputs.</p>
+<h3 id="import">Import</h3>
+<pre><code class="language-python">from UQPyL.analysis import RBDFAST, Sobol, Morris
+from UQPyL.analysis.runtime import AnaReader</code></pre>
+<h3 id="public-objects">Public Objects</h3>
+<table>
+<thead><tr><th>Object</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td><code>Sobol</code></td><td>Variance-based global sensitivity analysis using Saltelli samples.</td></tr>
+<tr><td><code>FAST</code></td><td>Fourier amplitude sensitivity test using FAST design samples.</td></tr>
+<tr><td><code>RBDFAST</code></td><td>Random balance design FAST for first-order sensitivity.</td></tr>
+<tr><td><code>Morris</code></td><td>Screening method based on elementary effects.</td></tr>
+<tr><td><code>RSA</code></td><td>Regional sensitivity analysis.</td></tr>
+<tr><td><code>DeltaTest</code></td><td>Nearest-neighbor delta test for variable sensitivity.</td></tr>
+<tr><td><code>MARS</code></td><td>MARS-based sensitivity analysis. May be <code>None</code> if optional dependencies are unavailable.</td></tr>
+</tbody></table>
+<p>Runtime result objects are available from <code>UQPyL.analysis.runtime</code>.</p>
+<table>
+<thead><tr><th>Object</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td><code>AnaResult</code></td><td>Standard result object returned by <code>analyze()</code>.</td></tr>
+<tr><td><code>AnaMetric</code></td><td>One metric matrix in an <code>AnaResult</code>.</td></tr>
+<tr><td><code>AnaReader</code></td><td>Reader for sqlite results saved with <code>saveFlag=True</code>.</td></tr>
+</tbody></table>
+<h2 id="analysis-workflow">Analysis Workflow</h2>
+<p>All analysis methods use the same public workflow.</p>
+<pre><code class="language-python">result = method.analyze(
+    problem,
+    X,
+    Y=None,
+    meta=None,
+    target=&quot;objs&quot;,
+    index=&quot;all&quot;,
+)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>problem</code></td><td>A <code>ProblemBase</code> instance.</td></tr>
+<tr><td><code>X</code></td><td>Input sample matrix.</td></tr>
+<tr><td><code>Y</code></td><td>Optional output matrix corresponding to <code>X</code>. If omitted, the method evaluates <code>problem</code>.</td></tr>
+<tr><td><code>meta</code></td><td>Optional sampling metadata from <code>sampleWithMeta()</code>. Required by some methods.</td></tr>
+<tr><td><code>target</code></td><td>Output block to analyze. Usually <code>&quot;objs&quot;</code> or <code>&quot;cons&quot;</code>.</td></tr>
+<tr><td><code>index</code></td><td>Output column selection. Use <code>&quot;all&quot;</code>, an integer, or a list of integers.</td></tr>
+</tbody></table>
+<p>Constructor runtime flags are shared by all analysis methods:</p>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>verboseFlag</code></td><td>Print compact runtime summaries.</td></tr>
+<tr><td><code>logFlag</code></td><td>Write a text log when enabled.</td></tr>
+<tr><td><code>saveFlag</code></td><td>Persist result data to sqlite when enabled.</td></tr>
+</tbody></table>
+<p>Example:</p>
+<pre><code class="language-python">from UQPyL.analysis import RBDFAST
+from UQPyL.doe import LHS
+from UQPyL.problem import Sphere
+
+
+problem = Sphere(nInput=3)
+X = LHS(&quot;classic&quot;).sample(problem, nSamples=128, seed=123)
+Y = problem.evaluate(X, target=&quot;objs&quot;).objs
+
+method = RBDFAST(verboseFlag=False)
+result = method.analyze(problem, X, Y=Y, target=&quot;objs&quot;)
+
+print(result.metricNames)
+print(result.getMetric(&quot;S1&quot;).values)</code></pre>
+<h2 id="anaresult"><code>AnaResult</code></h2>
+<p><code>AnaResult</code> is returned by every analysis method.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>runId</code></td><td><code>str</code> or <code>None</code></td><td>Saved run id when <code>saveFlag=True</code>.</td></tr>
+<tr><td><code>method</code></td><td><code>str</code></td><td>Analysis method name.</td></tr>
+<tr><td><code>problemName</code></td><td><code>str</code></td><td>Problem name.</td></tr>
+<tr><td><code>nInput</code></td><td><code>int</code></td><td>Number of input variables.</td></tr>
+<tr><td><code>nOutput</code></td><td><code>int</code></td><td>Number of objectives.</td></tr>
+<tr><td><code>nCon</code></td><td><code>int</code></td><td>Number of constraints.</td></tr>
+<tr><td><code>target</code></td><td><code>str</code></td><td>Analyzed target, such as <code>&quot;objs&quot;</code> or <code>&quot;cons&quot;</code>.</td></tr>
+<tr><td><code>settings</code></td><td><code>dict</code></td><td>Method settings.</td></tr>
+<tr><td><code>meta</code></td><td><code>dict</code></td><td>Sampling metadata recorded with the result.</td></tr>
+<tr><td><code>metrics</code></td><td><code>list[AnaMetric]</code></td><td>Analysis metrics.</td></tr>
+<tr><td><code>X</code></td><td><code>np.ndarray</code> or <code>None</code></td><td>Recorded input matrix.</td></tr>
+<tr><td><code>Y</code></td><td><code>np.ndarray</code> or <code>None</code></td><td>Recorded output matrix.</td></tr>
+<tr><td><code>runtime</code></td><td><code>float</code></td><td>Runtime in seconds.</td></tr>
+<tr><td><code>createdAt</code></td><td><code>str</code></td><td>Creation timestamp.</td></tr>
+<tr><td><code>extra</code></td><td><code>dict</code></td><td>Extra method-specific payload.</td></tr>
+</tbody></table>
+<h3 id="methods-and-properties">Methods and Properties</h3>
+<table>
+<thead><tr><th>API</th><th>Returns</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>metricNames</code></td><td><code>list[str]</code></td><td>Names of recorded metrics.</td></tr>
+<tr><td><code>metricMap</code></td><td><code>dict[str, AnaMetric]</code></td><td>Metric lookup by name.</td></tr>
+<tr><td><code>getMetric(name)</code></td><td><code>AnaMetric</code></td><td>Return one metric by name.</td></tr>
+<tr><td><code>result[name]</code></td><td><code>AnaMetric</code></td><td>Alias for <code>getMetric(name)</code>.</td></tr>
+<tr><td><code>summary()</code></td><td><code>dict</code></td><td>Runtime summary.</td></tr>
+<tr><td><code>toDict()</code></td><td><code>dict</code></td><td>Full serializable result dictionary.</td></tr>
+</tbody></table>
+<h2 id="anametric"><code>AnaMetric</code></h2>
+<p><code>AnaMetric</code> stores one analysis metric matrix.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>name</code></td><td><code>str</code></td><td>Metric name, such as <code>&quot;S1&quot;</code>, <code>&quot;ST&quot;</code>, or <code>&quot;mu_star&quot;</code>.</td></tr>
+<tr><td><code>values</code></td><td><code>np.ndarray</code></td><td>Metric values. Rows are analyzed outputs; columns are input variables or input pairs.</td></tr>
+<tr><td><code>rowLabels</code></td><td><code>list[str]</code></td><td>Output labels, such as <code>obj1</code>.</td></tr>
+<tr><td><code>colLabels</code></td><td><code>list[str]</code></td><td>Input labels or input-pair labels.</td></tr>
+<tr><td><code>colDim</code></td><td><code>str</code></td><td>Column dimension type, such as <code>&quot;decsDim1&quot;</code> or <code>&quot;decsDim2&quot;</code>.</td></tr>
+</tbody></table>
+<p>Method:</p>
+<table>
+<thead><tr><th>API</th><th>Returns</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>toDict()</code></td><td><code>dict</code></td><td>Dictionary representation of the metric.</td></tr>
+</tbody></table>
+<h2 id="sobol"><code>Sobol</code></h2>
+<p>Variance-based global sensitivity analysis.</p>
+<pre><code class="language-python">Sobol(verboseFlag=True, logFlag=False, saveFlag=False)</code></pre>
+<p>Use with <code>SaltelliDesign.sampleWithMeta()</code>.</p>
+<pre><code class="language-python">from UQPyL.analysis import Sobol
+from UQPyL.doe import SaltelliDesign
+
+
+X, meta = SaltelliDesign(secondOrder=True).sampleWithMeta(problem, N=512, seed=123)
+Y = problem.evaluate(X, target=&quot;objs&quot;).objs
+
+result = Sobol(verboseFlag=False).analyze(problem, X, Y=Y, meta=meta)</code></pre>
+<p>Required metadata:</p>
+<table>
+<thead><tr><th>Key</th><th>Required value</th></tr></thead>
+<tbody>
+<tr><td><code>designType</code></td><td><code>&quot;saltelli&quot;</code></td></tr>
+<tr><td><code>secondOrder</code></td><td><code>True</code> or <code>False</code></td></tr>
+</tbody></table>
+<p>Metrics:</p>
+<table>
+<thead><tr><th>Metric</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>S1</code></td><td>First-order Sobol index.</td></tr>
+<tr><td><code>S1_norm</code></td><td>First-order index normalized by row sum.</td></tr>
+<tr><td><code>ST</code></td><td>Total-order Sobol index.</td></tr>
+<tr><td><code>ST_norm</code></td><td>Total-order index normalized by row sum.</td></tr>
+<tr><td><code>S2</code></td><td>Second-order Sobol index. Present only when <code>secondOrder=True</code>.</td></tr>
+</tbody></table>
+<h2 id="fast"><code>FAST</code></h2>
+<p>Fourier amplitude sensitivity test.</p>
+<pre><code class="language-python">FAST(verboseFlag=True, logFlag=False, saveFlag=False)</code></pre>
+<p>Use with <code>FASTDesign.sampleWithMeta()</code>.</p>
+<pre><code class="language-python">from UQPyL.analysis import FAST
+from UQPyL.doe import FASTDesign
+
+
+X, meta = FASTDesign(M=4).sampleWithMeta(problem, N=256, seed=123)
+result = FAST(verboseFlag=False).analyze(problem, X, meta=meta)</code></pre>
+<p>Required metadata:</p>
+<table>
+<thead><tr><th>Key</th><th>Required value</th></tr></thead>
+<tbody>
+<tr><td><code>designType</code></td><td><code>&quot;fast&quot;</code></td></tr>
+<tr><td><code>M</code></td><td>FAST interference parameter.</td></tr>
+</tbody></table>
+<p>Metrics:</p>
+<table>
+<thead><tr><th>Metric</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>S1</code></td><td>First-order FAST index.</td></tr>
+<tr><td><code>S1_norm</code></td><td>First-order index normalized by row sum.</td></tr>
+<tr><td><code>ST</code></td><td>Total-order FAST index.</td></tr>
+<tr><td><code>ST_norm</code></td><td>Total-order index normalized by row sum.</td></tr>
+</tbody></table>
+<h2 id="rbdfast"><code>RBDFAST</code></h2>
+<p>Random balance design FAST.</p>
+<pre><code class="language-python">RBDFAST(M=4, verboseFlag=True, logFlag=False, saveFlag=False)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>M</code></td><td>Number of harmonics used in the periodogram estimate.</td></tr>
+</tbody></table>
+<p><code>RBDFAST</code> can analyze ordinary sample matrices. It does not require metadata.</p>
+<pre><code class="language-python">from UQPyL.analysis import RBDFAST
+from UQPyL.doe import LHS
+
+
+X = LHS(&quot;classic&quot;).sample(problem, nSamples=500, seed=123)
+Y = problem.evaluate(X, target=&quot;objs&quot;).objs
+
+result = RBDFAST(M=4, verboseFlag=False).analyze(problem, X, Y=Y)</code></pre>
+<p>Metrics:</p>
+<table>
+<thead><tr><th>Metric</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>S1</code></td><td>First-order RBD-FAST index.</td></tr>
+</tbody></table>
+<h2 id="morris"><code>Morris</code></h2>
+<p>Morris screening analysis based on elementary effects.</p>
+<pre><code class="language-python">Morris(verboseFlag=True, logFlag=False, saveFlag=False)</code></pre>
+<p>Use with <code>MorrisDesign.sampleWithMeta()</code>.</p>
+<pre><code class="language-python">from UQPyL.analysis import Morris
+from UQPyL.doe import MorrisDesign
+
+
+X, meta = MorrisDesign(numLevels=4).sampleWithMeta(problem, numTrajectory=20, seed=123)
+Y = problem.evaluate(X, target=&quot;objs&quot;).objs
+
+result = Morris(verboseFlag=False).analyze(problem, X, Y=Y, meta=meta)</code></pre>
+<p>Required metadata:</p>
+<table>
+<thead><tr><th>Key</th><th>Required value</th></tr></thead>
+<tbody>
+<tr><td><code>designType</code></td><td><code>&quot;morris&quot;</code></td></tr>
+<tr><td><code>numLevels</code></td><td>Even integer greater than or equal to 4.</td></tr>
+</tbody></table>
+<p>Metrics:</p>
+<table>
+<thead><tr><th>Metric</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>mu</code></td><td>Mean elementary effect.</td></tr>
+<tr><td><code>mu_star</code></td><td>Mean absolute elementary effect.</td></tr>
+<tr><td><code>sigma</code></td><td>Standard deviation of elementary effects.</td></tr>
+<tr><td><code>S1_norm</code></td><td><code>mu_star</code> normalized by row sum.</td></tr>
+</tbody></table>
+<h2 id="rsa"><code>RSA</code></h2>
+<p>Regional sensitivity analysis.</p>
+<pre><code class="language-python">RSA(nRegion=20, verboseFlag=True, logFlag=False, saveFlag=False)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>nRegion</code></td><td>Number of output regions used by RSA.</td></tr>
+</tbody></table>
+<p>Metrics:</p>
+<table>
+<thead><tr><th>Metric</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>S1</code></td><td>Regional sensitivity statistic.</td></tr>
+<tr><td><code>S1_norm</code></td><td><code>S1</code> normalized by row sum.</td></tr>
+</tbody></table>
+<h2 id="deltatest"><code>DeltaTest</code></h2>
+<p>Nearest-neighbor delta test for variable sensitivity.</p>
+<pre><code class="language-python">DeltaTest(nNeighbors=2, verboseFlag=True, logFlag=False, saveFlag=False)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>nNeighbors</code></td><td>Number of nearest neighbors used by the delta estimate.</td></tr>
+</tbody></table>
+<h3 id="methods">Methods</h3>
+<table>
+<thead><tr><th>Method</th><th>Returns</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>analyze(problem, X, Y=None, meta=None, target=&quot;objs&quot;, index=&quot;all&quot;)</code></td><td><code>AnaResult</code></td><td>Run the delta test.</td></tr>
+<tr><td><code>findCombEA(problem, X, Y=None, FEs=10000, verboseFlag=True, saveFlag=True)</code></td><td>optimization result</td><td>Search for a variable subset with GA.</td></tr>
+<tr><td><code>findCombVio(problem, X, Y=None)</code></td><td><code>list[str]</code></td><td>Brute-force variable subset search.</td></tr>
+</tbody></table>
+<p>Metrics:</p>
+<table>
+<thead><tr><th>Metric</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>S1</code></td><td>Delta-test variable contribution.</td></tr>
+<tr><td><code>S1_norm</code></td><td><code>S1</code> normalized by row sum.</td></tr>
+</tbody></table>
+<h2 id="mars"><code>MARS</code></h2>
+<p>MARS-based sensitivity analysis.</p>
+<pre><code class="language-python">MARS(verboseFlag=True, logFlag=False, saveFlag=False)</code></pre>
+<p><code>MARS</code> can be <code>None</code> when optional surrogate dependencies are unavailable.</p>
+<p>Metrics:</p>
+<table>
+<thead><tr><th>Metric</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>S1</code></td><td>Absolute change in MARS GCV when one variable is removed.</td></tr>
+<tr><td><code>S1_norm</code></td><td><code>S1</code> normalized by row sum.</td></tr>
+</tbody></table>
+<h2 id="anareader"><code>AnaReader</code></h2>
+<p>Use <code>AnaReader</code> to read sqlite results saved by analysis methods with <code>saveFlag=True</code>.</p>
+<pre><code class="language-python">from UQPyL.analysis.runtime import AnaReader
+
+
+with AnaReader(&quot;Result/rbdfast_Sphere_20260509_1200_0000.sqlite3&quot;) as reader:
+    result = reader.load_result()
+    print(result.metricNames)</code></pre>
+<table>
+<thead><tr><th>Method</th><th>Returns</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>AnaReader.list_runs(result_dir)</code></td><td>table-like data</td><td>List saved analysis runs in a result directory.</td></tr>
+<tr><td><code>get_run()</code></td><td><code>dict</code> or <code>None</code></td><td>Return raw run metadata.</td></tr>
+<tr><td><code>get_run_summary()</code></td><td><code>dict</code></td><td>Return compact run summary.</td></tr>
+<tr><td><code>get_run_params()</code></td><td><code>dict</code></td><td>Return raw stored run parameters.</td></tr>
+<tr><td><code>get_metrics()</code></td><td><code>list[AnaMetric]</code></td><td>Load all metrics.</td></tr>
+<tr><td><code>get_metric(name)</code></td><td><code>AnaMetric</code></td><td>Load one metric by name.</td></tr>
+<tr><td><code>get_artifacts()</code></td><td><code>dict</code></td><td>Load saved artifacts such as <code>X</code>, <code>Y</code>, <code>settings</code>, <code>meta</code>, and <code>extra</code>.</td></tr>
+<tr><td><code>load_problem()</code></td><td>problem object</td><td>Load the saved problem payload.</td></tr>
+<tr><td><code>load_result()</code></td><td><code>AnaResult</code></td><td>Reconstruct the full analysis result.</td></tr>
+<tr><td><code>close()</code></td><td><code>None</code></td><td>Close the sqlite connection.</td></tr>
+</tbody></table>
+    </article>
+
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#uqpyl-analysis">`UQPyL.analysis`</a>
+      <a href="#analysis-workflow">Analysis Workflow</a>
+      <a href="#anaresult">`AnaResult`</a>
+      <a href="#anametric">`AnaMetric`</a>
+      <a href="#sobol">`Sobol`</a>
+      <a href="#fast">`FAST`</a>
+      <a href="#rbdfast">`RBDFAST`</a>
+      <a href="#morris">`Morris`</a>
+      <a href="#rsa">`RSA`</a>
+      <a href="#deltatest">`DeltaTest`</a>
+      <a href="#mars">`MARS`</a>
+      <a href="#anareader">`AnaReader`</a>
+    </aside>
+  </main>
+  <script src="assets/vendor/prism/prism.min.js"></script>
+  <script src="assets/vendor/prism/prism-python.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

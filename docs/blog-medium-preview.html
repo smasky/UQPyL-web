@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UQPyL Blog Preview</title>
+  <style>
+    :root {
+      --ink: #242424;
+      --muted: #6b6b6b;
+      --line: #e6e6e6;
+      --soft: #f7f8fa;
+      --blue: #184786;
+      --accent: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #fff;
+      font-family: Charter, Georgia, "Times New Roman", serif;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .blog-nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      padding: 0 48px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .brand {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--blue);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .blog-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 56px 32px 80px;
+    }
+
+    .blog-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(320px, 0.58fr);
+      gap: 56px;
+      align-items: end;
+      padding-bottom: 44px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .kicker {
+      display: inline-flex;
+      margin-bottom: 18px;
+      color: var(--blue);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 760px;
+      margin: 0;
+      font-size: clamp(48px, 7vw, 86px);
+      line-height: 0.98;
+      letter-spacing: -0.045em;
+      font-weight: 760;
+    }
+
+    .hero-copy {
+      color: var(--muted);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 18px;
+      line-height: 1.7;
+    }
+
+    .feature {
+      display: grid;
+      grid-template-columns: minmax(0, 0.96fr) minmax(280px, 0.54fr);
+      gap: 36px;
+      align-items: center;
+      padding: 40px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 13px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: #f2f4f7;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .feature h2,
+    .post-card h2 {
+      margin: 14px 0 10px;
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+    }
+
+    .excerpt {
+      max-width: 720px;
+      margin: 0;
+      color: var(--muted);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 17px;
+      line-height: 1.7;
+    }
+
+    .feature-art {
+      display: grid;
+      min-height: 220px;
+      place-items: center;
+      border: 1px solid #dfe7f0;
+      border-radius: 18px;
+      background:
+        linear-gradient(135deg, rgba(24, 71, 134, 0.08), transparent 48%),
+        linear-gradient(180deg, #ffffff, #f7fafc);
+      overflow: hidden;
+    }
+
+    .feature-art img {
+      width: 92%;
+      max-height: 200px;
+      object-fit: contain;
+    }
+
+    .post-list {
+      display: grid;
+      gap: 0;
+    }
+
+    .post-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 164px;
+      gap: 32px;
+      padding: 34px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .post-card h2 {
+      font-size: 30px;
+    }
+
+    .thumb {
+      height: 118px;
+      border-radius: 12px;
+      background:
+        linear-gradient(135deg, rgba(245, 158, 11, 0.18), transparent 46%),
+        linear-gradient(180deg, #f8fafc, #eef4f9);
+      border: 1px solid #e1e8f0;
+    }
+
+    .article-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 220px;
+      gap: 64px;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 64px 32px 96px;
+    }
+
+    .article {
+      max-width: 720px;
+    }
+
+    .article h1 {
+      font-size: clamp(44px, 6vw, 72px);
+      line-height: 1.02;
+    }
+
+    .subtitle {
+      margin: 18px 0 22px;
+      color: var(--muted);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 21px;
+      line-height: 1.58;
+    }
+
+    .byline {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 44px;
+      color: var(--muted);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 14px;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), #2c74b3);
+    }
+
+    .article p,
+    .article li {
+      font-size: 20px;
+      line-height: 1.78;
+    }
+
+    .article h2 {
+      margin: 48px 0 14px;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 30px;
+      letter-spacing: -0.02em;
+    }
+
+    .article p {
+      margin: 0 0 24px;
+    }
+
+    .code {
+      margin: 30px 0;
+      padding: 20px;
+      border: 1px solid #dce5ef;
+      border-radius: 10px;
+      background: #f7fafc;
+      color: #18324d;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+      line-height: 1.7;
+      overflow-x: auto;
+    }
+
+    blockquote {
+      margin: 34px 0;
+      padding: 8px 0 8px 22px;
+      border-left: 4px solid var(--blue);
+      color: #334155;
+      font-size: 22px;
+      line-height: 1.6;
+    }
+
+    .toc {
+      position: sticky;
+      top: 92px;
+      align-self: start;
+      padding-left: 18px;
+      border-left: 1px solid var(--line);
+      color: var(--muted);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 13px;
+    }
+
+    .toc strong {
+      display: block;
+      margin-bottom: 12px;
+      color: var(--ink);
+    }
+
+    .toc a {
+      display: block;
+      margin: 10px 0;
+    }
+
+    @media (max-width: 860px) {
+      .blog-nav {
+        padding: 0 20px;
+      }
+
+      .nav-links,
+      .toc {
+        display: none;
+      }
+
+      .blog-hero,
+      .feature,
+      .post-card,
+      .article-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .blog-shell,
+      .article-shell {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+
+      .post-card {
+        gap: 18px;
+      }
+
+      .article p,
+      .article li {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="blog-nav">
+    <a class="brand" href="#">UQPyL Blog</a>
+    <div class="nav-links">
+      <a href="#">Release Notes</a>
+      <a href="#">Tutorials</a>
+      <a href="#">Case Studies</a>
+      <a href="#">Docs</a>
+    </div>
+  </nav>
+
+  <main class="blog-shell">
+    <header class="blog-hero">
+      <div>
+        <span class="kicker">Stories from UQPyL</span>
+        <h1>Updates, tutorials, and technical notes.</h1>
+      </div>
+      <p class="hero-copy">A clean reading space for release announcements, uncertainty quantification workflows, optimization notes, and applied case studies.</p>
+    </header>
+
+    <section class="feature">
+      <article>
+        <div class="meta">
+          <span class="tag">Release</span>
+          <span>May 10, 2026</span>
+          <span>6 min read</span>
+        </div>
+        <h2>UQPyL v2.1.5: a clearer workflow from Problem to Result</h2>
+        <p class="excerpt">This release sharpens the shared problem protocol, improves runtime controls, and makes the path from sampling to analysis and optimization easier to follow.</p>
+      </article>
+      <div class="feature-art">
+        <img src="source/_static/architecture.png" alt="UQPyL architecture">
+      </div>
+    </section>
+
+    <section class="post-list" aria-label="Latest posts">
+      <article class="post-card">
+        <div>
+          <div class="meta">
+            <span class="tag">Tutorial</span>
+            <span>4 min read</span>
+          </div>
+          <h2>How to define your first Problem</h2>
+          <p class="excerpt">Wrap variables, bounds, objectives, and evaluation logic into the shared interface used across UQPyL.</p>
+        </div>
+        <div class="thumb" aria-hidden="true"></div>
+      </article>
+
+      <article class="post-card">
+        <div>
+          <div class="meta">
+            <span class="tag">Case Study</span>
+            <span>8 min read</span>
+          </div>
+          <h2>Hydrological calibration with ModelProblem</h2>
+          <p class="excerpt">A compact applied workflow for connecting simulation outputs, observations, and calibration methods.</p>
+        </div>
+        <div class="thumb" aria-hidden="true"></div>
+      </article>
+    </section>
+  </main>
+
+  <article class="article-shell">
+    <main class="article">
+      <span class="kicker">Tutorial</span>
+      <h1>How to define your first Problem</h1>
+      <p class="subtitle">The quickest way to understand UQPyL is to see how one problem definition feeds sampling, analysis, optimization, inference, calibration, and surrogate workflows.</p>
+      <div class="byline">
+        <span class="avatar"></span>
+        <span>UQPyL Team · May 10, 2026 · 5 min read</span>
+      </div>
+
+      <p>In UQPyL, a <code>Problem</code> is the contract between your model and the functional modules. Once the input space and evaluation logic are declared, methods can consume the same object through a consistent interface.</p>
+
+      <h2 id="problem">Start from the problem</h2>
+      <p>The simplest workflow is intentionally small: define a problem, run a method, then inspect the result. This keeps tutorials readable and makes larger workflows easier to compose.</p>
+
+      <pre class="code">from UQPyL.problem import Problem
+
+problem = Problem(
+    nInput=2,
+    nObj=1,
+    lb=-1.0,
+    ub=1.0,
+    objFunc=obj_func,
+    optType="min",
+)</pre>
+
+      <blockquote>Start from the problem, not from the algorithm name.</blockquote>
+
+      <h2 id="methods">Then choose a method</h2>
+      <p>The same problem can be passed to DOE, analysis, optimization, inference, calibration, or surrogate modeling modules. That reuse is the reason the interface matters.</p>
+    </main>
+
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#problem">Start from the problem</a>
+      <a href="#methods">Then choose a method</a>
+      <a href="#">Runtime controls</a>
+      <a href="#">Next steps</a>
+    </aside>
+  </article>
+</body>
+</html>

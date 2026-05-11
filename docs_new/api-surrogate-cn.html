@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Surrogate API - UQPyL</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/vendor/prism/prism.min.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav__inner">
+      <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="UQPyL"></a>
+      <nav class="nav-links" id="site-menu">
+        <span class="nav-drawer-title">UQPyL Docs</span>
+        <a href="quick-start-cn.html">Quick Start</a>
+        <a href="user-guide-cn.html">User Guide</a>
+        <a href="examples-cn.html">Examples</a>
+        <a class="is-active" href="api-reference-cn.html">API Reference</a>
+        <a href="changelog-cn.html">Changelog</a>
+        <a href="#">About Us</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="github-link" href="https://github.com/smasky/UQPyL" aria-label="GitHub" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.85 1.2 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a class="language-pill" href="api-surrogate.html" aria-label="Switch language">
+        <span>EN</span><span class="is-current">中文</span>
+      </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <button class="nav-backdrop" type="button" aria-label="Close navigation"></button>
+  </header>
+
+  <main class="article-shell">
+<aside class="doc-sidebar">
+<strong>Documentation</strong>
+<a href="quick-start-cn.html">Quick Start</a>
+<a href="user-guide-cn.html">User Guide</a>
+<a href="problem-cn.html">Problem</a>
+<a href="doe-cn.html">Design of Experiment</a>
+<a href="analysis-cn.html">Sensitivity Analysis</a>
+<a href="surrogate-cn.html">Surrogate Model</a>
+<a href="inference-cn.html">Inference</a>
+<a href="calibration-cn.html">Calibration</a>
+<a href="optimization-cn.html">Optimization</a>
+<span>API Reference</span>
+<a href="api-reference-cn.html">API Overview</a>
+<a href="api-problem-cn.html">Problem API</a>
+<a href="api-doe-cn.html">DOE API</a>
+<a href="api-analysis-cn.html">Analysis API</a>
+<a class="is-active" href="api-surrogate-cn.html">Surrogate API</a>
+<a href="api-inference-cn.html">Inference API</a>
+<a href="api-calibration-cn.html">Calibration API</a>
+<a href="api-optimization-cn.html">Optimization API</a>
+</aside>
+    <article class="article">
+      <span class="kicker">API Reference</span>
+      <h1>Surrogate API</h1>
+      <p class="subtitle">surrogate 模块训练用于昂贵仿真、目标函数或中间响应面的预测模型。</p>
+      <div class="byline">
+        <span class="avatar"></span>
+        <span>UQPyL Team · 2026年5月10日 · 5 分钟阅读</span>
+      </div>
+
+<h2 id="uqpyl-surrogate"><code>UQPyL.surrogate</code></h2>
+<p><code>surrogate</code> 模块训练用于昂贵仿真、目标函数或中间响应面的预测模型。</p>
+<h2 id="导入">导入</h2>
+<pre><code class="language-python">from UQPyL.surrogate.rbf import RBF
+from UQPyL.surrogate.gp import GPR
+from UQPyL.surrogate.kriging import KRG
+from UQPyL.surrogate import MinMaxScaler, StandardScaler, KFold, AutoTuner</code></pre>
+<h2 id="公共对象">公共对象</h2>
+<table>
+<thead><tr><th>类别</th><th>对象</th></tr></thead>
+<tbody>
+<tr><td>基础接口</td><td><code>SurrogateABC</code>, <code>MultiSurrogate</code></td></tr>
+<tr><td>RBF</td><td><code>RBF</code>, <code>Cubic</code>, <code>Linear</code>, <code>Multiquadric</code>, <code>ThinPlateSpline</code>, <code>Gaussian</code></td></tr>
+<tr><td>Gaussian process</td><td><code>GPR</code></td></tr>
+<tr><td>Kriging</td><td><code>KRG</code></td></tr>
+<tr><td>Regression</td><td><code>LinearRegression</code>, <code>PolynomialRegression</code></td></tr>
+<tr><td>Optional models</td><td><code>MARS</code>, <code>SVR</code></td></tr>
+<tr><td>Scalers</td><td><code>Scaler</code>, <code>MinMaxScaler</code>, <code>StandardScaler</code></td></tr>
+<tr><td>Splitting</td><td><code>KFold</code>, <code>RandSelect</code></td></tr>
+<tr><td>Metrics</td><td><code>r_square</code>, <code>nse</code>, <code>mse</code>, <code>rank_score</code>, <code>sort_score</code></td></tr>
+<tr><td>Tuning</td><td><code>AutoTuner</code></td></tr>
+</tbody></table>
+<p><code>MARS</code> 和 <code>SVR</code> 可能依赖可选编译依赖，未安装时不可用。</p>
+<h2 id="通用拟合和预测">通用拟合和预测</h2>
+<pre><code class="language-text">model.fit(xTrain, yTrain)
+yPred = model.predict(xPred)</code></pre>
+<table>
+<thead><tr><th>调用</th><th>返回</th></tr></thead>
+<tbody>
+<tr><td><code>model.predict(X)</code></td><td>预测均值。</td></tr>
+<tr><td><code>model.predict(X, returnStd=True)</code></td><td><code>(mean, std)</code>，仅支持 uncertainty 的模型。</td></tr>
+<tr><td><code>model.predict(X, returnVar=True)</code></td><td><code>(mean, var)</code>，仅支持 uncertainty 的模型。</td></tr>
+</tbody></table>
+<p>当前通常用 <code>GPR</code> 或 <code>KRG</code> 获取 uncertainty 输出。</p>
+<h2 id="模型">模型</h2>
+<table>
+<thead><tr><th>模型</th><th>主要参数</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>RBF</code></td><td><code>kernel</code>, <code>C_smooth</code>, <code>scalers</code>, <code>polyFeature</code></td><td>RBF 响应面模型。</td></tr>
+<tr><td><code>GPR</code></td><td><code>kernel</code>, <code>optimizer</code>, <code>nRestartTimes</code>, <code>C</code></td><td>Gaussian process regression，支持 uncertainty。</td></tr>
+<tr><td><code>KRG</code></td><td><code>kernel</code>, <code>regression</code>, <code>optimizer</code>, <code>nRestartTimes</code></td><td>Kriging 模型，支持 uncertainty。</td></tr>
+<tr><td><code>LinearRegression</code></td><td><code>lossType</code>, <code>fitIntercept</code>, <code>C</code></td><td>线性/岭/Lasso 回归。</td></tr>
+<tr><td><code>PolynomialRegression</code></td><td><code>degree</code>, <code>onlyInteraction</code>, <code>lossType</code></td><td>多项式回归。</td></tr>
+<tr><td><code>MARS</code></td><td><code>max_terms</code>, <code>max_degree</code>, <code>penalty</code></td><td>MARS，可选依赖。</td></tr>
+<tr><td><code>SVR</code></td><td><code>symbol</code>, <code>kernel</code>, <code>C</code>, <code>epsilon</code>, <code>gamma</code></td><td>Support vector regression，可选依赖。</td></tr>
+</tbody></table>
+<h2 id="scaler-和特征">Scaler 和特征</h2>
+<table>
+<thead><tr><th>对象</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>MinMaxScaler(min_=0, max_=1)</code></td><td>将每个特征映射到指定范围。</td></tr>
+<tr><td><code>StandardScaler(muX=0, sitaX=1)</code></td><td>标准化到指定均值和标准差尺度。</td></tr>
+<tr><td><code>PolyFeature(degree=2, includeBias=False, onlyInteraction=False)</code></td><td>多项式特征扩展。</td></tr>
+</tbody></table>
+<p>Scaler 方法：</p>
+<table>
+<thead><tr><th>方法</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>fit(trainX)</code></td><td>拟合统计量。</td></tr>
+<tr><td><code>transform(trainX)</code></td><td>转换数据。</td></tr>
+<tr><td><code>fit_transform(trainX)</code></td><td>拟合并转换。</td></tr>
+<tr><td><code>inverse_transform(trainX)</code></td><td>逆变换。</td></tr>
+</tbody></table>
+<h2 id="切分和指标">切分和指标</h2>
+<table>
+<thead><tr><th>对象或函数</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>KFold(n_splits=5)</code></td><td>K 折索引切分。</td></tr>
+<tr><td><code>RandSelect(pTest=5)</code></td><td>随机 train/test 切分，<code>pTest</code> 是测试集百分比。</td></tr>
+<tr><td><code>r_square(true_Y, pre_Y)</code></td><td>R-squared。</td></tr>
+<tr><td><code>nse(true_Y, pre_Y)</code></td><td>Nash-Sutcliffe efficiency。</td></tr>
+<tr><td><code>mse(true_Y, pre_Y)</code></td><td>Mean squared error。</td></tr>
+<tr><td><code>rank_score(true_Y, pre_Y)</code></td><td>排序一致性指标。</td></tr>
+<tr><td><code>sort_score(true_Y, pre_Y)</code></td><td>排序索引距离。</td></tr>
+</tbody></table>
+<h2 id="autotuner"><code>AutoTuner</code></h2>
+<pre><code class="language-text">AutoTuner(model, optimizer=None)</code></pre>
+<table>
+<thead><tr><th>方法</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>gridTune(xData, yData, paraGrid=None, ratio=10, owner=None, tuneMode=&quot;separate&quot;)</code></td><td>显式网格搜索参数。</td></tr>
+<tr><td><code>optTune(xData, yData, paraList=None, ratio=10, owner=None, tuneMode=&quot;separate&quot;)</code></td><td>使用优化器搜索参数。</td></tr>
+</tbody></table>
+<p>调参后，<code>AutoTuner</code> 会把最优参数应用到模型，并用全量数据重新拟合。</p>
+<h2 id="下一步">下一步</h2>
+<table>
+<thead><tr><th>目标</th><th>阅读</th></tr></thead>
+<tbody>
+<tr><td>用户指南</td><td><a href="../surrogate-cn.html">Surrogate Modeling</a></td></tr>
+<tr><td>训练数据采样</td><td><a href="doe-cn.html">DOE API</a></td></tr>
+<tr><td>代理辅助优化</td><td><a href="optimization-cn.html">Optimization API</a></td></tr>
+</tbody></table>
+    </article>
+
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#uqpyl-surrogate">`UQPyL.surrogate`</a>
+      <a href="#导入">导入</a>
+      <a href="#公共对象">公共对象</a>
+      <a href="#通用拟合和预测">通用拟合和预测</a>
+      <a href="#模型">模型</a>
+      <a href="#scaler-和特征">Scaler 和特征</a>
+      <a href="#切分和指标">切分和指标</a>
+      <a href="#autotuner">`AutoTuner`</a>
+      <a href="#下一步">下一步</a>
+    </aside>
+  </main>
+  <script src="assets/vendor/prism/prism.min.js"></script>
+  <script src="assets/vendor/prism/prism-python.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

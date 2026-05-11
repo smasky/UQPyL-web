@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Problem - UQPyL</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/vendor/prism/prism.min.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav__inner">
+      <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="UQPyL"></a>
+      <nav class="nav-links" id="site-menu">
+        <span class="nav-drawer-title">UQPyL Docs</span>
+        <a href="quick-start.html">Quick Start</a>
+        <a class="is-active" href="user-guide.html">User Guide</a>
+        <a href="examples.html">Examples</a>
+        <a href="api-reference.html">API Reference</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="#">About Us</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="github-link" href="https://github.com/smasky/UQPyL" aria-label="GitHub" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.85 1.2 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a class="language-pill" href="problem-cn.html" aria-label="Switch language">
+        <span class="is-current">EN</span><span>中文</span>
+      </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <button class="nav-backdrop" type="button" aria-label="Close navigation"></button>
+  </header>
+
+  <main class="article-shell">
+<aside class="doc-sidebar">
+<strong>Documentation</strong>
+<a href="quick-start.html">Quick Start</a>
+<a href="user-guide.html">User Guide</a>
+<a class="is-active" href="problem.html">Problem</a>
+<a href="doe.html">Design of Experiment</a>
+<a href="analysis.html">Sensitivity Analysis</a>
+<a href="surrogate.html">Surrogate Model</a>
+<a href="inference.html">Inference</a>
+<a href="calibration.html">Calibration</a>
+<a href="optimization.html">Optimization</a>
+<span>API Reference</span>
+<a href="api-reference.html">API Overview</a>
+<a href="api-problem.html">Problem API</a>
+<a href="api-doe.html">DOE API</a>
+<a href="api-analysis.html">Analysis API</a>
+<a href="api-surrogate.html">Surrogate API</a>
+<a href="api-inference.html">Inference API</a>
+<a href="api-calibration.html">Calibration API</a>
+<a href="api-optimization.html">Optimization API</a>
+</aside>
+    <article class="article">
+      <span class="kicker">User Guide</span>
+      <h1>Problem</h1>
+      <p class="subtitle">The problem module is the modeling core of UQPyL. Sampling, analysis, optimization, inference, calibration, and surrogate workflows all start from a Problem-like object.</p>
+      <div class="byline">
+        <span class="avatar"></span>
+        <span>UQPyL Team · May 10, 2026 · 5 min read</span>
+      </div>
+
+<p>The <code>problem</code> module is the modeling core of UQPyL. Sampling, analysis, optimization, inference, calibration, and surrogate workflows all start from a <code>Problem</code>-like object.</p>
+<p>Use this page when you need to turn your mathematical model, simulation model, or objective function into something UQPyL can evaluate.</p>
+<h2 id="what-you-need-to-define">What You Need to Define</h2>
+<p>Most users need to answer four questions:</p>
+<table>
+<thead><tr><th>Question</th><th>Where it goes</th></tr></thead>
+<tbody>
+<tr><td>What are the input variables?</td><td><code>nInput</code>, <code>lb</code>, <code>ub</code>, optional <code>xLabels</code></td></tr>
+<tr><td>What does one model evaluation compute?</td><td><code>objFunc</code>, <code>conFunc</code>, <code>simFunc</code>, or <code>evaluate</code></td></tr>
+<tr><td>Is the objective minimized or maximized?</td><td><code>optType</code></td></tr>
+<tr><td>Is this a direct objective problem or a simulation-with-observations problem?</td><td><code>Problem</code> or <code>ModelProblem</code></td></tr>
+</tbody></table>
+<p>Use <code>Problem</code> for ordinary objectives and constraints. Use <code>ModelProblem</code> when the main output is a simulation time series or multi-series simulation, especially for calibration.</p>
+<h2 id="start-with-a-simple-problem">Start With a Simple <code>Problem</code></h2>
+<p>This example defines a two-variable objective:</p>
+<pre><code class="language-text">f(x) = x1^2 + x2^2</code></pre>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, ub=1.0, lb=-1.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;Sphere2D&quot;)
+
+res = problem.evaluate([[0.2, 0.3]])
+print(res.objs)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[0.13]]</code></pre>
+<p>The important contract is:</p>
+<pre><code class="language-text">input X -&gt; objFunc(X) -&gt; objective values</code></pre>
+<h2 id="define-the-input-space">Define the Input Space</h2>
+<p><code>nInput</code> is the number of input variables. <code>lb</code> and <code>ub</code> are lower and upper bounds.</p>
+<h3 id="scalar-bounds">Scalar Bounds</h3>
+<p>Use scalar bounds when every input variable has the same range.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=3, nObj=1, lb=0.0, ub=1.0, objFunc=objFunc)
+
+print(problem.lb)
+print(problem.ub)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[0. 0. 0.]]
+[[1. 1. 1.]]</code></pre>
+<p>Here all three variables are in <code>[0.0, 1.0]</code>.</p>
+<h3 id="per-variable-bounds">Per-Variable Bounds</h3>
+<p>Use a list or NumPy array when each input variable has its own range.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(
+    nInput=3,
+    nObj=1,
+    lb=[0.0, -5.0, 50.0],
+    ub=[1.0, 10.0, 100.0],
+    objFunc=objFunc,
+    xLabels=[&quot;width&quot;, &quot;slope&quot;, &quot;storage&quot;],
+)
+
+print(problem.lb)
+print(problem.ub)
+print(problem.xLabels)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[ 0. -5. 50.]]
+[[  1.  10. 100.]]
+[&#x27;width&#x27;, &#x27;slope&#x27;, &#x27;storage&#x27;]</code></pre>
+<p>Read this as:</p>
+<table>
+<thead><tr><th>Variable</th><th>Lower bound</th><th>Upper bound</th></tr></thead>
+<tbody>
+<tr><td><code>width</code></td><td><code>0.0</code></td><td><code>1.0</code></td></tr>
+<tr><td><code>slope</code></td><td><code>-5.0</code></td><td><code>10.0</code></td></tr>
+<tr><td><code>storage</code></td><td><code>50.0</code></td><td><code>100.0</code></td></tr>
+</tbody></table>
+<h2 id="understand-batched-evaluation">Understand Batched Evaluation</h2>
+<p>UQPyL often evaluates many candidate points at once. For that reason, functions should usually accept a table-like <code>X</code>.</p>
+<table>
+<thead><tr><th>Shape</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>(n_samples, n_input)</code></td><td>A batch of input rows.</td></tr>
+<tr><td>One row of <code>X</code></td><td>One candidate input vector.</td></tr>
+<tr><td>One column of <code>X</code></td><td>One input variable.</td></tr>
+</tbody></table>
+<p>For example:</p>
+<pre><code class="language-python">import numpy as np
+
+
+single_x = np.array([0.2, 0.3])
+batch_x = np.array([
+    [0.2, 0.3],
+    [0.5, 0.1],
+    [0.0, 1.0],
+])
+
+print(np.atleast_2d(single_x).shape)
+print(np.atleast_2d(batch_x).shape)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(1, 2)
+(3, 2)</code></pre>
+<p><code>np.atleast_2d(X)</code> is useful because it turns both a single row and a batch into the same table shape.</p>
+<p>After <code>X = np.atleast_2d(X)</code>:</p>
+<table>
+<thead><tr><th>Expression</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>X[:, 0]</code></td><td>First variable for all samples.</td></tr>
+<tr><td><code>X[:, 1]</code></td><td>Second variable for all samples.</td></tr>
+<tr><td><code>X.shape[0]</code></td><td>Number of samples.</td></tr>
+<tr><td><code>reshape(-1, 1)</code></td><td>Make a one-column output.</td></tr>
+<tr><td><code>keepdims=True</code></td><td>Keep a NumPy reduction as a column.</td></tr>
+</tbody></table>
+<h2 id="write-objective-functions">Write Objective Functions</h2>
+<h3 id="one-objective">One Objective</h3>
+<p>For one objective, return shape <code>(n_samples, 1)</code>.</p>
+<pre><code class="language-python">import numpy as np
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    y = X[:, 0] ** 2 + X[:, 1] ** 2
+    return y.reshape(-1, 1)
+
+
+print(objFunc([0.2, 0.3]))
+print(objFunc([[0.2, 0.3], [0.5, 0.1]]))</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[0.13]]
+[[0.13]
+ [0.26]]</code></pre>
+<h3 id="multiple-objectives">Multiple Objectives</h3>
+<p>For multiple objectives, return one column per objective.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    f1 = np.sum(X**2, axis=1)
+    f2 = np.sum((X - 0.5) ** 2, axis=1)
+    return np.vstack([f1, f2]).T
+
+
+problem = Problem(nInput=2, nObj=2, ub=1.0, lb=0.0, objFunc=objFunc, optType=[&quot;min&quot;, &quot;min&quot;])
+
+print(problem.evaluate([[0.2, 0.3], [0.5, 0.1]]).objs)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[0.13 0.13]
+ [0.26 0.16]]</code></pre>
+<p>The first output row belongs to the first input row. The second output row belongs to the second input row.</p>
+<h2 id="write-constraints">Write Constraints</h2>
+<p>Use <code>conFunc</code> when the problem has constraints. Constraint values are feasible when:</p>
+<pre><code class="language-text">cons &lt;= 0</code></pre>
+<p>This example means <code>x1 + x2 &lt;= 1.0</code>.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+def conFunc(X):
+    X = np.atleast_2d(X)
+    return (X[:, 0] + X[:, 1] - 1.0).reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, nCon=1, ub=1.0, lb=0.0, objFunc=objFunc, conFunc=conFunc)
+
+res = problem.evaluate([[0.2, 0.3], [0.8, 0.4]])
+print(res.objs)
+print(res.cons)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[0.13]
+ [0.8 ]]
+[[-0.5]
+ [ 0.2]]</code></pre>
+<p>The first row is feasible because <code>-0.5 &lt;= 0</code>. The second row violates the constraint because <code>0.2 &gt; 0</code>.</p>
+<p>For two constraints, return two columns:</p>
+<pre><code class="language-python">def conFunc(X):
+    X = np.atleast_2d(X)
+    c1 = X[:, 0] + X[:, 1] - 1.0
+    c2 = 0.2 - X[:, 0]
+    return np.vstack([c1, c2]).T</code></pre>
+<p>Here <code>c1 &lt;= 0</code> means <code>x1 + x2 &lt;= 1.0</code>, and <code>c2 &lt;= 0</code> means <code>x1 &gt;= 0.2</code>.</p>
+<h2 id="check-return-shapes">Check Return Shapes</h2>
+<p>These are the shapes UQPyL expects:</p>
+<table>
+<thead><tr><th>Function</th><th>Input shape</th><th>Return shape</th></tr></thead>
+<tbody>
+<tr><td><code>objFunc(X)</code> with one objective</td><td><code>(n_samples, n_input)</code></td><td><code>(n_samples, 1)</code></td></tr>
+<tr><td><code>objFunc(X)</code> with two objectives</td><td><code>(n_samples, n_input)</code></td><td><code>(n_samples, 2)</code></td></tr>
+<tr><td><code>conFunc(X)</code> with one constraint</td><td><code>(n_samples, n_input)</code></td><td><code>(n_samples, 1)</code></td></tr>
+<tr><td><code>simFunc(X)</code> for simulation models</td><td><code>(n_samples, n_input)</code></td><td><code>(n_samples, n_time, n_series)</code></td></tr>
+</tbody></table>
+<p>Common mistakes:</p>
+<table>
+<thead><tr><th>Mistake</th><th>Why it fails or confuses results</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>Returning <code>0.13</code></td><td>This is a scalar, not one row per sample.</td><td>Return <code>[[0.13]]</code>.</td></tr>
+<tr><td>Returning shape <code>(n_samples,)</code></td><td>This is a flat vector, not a column matrix.</td><td>Use <code>reshape(-1, 1)</code> or <code>keepdims=True</code>.</td></tr>
+<tr><td>Using <code>X[0]</code> as the first variable</td><td><code>X[0]</code> is the first row.</td><td>Use <code>X[:, 0]</code>.</td></tr>
+<tr><td>Forgetting <code>np.atleast_2d(X)</code></td><td>Single inputs and batch inputs may behave differently.</td><td>Start with <code>X = np.atleast_2d(X)</code>.</td></tr>
+</tbody></table>
+<h2 id="use-evaluate">Use <code>evaluate()</code></h2>
+<p><code>problem.evaluate(X)</code> returns an <code>Eval</code> object.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+def conFunc(X):
+    X = np.atleast_2d(X)
+    return (X[:, 0] + X[:, 1] - 1.0).reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, nCon=1, ub=1.0, lb=0.0, objFunc=objFunc, conFunc=conFunc)
+res = problem.evaluate([[0.2, 0.3], [0.8, 0.4]])
+
+print(res.objs)
+print(res.cons)</code></pre>
+<table>
+<thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>objs</code></td><td>Objective values, or <code>None</code> when not requested.</td></tr>
+<tr><td><code>cons</code></td><td>Constraint values, or <code>None</code> when unavailable or not requested.</td></tr>
+<tr><td><code>sim</code></td><td>Simulation output for <code>ModelProblem</code>, otherwise usually <code>None</code>.</td></tr>
+</tbody></table>
+<p>Use <code>target</code> to request only one output block.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+def conFunc(X):
+    X = np.atleast_2d(X)
+    return (X[:, 0] + X[:, 1] - 1.0).reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, nCon=1, ub=1.0, lb=0.0, objFunc=objFunc, conFunc=conFunc)
+obj_res = problem.evaluate([[0.2, 0.3]], target=&quot;objs&quot;)
+con_res = problem.evaluate([[0.2, 0.3]], target=&quot;cons&quot;)
+
+print(obj_res.objs)
+print(obj_res.cons)
+print(con_res.objs)
+print(con_res.cons)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[0.13]]
+None
+None
+[[-0.5]]</code></pre>
+<h2 id="when-to-use-combined-evaluate">When to Use Combined <code>evaluate</code></h2>
+<p>Use <code>evaluate</code> when objectives and constraints share expensive intermediate calculations.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import Eval, Problem
+
+
+def evaluate(X):
+    X = np.atleast_2d(X)
+    total = np.sum(X, axis=1, keepdims=True)
+    return Eval(objs=total**2, cons=total - 1.0)
+
+
+problem = Problem(nInput=2, nObj=1, nCon=1, ub=1.0, lb=0.0, evaluate=evaluate)
+
+res = problem.evaluate([[0.2, 0.3], [0.8, 0.4]])
+print(res.objs)
+print(res.cons)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[0.25]
+ [1.44]]
+[[-0.5]
+ [ 0.2]]</code></pre>
+<p><code>Problem</code> accepts exactly one callable configuration:</p>
+<table>
+<thead><tr><th>Configuration</th><th>Use when</th></tr></thead>
+<tbody>
+<tr><td><code>objFunc</code></td><td>The problem has objectives only.</td></tr>
+<tr><td><code>objFunc</code> + <code>conFunc</code></td><td>The problem has objectives and constraints.</td></tr>
+<tr><td><code>evaluate</code></td><td>Objectives and constraints should be computed together.</td></tr>
+</tbody></table>
+<p>Do not combine <code>evaluate</code> with <code>objFunc</code> or <code>conFunc</code>.</p>
+<h2 id="use-single-sample-functions">Use Single-Sample Functions</h2>
+<p>If a batched function feels awkward, write a one-row function and wrap it with <code>singleFunc</code>.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import Problem, singleFunc
+
+
+@singleFunc
+def objFunc(x):
+    return float(np.sum(x**2))
+
+
+problem = Problem(nInput=2, nObj=1, ub=1.0, lb=-1.0, objFunc=objFunc)
+
+print(problem.evaluate([[0.2, 0.3], [0.5, 0.1]]).objs)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[0.13]
+ [0.26]]</code></pre>
+<p>For combined objective and constraint evaluation, use <code>singleEval</code>.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import Eval, Problem, singleEval
+
+
+@singleEval
+def evaluate(x):
+    return Eval(objs=float(np.sum(x**2)), cons=np.array([x[0] + x[1] - 1.0]))
+
+
+problem = Problem(nInput=2, nObj=1, nCon=1, ub=1.0, lb=0.0, evaluate=evaluate)
+
+print(problem.evaluate([[0.2, 0.3], [0.8, 0.4]]).objs)
+print(problem.evaluate([[0.2, 0.3], [0.8, 0.4]]).cons)</code></pre>
+<h2 id="use-variable-types">Use Variable Types</h2>
+<p>By default, all variables are continuous. Use <code>varType</code> for integer or discrete variables.</p>
+<table>
+<thead><tr><th>Value</th><th>Type</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>0</code></td><td>Continuous</td><td>Any value inside bounds.</td></tr>
+<tr><td><code>1</code></td><td>Integer</td><td>Rounded integer value inside bounds.</td></tr>
+<tr><td><code>2</code></td><td>Discrete</td><td>Mapped to a value from <code>varSet</code>.</td></tr>
+</tbody></table>
+<p>Discrete variables require <code>varSet</code>.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X, axis=1, keepdims=True)
+
+
+problem = Problem(
+    nInput=3,
+    nObj=1,
+    ub=[1.0, 10.0, 1.0],
+    lb=[0.0, 0.0, 0.0],
+    varType=[0, 1, 2],
+    varSet={2: [0.1, 0.5, 0.9]},
+    objFunc=objFunc,
+)
+
+X = np.array([[0.2, 3.7, 0.8]])
+print(problem.apply_var_type(X))</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[0.2 4.  0.9]]</code></pre>
+<h2 id="use-modelproblem-for-simulations">Use <code>ModelProblem</code> for Simulations</h2>
+<p>Use <code>ModelProblem</code> when the main callable is a simulation model. This is common for calibration, time-series models, hydrology models, and other systems where parameters produce simulated outputs.</p>
+<p>The simulation function also receives batched input. Its usual return shape is:</p>
+<pre><code class="language-text">(n_samples, n_time, n_series)</code></pre>
+<p>This example has two parameters, two time steps, and one simulated series.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import ModelProblem
+
+
+obs = np.array([[1.0], [2.0]])
+
+
+def simFunc(X):
+    X = np.atleast_2d(X)
+    sim = np.zeros((X.shape[0], 2, 1))
+    sim[:, 0, 0] = X[:, 0]
+    sim[:, 1, 0] = X[:, 1]
+    return sim
+
+
+problem = ModelProblem(nInput=2, ub=3.0, lb=0.0, simFunc=simFunc, obs=obs, simLabels=[&quot;Q&quot;], name=&quot;ToyModel&quot;)
+
+res = problem.evaluate([[1.0, 2.0], [1.5, 2.5]], target=&quot;sim&quot;)
+print(res.sim.shape)
+print(res.sim)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(2, 2, 1)
+[[[1. ]
+  [2. ]]
+
+ [[1.5]
+  [2.5]]]</code></pre>
+<p>The three simulation indexes mean:</p>
+<table>
+<thead><tr><th>Index</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>sim[i, :, :]</code></td><td>All outputs for sample <code>i</code>.</td></tr>
+<tr><td><code>sim[:, t, :]</code></td><td>All samples at time step <code>t</code>.</td></tr>
+<tr><td><code>sim[:, :, j]</code></td><td>All samples and times for output series <code>j</code>.</td></tr>
+</tbody></table>
+<h3 id="objective-from-simulation-error">Objective From Simulation Error</h3>
+<p>If <code>obs</code> is provided, an objective can compare simulations with observations through <code>context</code>.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import ModelProblem
+
+
+obs = np.array([[1.0], [2.0]])
+
+
+def simFunc(X):
+    X = np.atleast_2d(X)
+    sim = np.zeros((X.shape[0], 2, 1))
+    sim[:, 0, 0] = X[:, 0]
+    sim[:, 1, 0] = X[:, 1]
+    return sim
+
+
+def objFunc(X, context):
+    err = context.sim - context.obs
+    return np.mean(err**2, axis=(1, 2)).reshape(-1, 1)
+
+
+problem = ModelProblem(nInput=2, nObj=1, ub=3.0, lb=0.0, simFunc=simFunc, objFunc=objFunc, obs=obs, simLabels=[&quot;Q&quot;])
+
+res = problem.evaluate([[1.0, 2.2], [0.0, 0.0]])
+print(res.objs)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[0.02]
+ [2.5 ]]</code></pre>
+<h3 id="modelproblem-checklist">ModelProblem Checklist</h3>
+<table>
+<thead><tr><th>Check</th><th>Expected</th></tr></thead>
+<tbody>
+<tr><td><code>obs</code></td><td>2D array, usually <code>(n_time, n_series)</code>.</td></tr>
+<tr><td><code>mask</code></td><td>Same shape as <code>obs</code>; <code>True</code> means ignored.</td></tr>
+<tr><td><code>simFunc(X).shape[0]</code></td><td>Same as <code>np.atleast_2d(X).shape[0]</code>.</td></tr>
+<tr><td><code>simFunc(X).shape[1:]</code></td><td>Should match <code>obs.shape</code> when observations are used.</td></tr>
+<tr><td><code>objFunc(X, context)</code></td><td>Returns <code>(n_samples, n_obj)</code>.</td></tr>
+</tbody></table>
+<h2 id="core-objects">Core Objects</h2>
+<table>
+<thead><tr><th>Concept</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td><code>Space</code></td><td>Defines input dimension, bounds, labels, and variable types.</td></tr>
+<tr><td><code>Problem</code></td><td>Defines objectives and optional constraints for static problems.</td></tr>
+<tr><td><code>ModelProblem</code></td><td>Defines simulation models with observations, masks, and simulation context.</td></tr>
+<tr><td><code>Eval</code></td><td>Standard return object from <code>evaluate()</code>.</td></tr>
+<tr><td><code>singleFunc</code></td><td>Adapts a single-sample objective function to batched input.</td></tr>
+<tr><td><code>singleEval</code></td><td>Adapts a single-sample evaluation function to batched input.</td></tr>
+</tbody></table>
+<h2 id="common-mistakes">Common Mistakes</h2>
+<table>
+<thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>Returning objective values with shape <code>(n_samples,)</code>.</td><td>Some downstream methods expect a 2D objective table and may fail or misread the output.</td><td>Return <code>(n_samples, n_obj)</code>, for example <code>y.reshape(-1, 1)</code> or <code>keepdims=True</code>.</td></tr>
+<tr><td>Writing <code>objFunc</code> for one row but passing batched <code>X</code>.</td><td>The function works for one sample and breaks when DOE, optimization, or analysis sends many rows.</td><td>Use <code>np.atleast_2d(X)</code> and compute one output per row, or wrap a one-row function with <code>@singleFunc</code>.</td></tr>
+<tr><td>Using dictionary-style result access such as <code>res[&quot;objs&quot;]</code>.</td><td><code>Problem.evaluate()</code> returns an <code>Eval</code> object, not a dictionary.</td><td>Use <code>res.objs</code>, <code>res.cons</code>, and <code>res.sims</code>.</td></tr>
+<tr><td>Giving scalar <code>lb</code> and <code>ub</code> when variables need different ranges.</td><td>All variables receive the same bounds.</td><td>Use vectors such as <code>lb=[0.0, -5.0]</code> and <code>ub=[1.0, 10.0]</code>.</td></tr>
+<tr><td>Defining constraints with the wrong sign.</td><td>Feasible and infeasible points are reversed.</td><td>Use <code>cons &lt;= 0</code> for feasible points.</td></tr>
+<tr><td>Setting <code>nCon=1</code> but returning no constraint values.</td><td>Constraint-aware methods cannot read feasibility.</td><td>Provide <code>conFunc</code> or a combined <code>evaluate()</code> that returns <code>Eval(cons=...)</code>.</td></tr>
+<tr><td>Returning simulation output as <code>(n_time, n_series)</code> for a batched <code>ModelProblem</code>.</td><td>Calibration expects one simulation per input row.</td><td>Return <code>(n_samples, n_time, n_series)</code> from <code>simFunc(X)</code>.</td></tr>
+<tr><td>Applying <code>mask=True</code> to values you want to use.</td><td>Masked values are ignored in calibration metrics.</td><td>Use <code>True</code> only for missing or ignored observations.</td></tr>
+<tr><td>Mixing up <code>optType</code> direction.</td><td>Optimization and inference orient the objective incorrectly.</td><td>Use <code>&quot;min&quot;</code> for loss/error and <code>&quot;max&quot;</code> for benefit/score.</td></tr>
+</tbody></table>
+<h2 id="benchmark-problems">Benchmark Problems</h2>
+<p>UQPyL includes benchmark problems under <code>UQPyL.problem</code>.</p>
+<table>
+<thead><tr><th>Type</th><th>Examples</th></tr></thead>
+<tbody>
+<tr><td>Single-objective</td><td><code>Sphere</code>, <code>Ackley</code>, <code>Rosenbrock</code>, <code>Rastrigin</code>, <code>Griewank</code>, <code>Trid</code></td></tr>
+<tr><td>Constrained single-objective</td><td><code>RosenbrockWithCon</code></td></tr>
+<tr><td>Multi-objective</td><td><code>ZDT1</code>, <code>ZDT2</code>, <code>ZDT3</code>, <code>ZDT4</code>, <code>ZDT6</code>, <code>DTLZ1</code>-<code>DTLZ7</code></td></tr>
+</tbody></table>
+<pre><code class="language-python">from UQPyL.problem import Sphere, ZDT1
+
+
+sphere = Sphere(nInput=10)
+zdt1 = ZDT1(nInput=5)
+
+print(sphere.evaluate([[0.0] * 10]).objs)
+print(zdt1.evaluate([[0.5] * 5]).objs)</code></pre>
+<h2 id="next-steps">Next Steps</h2>
+<table>
+<thead><tr><th>Goal</th><th>Read</th></tr></thead>
+<tbody>
+<tr><td>Look up constructor parameters</td><td><a href="api-problem.html">Problem API</a></td></tr>
+<tr><td>Generate samples from a problem</td><td><a href="doe.html">Design of Experiment</a></td></tr>
+<tr><td>Run complete examples</td><td><a href="examples.html">Examples</a></td></tr>
+</tbody></table>
+    </article>
+
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#what-you-need-to-define">What You Need to Define</a>
+      <a href="#start-with-a-simple-problem">Start With a Simple `Problem`</a>
+      <a href="#define-the-input-space">Define the Input Space</a>
+      <a href="#understand-batched-evaluation">Understand Batched Evaluation</a>
+      <a href="#write-objective-functions">Write Objective Functions</a>
+      <a href="#write-constraints">Write Constraints</a>
+      <a href="#check-return-shapes">Check Return Shapes</a>
+      <a href="#use-evaluate">Use `evaluate()`</a>
+      <a href="#when-to-use-combined-evaluate">When to Use Combined `evaluate`</a>
+      <a href="#use-single-sample-functions">Use Single-Sample Functions</a>
+      <a href="#use-variable-types">Use Variable Types</a>
+      <a href="#use-modelproblem-for-simulations">Use `ModelProblem` for Simulations</a>
+      <a href="#core-objects">Core Objects</a>
+      <a href="#common-mistakes">Common Mistakes</a>
+      <a href="#benchmark-problems">Benchmark Problems</a>
+      <a href="#next-steps">Next Steps</a>
+    </aside>
+  </main>
+  <script src="assets/vendor/prism/prism.min.js"></script>
+  <script src="assets/vendor/prism/prism-python.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

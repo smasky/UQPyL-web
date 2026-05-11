@@ -1,0 +1,60 @@
+{% extends "pydata_sphinx_theme/layout.html" %}
+
+{% block docs_body %}
+  {{ super() }}
+  
+  {% if pagename == 'index' %}
+    {% include "homepage.html" %}
+    <!-- Hero 内容（稍后用 JS 移动到外层）-->
+    <div class="sk-landing-header" id="hero-to-move">
+      <div class="hero-container">
+        <div class="hero-content row">
+          <div class="hero-text col-md-6 mb-3 mb-md-0">
+            <h1>UQPyL</h1>
+            <p class="tagline">Uncertainty Quantification, Calibration and Optimization in Python</p>
+            <div class="hero-actions">
+              <a href="getting_start.html" class="btn-primary" data-i18n="home.hero.start">{{ "快速开始" if is_zh else "Get Started" }}</a>
+              <a href="#modules" class="btn-secondary" data-i18n="home.hero.modules">{{ "探索模块" if is_zh else "Explore Modules" }}</a>
+              <a href="https://github.com/smasky/UQPyL/releases" class="btn-secondary" data-i18n="home.hero.news">{{ "最新动态" if is_zh else "What's New" }}</a>
+            </div>
+          </div>
+          <div class="hero-features col-md-6 d-flex align-items-center">
+            <ul class = "hero-feature-list">
+              <li data-i18n="home.hero.feature.problem">{{ "定义可复用的问题，支撑不确定性量化、校准与优化流程" if is_zh else "Define reusable problems for uncertainty quantification, calibration, and optimization workflows" }}</li>
+              <li data-i18n="home.hero.feature.methods">{{ "运行试验设计、敏感性分析和贝叶斯推断方法" if is_zh else "Run design of experiments, sensitivity analysis, and Bayesian inference methods" }}</li>
+              <li data-i18n="home.hero.feature.surrogate">{{ "为高成本仿真构建代理模型，并支持代理辅助优化" if is_zh else "Build surrogate models for expensive simulations and surrogate-assisted optimization" }}</li>
+              <li data-i18n="home.hero.feature.benchmark">{{ "使用基准问题测试和比较算法" if is_zh else "Use benchmark problems to test and compare algorithms" }}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}
+
+{# 自定义 footer - 使用 Bootstrap 分层 #}
+{% block footer %}
+<footer class="bd-footer bg-light">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-12">
+
+        {% if pagename == 'index' %}
+        <div class="footer-credit py-3 border-bottom text-center">
+          <span class="text-muted">
+            The construction of this website is inspired by 
+            <a href="https://scikit-learn.org" class="text-decoration-none" rel="noopener">scikit-learn</a>
+          </span>
+        </div>
+        {% endif %}
+        
+        <div class="footer-copyright py-3 text-center">
+          <span class="text-dark fw-medium">
+             © Copyright, 2015 - 2025, all rights reserved, {{ project }}.
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+{% endblock %}

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Examples - UQPyL</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/vendor/prism/prism.min.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav__inner">
+      <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="UQPyL"></a>
+      <nav class="nav-links" id="site-menu">
+        <span class="nav-drawer-title">UQPyL Docs</span>
+        <a href="quick-start-cn.html">Quick Start</a>
+        <a href="user-guide-cn.html">User Guide</a>
+        <a class="is-active" href="examples-cn.html">Examples</a>
+        <a href="api-reference-cn.html">API Reference</a>
+        <a href="changelog-cn.html">Changelog</a>
+        <a href="#">About Us</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="github-link" href="https://github.com/smasky/UQPyL" aria-label="GitHub" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.85 1.2 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a class="language-pill" href="examples.html" aria-label="Switch language">
+        <span>EN</span><span class="is-current">中文</span>
+      </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <button class="nav-backdrop" type="button" aria-label="Close navigation"></button>
+  </header>
+
+  <main class="article-shell no-left">
+
+    <article class="article">
+      <span class="kicker">Examples</span>
+      <h1>Examples</h1>
+      <p class="subtitle">这一页收集可以直接运行的完整工作流。每个例子都把 Problem 或 ModelProblem 和 UQPyL 的功能模块串起来。</p>
+      <div class="byline">
+        <span class="avatar"></span>
+        <span>UQPyL Team · 2026年5月10日 · 5 分钟阅读</span>
+      </div>
+
+<p>这一页收集可以直接运行的完整工作流。每个例子都把 <code>Problem</code> 或 <code>ModelProblem</code> 和 UQPyL 的功能模块串起来。</p>
+<p>示例预算都很小，目的是快速跑通。真实任务中，通常需要增加样本数、优化预算、链长度或校准候选规模。</p>
+<h2 id="工作流地图">工作流地图</h2>
+<table>
+<thead><tr><th>工作流</th><th>示例问题</th><th>实际使用时替换</th></tr></thead>
+<tbody>
+<tr><td>采样和敏感性分析</td><td>加权二维 sphere</td><td><code>objFunc</code></td></tr>
+<tr><td>单目标优化</td><td>最小化到原点的距离</td><td><code>objFunc</code>、边界、优化器设置</td></tr>
+<tr><td>多目标优化</td><td>ZDT1 benchmark Pareto 搜索</td><td>benchmark 或自定义多目标 <code>Problem</code></td></tr>
+<tr><td>MCMC 推断</td><td>围绕低目标值区域采样</td><td><code>objFunc</code> 或 <code>logProbFunc</code></td></tr>
+<tr><td>模型校准</td><td>两个仿真时刻匹配观测</td><td><code>simFunc</code>、<code>obs</code>、候选参数矩阵</td></tr>
+<tr><td>代理模型训练和验证</td><td>学习非线性响应面</td><td><code>objFunc</code>、采样规模、代理模型</td></tr>
+<tr><td>代理辅助优化</td><td>优化代理模型，再用原模型复核</td><td>昂贵目标函数、infill/update 策略</td></tr>
+</tbody></table>
+<h2 id="采样和敏感性分析">采样和敏感性分析</h2>
+<p>这个例子判断两个输入中谁对输出更重要：</p>
+<pre><code class="language-text">y = x1^2 + 0.2 * x2^2</code></pre>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.analysis import RBDFAST
+from UQPyL.doe import LHS
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return (X[:, 0] ** 2 + 0.2 * X[:, 1] ** 2).reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, ub=1.0, lb=-1.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;WeightedSphere2D&quot;)
+
+X = LHS(&quot;classic&quot;).sample(problem, nSamples=256, seed=123)
+Y = problem.evaluate(X).objs
+result = RBDFAST(verboseFlag=False).analyze(problem, X, Y=Y)
+
+print(result.metricNames)
+print(result.getMetric(&quot;S1&quot;).values)</code></pre>
+<p>替换点：</p>
+<table>
+<thead><tr><th>示例部分</th><th>实际替换</th></tr></thead>
+<tbody>
+<tr><td><code>objFunc</code></td><td>你的模型、仿真包装器或目标计算。</td></tr>
+<tr><td><code>nSamples=256</code></td><td>适合模型成本和输入维度的样本数。</td></tr>
+<tr><td><code>RBDFAST</code></td><td>如果问题需要，换成其他分析方法。</td></tr>
+</tbody></table>
+<h2 id="单目标优化">单目标优化</h2>
+<p>这个例子最小化二维 sphere：</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.optimization.soea import GA
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, ub=1.0, lb=-1.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;Sphere2D&quot;)
+
+algorithm = GA(nPop=8, maxFEs=40, maxIters=5, verboseFlag=False, logFlag=False, saveFlag=False)
+result = algorithm.run(problem, seed=123)
+
+print(result.bestDecs)
+print(result.bestObjs)</code></pre>
+<p><code>bestDecs</code> 是找到的最好决策行，<code>bestObjs</code> 是对应目标值。</p>
+<h2 id="多目标优化">多目标优化</h2>
+<p>这个例子使用内置 <code>ZDT1</code> benchmark，先确认多目标工作流。</p>
+<pre><code class="language-python">from UQPyL.optimization.moea import NSGAII
+from UQPyL.problem import ZDT1
+
+
+problem = ZDT1(nInput=5)
+algorithm = NSGAII(nPop=12, maxFEs=48, maxIters=3, verboseFlag=False, logFlag=False, saveFlag=False)
+result = algorithm.run(problem, seed=123)
+
+print(result.bestDecs.shape)
+print(result.bestObjs.shape)
+print(result.bestMetric)</code></pre>
+<p>实际使用时，将 <code>ZDT1(nInput=5)</code> 替换为你的多目标 <code>Problem</code>，并根据成本调整 <code>NSGAII</code> 预算。</p>
+<h2 id="mcmc-推断">MCMC 推断</h2>
+<p>这个例子把标量目标当作未归一化评分。sphere 值越低，默认 log probability 越高。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.inference import MH
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, ub=2.0, lb=-2.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;SpherePosterior&quot;)
+method = MH(nChains=3, warmUp=5, maxIters=30, verboseFlag=False, logFlag=False, saveFlag=False)
+result = method.run(problem, gamma=0.2, seed=123)
+
+print(result.decs.shape)
+print(result.logProb.shape)
+print(result.acceptanceRate)</code></pre>
+<p><code>decs.shape</code> 是 <code>(n_chains, draws, n_input)</code>。</p>
+<h2 id="模型校准">模型校准</h2>
+<p>这个例子用两个参数匹配两个观测时刻：</p>
+<pre><code class="language-text">obs = [[1.0], [2.0]]
+sim(t1) = x1
+sim(t2) = x2</code></pre>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.calibration import GLUE
+from UQPyL.problem import ModelProblem
+
+
+obs = np.array([[1.0], [2.0]])
+
+
+def simFunc(X):
+    X = np.atleast_2d(X)
+    sim = np.zeros((X.shape[0], 2, 1))
+    sim[:, 0, 0] = X[:, 0]
+    sim[:, 1, 0] = X[:, 1]
+    return sim
+
+
+problem = ModelProblem(nInput=2, ub=3.0, lb=0.0, simFunc=simFunc, obs=obs, simLabels=[&quot;Q&quot;], name=&quot;ToyModel&quot;)
+X = np.array([[1.0, 2.0], [1.0, 2.4], [0.0, 0.0]])
+
+result = GLUE(metric=&quot;rmse&quot;, verboseFlag=False, logFlag=False, saveFlag=False).run(problem, X, threshold=0.3)
+
+print(result.bestDecs)
+print(result.bestSim)
+print(result.behavioralDecs)</code></pre>
+<p>实际使用时替换 <code>simFunc</code>、<code>obs</code> 和候选参数矩阵 <code>X</code>。</p>
+<h2 id="代理模型训练和验证">代理模型训练和验证</h2>
+<p>这个例子采样一个非线性响应面，训练 <code>RBF</code>，并在测试集上验证。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.doe import LHS
+from UQPyL.problem import Problem
+from UQPyL.surrogate import RandSelect, mse, r_square
+from UQPyL.surrogate.rbf import RBF
+
+np.random.seed(123)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return (np.sin(np.pi * X[:, 0]) + X[:, 1] ** 2).reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, ub=1.0, lb=0.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;SurrogateToy&quot;)
+
+X = LHS(&quot;classic&quot;).sample(problem, nSamples=30, seed=123)
+Y = problem.evaluate(X).objs
+trainIdx, testIdx = RandSelect(pTest=25).split(X)
+
+model = RBF()
+model.fit(X[trainIdx], Y[trainIdx])
+pred = model.predict(X[testIdx])
+
+print(pred.shape)
+print(r_square(Y[testIdx], pred))
+print(mse(Y[testIdx], pred))</code></pre>
+<h2 id="代理辅助优化模式">代理辅助优化模式</h2>
+<p>基本手动模式：</p>
+<p>1. 在 DOE 点上评估昂贵模型。 2. 用这些评估训练代理模型。 3. 低成本优化代理模型。 4. 用原始昂贵模型复核代理最优点。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.doe import LHS
+from UQPyL.optimization.soea import GA
+from UQPyL.problem import Problem
+from UQPyL.surrogate.rbf import RBF
+
+
+def expensiveObjFunc(X):
+    X = np.atleast_2d(X)
+    return (np.sin(np.pi * X[:, 0]) + X[:, 1] ** 2).reshape(-1, 1)
+
+
+expensiveProblem = Problem(nInput=2, nObj=1, ub=1.0, lb=0.0, objFunc=expensiveObjFunc, optType=&quot;min&quot;, name=&quot;ExpensiveToy&quot;)
+
+X = LHS(&quot;classic&quot;).sample(expensiveProblem, nSamples=30, seed=123)
+Y = expensiveProblem.evaluate(X).objs
+surrogate = RBF()
+surrogate.fit(X, Y)
+
+
+def surrogateObjFunc(Xnew):
+    return surrogate.predict(Xnew)
+
+
+surrogateProblem = Problem(nInput=2, nObj=1, ub=1.0, lb=0.0, objFunc=surrogateObjFunc, optType=&quot;min&quot;, name=&quot;SurrogateToy&quot;)
+result = GA(nPop=8, maxFEs=40, maxIters=5, verboseFlag=False, logFlag=False, saveFlag=False).run(surrogateProblem, seed=123)
+
+checkedObj = expensiveProblem.evaluate(result.bestDecs).objs
+
+print(result.bestDecs)
+print(result.bestObjs)
+print(checkedObj)</code></pre>
+<p><code>result.bestObjs</code> 是代理预测值，<code>checkedObj</code> 是真实模型复核值。</p>
+<h2 id="下一步">下一步</h2>
+<table>
+<thead><tr><th>目标</th><th>阅读</th></tr></thead>
+<tbody>
+<tr><td>理解统一建模协议</td><td><a href="problem-cn.html">Problem</a></td></tr>
+<tr><td>生成样本</td><td><a href="doe-cn.html">Design of Experiment</a></td></tr>
+<tr><td>做敏感性分析</td><td><a href="analysis-cn.html">Analysis</a></td></tr>
+<tr><td>优化目标</td><td><a href="optimization-cn.html">Optimization</a></td></tr>
+<tr><td>运行推断</td><td><a href="inference-cn.html">Inference</a></td></tr>
+<tr><td>校准仿真模型</td><td><a href="calibration-cn.html">Calibration</a></td></tr>
+<tr><td>训练代理模型</td><td><a href="surrogate-cn.html">Surrogate Modeling</a></td></tr>
+</tbody></table>
+    </article>
+
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#工作流地图">工作流地图</a>
+      <a href="#采样和敏感性分析">采样和敏感性分析</a>
+      <a href="#单目标优化">单目标优化</a>
+      <a href="#多目标优化">多目标优化</a>
+      <a href="#mcmc-推断">MCMC 推断</a>
+      <a href="#模型校准">模型校准</a>
+      <a href="#代理模型训练和验证">代理模型训练和验证</a>
+      <a href="#代理辅助优化模式">代理辅助优化模式</a>
+      <a href="#下一步">下一步</a>
+    </aside>
+  </main>
+  <script src="assets/vendor/prism/prism.min.js"></script>
+  <script src="assets/vendor/prism/prism-python.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

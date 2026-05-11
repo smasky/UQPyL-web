@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Examples - UQPyL</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/vendor/prism/prism.min.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav__inner">
+      <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="UQPyL"></a>
+      <nav class="nav-links" id="site-menu">
+        <span class="nav-drawer-title">UQPyL Docs</span>
+        <a href="quick-start.html">Quick Start</a>
+        <a href="user-guide.html">User Guide</a>
+        <a class="is-active" href="examples.html">Examples</a>
+        <a href="api-reference.html">API Reference</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="#">About Us</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="github-link" href="https://github.com/smasky/UQPyL" aria-label="GitHub" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.85 1.2 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a class="language-pill" href="examples-cn.html" aria-label="Switch language">
+        <span class="is-current">EN</span><span>中文</span>
+      </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <button class="nav-backdrop" type="button" aria-label="Close navigation"></button>
+  </header>
+
+  <main class="article-shell no-left">
+
+    <article class="article">
+      <span class="kicker">Examples</span>
+      <h1>Examples</h1>
+      <p class="subtitle">This page contains complete runnable workflows that combine Problem or ModelProblem with UQPyL modules.</p>
+      <div class="byline">
+        <span class="avatar"></span>
+        <span>UQPyL Team · May 10, 2026 · 5 min read</span>
+      </div>
+
+<p>This page contains complete runnable workflows that combine <code>Problem</code> or <code>ModelProblem</code> with UQPyL modules.</p>
+<p>Each example describes a concrete toy problem, the part you usually replace in real work, and how to read the printed output.</p>
+<p>The examples use small budgets so they run quickly. For real work, usually increase sample counts, optimization budgets, chain lengths, or calibration candidate sizes after the workflow is correct.</p>
+<h2 id="workflow-map">Workflow Map</h2>
+<table>
+<thead><tr><th>Workflow</th><th>Example problem</th><th>Replace in real use</th></tr></thead>
+<tbody>
+<tr><td>Sampling and sensitivity analysis</td><td>Weighted two-variable sphere</td><td><code>objFunc</code></td></tr>
+<tr><td>Single-objective optimization</td><td>Minimize distance to the origin</td><td><code>objFunc</code>, bounds, optimizer settings</td></tr>
+<tr><td>Multi-objective optimization</td><td>ZDT1 benchmark Pareto search</td><td>Benchmark problem or custom multi-objective <code>Problem</code></td></tr>
+<tr><td>MCMC inference</td><td>Sample parameters around a low objective region</td><td><code>objFunc</code> or <code>logProbFunc</code></td></tr>
+<tr><td>Model calibration</td><td>Match two simulated time steps to observations</td><td><code>simFunc</code>, <code>obs</code>, candidate parameter matrix</td></tr>
+<tr><td>Surrogate training and validation</td><td>Learn a nonlinear response surface</td><td><code>objFunc</code>, sampler size, surrogate model</td></tr>
+<tr><td>Surrogate-assisted optimization</td><td>Optimize a surrogate, then check with the original model</td><td><code>expensiveObjFunc</code>, infill/update strategy</td></tr>
+</tbody></table>
+<h2 id="sampling-and-sensitivity-analysis">Sampling and Sensitivity Analysis</h2>
+<p>This example asks which of two inputs matters more for:</p>
+<pre><code class="language-text">y = x1^2 + 0.2 * x2^2</code></pre>
+<p>Because <code>x1</code> has the larger coefficient, the first sensitivity value should dominate. Replace <code>objFunc</code> with your model and keep the <code>LHS -&gt; evaluate -&gt; RBDFAST</code> structure.</p>
+<p>Replace in real use:</p>
+<table>
+<thead><tr><th>Example part</th><th>Replace with</th></tr></thead>
+<tbody>
+<tr><td><code>objFunc</code></td><td>Your model, simulator wrapper, or objective calculation.</td></tr>
+<tr><td><code>nSamples=256</code></td><td>A sample size suitable for your model cost and input dimension.</td></tr>
+<tr><td><code>RBDFAST</code></td><td>Another analysis method if your question needs it.</td></tr>
+</tbody></table>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.analysis import RBDFAST
+from UQPyL.doe import LHS
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return (X[:, 0] ** 2 + 0.2 * X[:, 1] ** 2).reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, ub=1.0, lb=-1.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;WeightedSphere2D&quot;)
+
+# Sample the input space, evaluate the model, then estimate first-order effects.
+X = LHS(&quot;classic&quot;).sample(problem, nSamples=256, seed=123)
+Y = problem.evaluate(X).objs
+result = RBDFAST(verboseFlag=False).analyze(problem, X, Y=Y)
+
+print(result.metricNames)
+print(result.getMetric(&quot;S1&quot;).values)</code></pre>
+<p>Output: <code>metricNames</code> shows which metrics were computed. <code>S1</code> is a row of first-order sensitivity values, one value per input.</p>
+<p>Example output:</p>
+<pre><code class="language-text">[&#x27;S1&#x27;]
+[[0.95097836 0.04752271]]</code></pre>
+<h2 id="single-objective-optimization">Single-Objective Optimization</h2>
+<p>This example minimizes the two-dimensional sphere function:</p>
+<pre><code class="language-text">f(x) = x1^2 + x2^2</code></pre>
+<p>The best solution should move toward <code>[0, 0]</code>. Replace <code>objFunc</code> and bounds with your own objective.</p>
+<p>Replace in real use:</p>
+<table>
+<thead><tr><th>Example part</th><th>Replace with</th></tr></thead>
+<tbody>
+<tr><td><code>objFunc</code></td><td>Your scalar objective.</td></tr>
+<tr><td><code>ub</code>, <code>lb</code></td><td>Physical or practical parameter bounds.</td></tr>
+<tr><td><code>GA(...)</code></td><td>The optimizer and budget you want to use.</td></tr>
+</tbody></table>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.optimization.soea import GA
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, ub=1.0, lb=-1.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;Sphere2D&quot;)
+
+# Keep the evaluation budget small for documentation; increase maxFEs for real runs.
+algorithm = GA(nPop=8, maxFEs=40, maxIters=5, verboseFlag=False, logFlag=False, saveFlag=False)
+result = algorithm.run(problem, seed=123)
+
+print(result.bestDecs)
+print(result.bestObjs)</code></pre>
+<p>Output: <code>bestDecs</code> is the best decision row found. <code>bestObjs</code> is the corresponding objective value.</p>
+<p>Example output:</p>
+<pre><code class="language-text">[[0.00304088 0.10493151]]
+[[0.01101987]]</code></pre>
+<h2 id="verbose-runtime-output">Verbose Runtime Output</h2>
+<p>Most runnable methods accept <code>verboseFlag</code>, <code>verboseFreq</code>, <code>logFlag</code>, and <code>saveFlag</code>.</p>
+<p>Use <code>verboseFlag=True</code> when you want terminal progress. Use <code>verboseFreq</code> to control how often progress lines are printed. Keep <code>logFlag=False</code> and <code>saveFlag=False</code> for quick examples unless you want files under <code>Result/</code>.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.optimization.soea import GA
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, ub=1.0, lb=-1.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;Sphere2D&quot;)
+algorithm = GA(nPop=8, maxFEs=24, maxIters=3, verboseFlag=True, verboseFreq=1, logFlag=False, saveFlag=False)
+result = algorithm.run(problem, seed=123)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">Algorithm: GA
+Problem: Sphere2D
+nInput: 2
+nObj: 1
+maxFEs: 24
+maxIters: 3
+GA | iter=0 eval=8 best=1.8884e-02 cv=0 time=0.0s
+Optimization finished
+  algorithm        : GA
+  status           : finished
+  iterations       : 3
+  evaluations      : 24
+  best value       : 1.1468e-02
+  best X           : [3.0409e-03, 1.0704e-01]
+  constraint viol. : 0
+  elapsed          : 0.0s</code></pre>
+<p>For inference methods, verbose output shows chain progress, current log probability, acceptance rate, feasibility, and final chain summary.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.inference import MH
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, ub=2.0, lb=-2.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;SpherePosterior&quot;)
+method = MH(nChains=2, warmUp=2, maxIters=8, verboseFlag=True, verboseFreq=2, logFlag=False, saveFlag=False)
+result = method.run(problem, gamma=0.2, seed=123)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">Inference: MH
+Problem: SpherePosterior
+nInput: 2
+nOutput: 1
+maxIters: 8
+MH | iter=0 eval=6 curLogp=-2.0645e+00 accept=1.0000e+00 feasible=1.0000e+00 best=1.2846e-01 time=0.0s
+MH | iter=2 eval=10 curLogp=-1.3276e+00 accept=7.5000e-01 feasible=1.0000e+00 best=1.2846e-01 time=0.0s
+MH | iter=4 eval=14 curLogp=-1.1271e-01 accept=6.2500e-01 feasible=1.0000e+00 best=5.1974e-02 time=0.0s
+MH | iter=6 eval=18 curLogp=-1.1043e+00 accept=5.8333e-01 feasible=1.0000e+00 best=5.1974e-02 time=0.0s
+Inference finished
+  method          : MH
+  status          : finished
+  iterations      : 7
+  evaluations     : 20
+  chains          : 2
+  draws           : 8
+  mean logProb    : -1.0207e+00
+  acceptance mean : 6.4286e-01
+  acceptance min  : 5.7143e-01
+  acceptance max  : 7.1429e-01
+  feasible rate   : 1.0000e+00
+  best value      : 5.1974e-02
+  bestX           : [3.8025e-03, 2.2795e-01]
+  meanX           : [6.8361e-02, -4.4492e-01]
+  stdX            : [5.4821e-01, 7.1938e-01]
+  elapsed         : 0.0s</code></pre>
+<h2 id="multi-objective-optimization">Multi-Objective Optimization</h2>
+<p>This example uses the built-in <code>ZDT1</code> benchmark, a two-objective problem with a Pareto front. Use it to confirm the multi-objective workflow before replacing it with a custom multi-objective <code>Problem</code>.</p>
+<p>Replace in real use:</p>
+<table>
+<thead><tr><th>Example part</th><th>Replace with</th></tr></thead>
+<tbody>
+<tr><td><code>ZDT1(nInput=5)</code></td><td>Your multi-objective <code>Problem</code>.</td></tr>
+<tr><td><code>NSGAII(...)</code></td><td>A multi-objective optimizer and budget for your case.</td></tr>
+<tr><td>Final solution choice</td><td>A domain decision rule, not simply the first Pareto row.</td></tr>
+</tbody></table>
+<pre><code class="language-python">from UQPyL.optimization.moea import NSGAII
+from UQPyL.problem import ZDT1
+
+
+problem = ZDT1(nInput=5)
+algorithm = NSGAII(nPop=12, maxFEs=48, maxIters=3, verboseFlag=False, logFlag=False, saveFlag=False)
+result = algorithm.run(problem, seed=123)
+
+print(result.bestDecs.shape)
+print(result.bestObjs.shape)
+print(result.bestMetric)</code></pre>
+<p>Output: <code>bestDecs</code> and <code>bestObjs</code> contain the current Pareto set. <code>bestMetric</code> is the multi-objective progress metric.</p>
+<p>Example output:</p>
+<pre><code class="language-text">(8, 5)
+(8, 2)
+0.4890752707178604</code></pre>
+<h2 id="mcmc-inference">MCMC Inference</h2>
+<p>This example treats a scalar objective as an unnormalized score. Lower sphere values become higher default log probability, so chains tend to spend more time near the origin.</p>
+<p>Replace <code>objFunc</code> with a negative log-likelihood or provide a custom <code>logProbFunc</code> when the default conversion is not what you want.</p>
+<p>Replace in real use:</p>
+<table>
+<thead><tr><th>Example part</th><th>Replace with</th></tr></thead>
+<tbody>
+<tr><td><code>objFunc</code></td><td>A scalar loss, energy, negative log-likelihood, or score.</td></tr>
+<tr><td><code>gamma=0.2</code></td><td>A proposal scale tuned for your parameter units.</td></tr>
+<tr><td><code>warmUp</code>, <code>maxIters</code>, <code>nChains</code></td><td>Larger values for real inference.</td></tr>
+</tbody></table>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.inference import MH
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, ub=2.0, lb=-2.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;SpherePosterior&quot;)
+
+# gamma controls proposal scale; tune it if acceptance is too high or too low.
+method = MH(nChains=3, warmUp=5, maxIters=30, verboseFlag=False, logFlag=False, saveFlag=False)
+result = method.run(problem, gamma=0.2, seed=123)
+
+print(result.decs.shape)
+print(result.logProb.shape)
+print(result.acceptanceRate)</code></pre>
+<p>Output: <code>decs.shape</code> is <code>(n_chains, draws, n_input)</code>. <code>acceptanceRate</code> reports one acceptance rate per chain.</p>
+<p>Example output:</p>
+<pre><code class="language-text">(3, 30, 2)
+(3, 30)
+[0.5862069  0.55172414 0.5862069 ]</code></pre>
+<h2 id="model-calibration">Model Calibration</h2>
+<p>This example calibrates two parameters against two observed time steps:</p>
+<pre><code class="language-text">obs = [[1.0], [2.0]]
+sim(t1) = x1
+sim(t2) = x2</code></pre>
+<p>The candidate <code>[1.0, 2.0]</code> is a perfect match. Replace <code>simFunc</code>, <code>obs</code>, and candidate matrix <code>X</code> with your simulation model and parameter sets.</p>
+<p>Replace in real use:</p>
+<table>
+<thead><tr><th>Example part</th><th>Replace with</th></tr></thead>
+<tbody>
+<tr><td><code>simFunc</code></td><td>Your simulation model wrapper.</td></tr>
+<tr><td><code>obs</code></td><td>Observed time series or measured values.</td></tr>
+<tr><td><code>X</code></td><td>Candidate parameter sets from DOE, prior samples, or an iterative method.</td></tr>
+</tbody></table>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.calibration import GLUE
+from UQPyL.problem import ModelProblem
+
+
+obs = np.array([[1.0], [2.0]])
+
+
+def simFunc(X):
+    X = np.atleast_2d(X)
+    sim = np.zeros((X.shape[0], 2, 1))  # (n_samples, n_time, n_series)
+    sim[:, 0, 0] = X[:, 0]
+    sim[:, 1, 0] = X[:, 1]
+    return sim
+
+
+problem = ModelProblem(nInput=2, ub=3.0, lb=0.0, simFunc=simFunc, obs=obs, simLabels=[&quot;Q&quot;], name=&quot;ToyModel&quot;)
+X = np.array([[1.0, 2.0], [1.0, 2.4], [0.0, 0.0]])
+
+result = GLUE(metric=&quot;rmse&quot;, verboseFlag=False, logFlag=False, saveFlag=False).run(problem, X, threshold=0.3)
+
+print(result.bestDecs)
+print(result.bestSim)
+print(result.behavioralDecs)</code></pre>
+<p>Output: <code>bestDecs</code> is the best parameter row. <code>behavioralDecs</code> are the candidates accepted by the GLUE threshold.</p>
+<p>Example output:</p>
+<pre><code class="language-text">[[1. 2.]]
+[[1. 2.]]
+[[1.  2. ]
+ [1.  2.4]]</code></pre>
+<h2 id="surrogate-training-and-validation">Surrogate Training and Validation</h2>
+<p>This example samples a nonlinear response surface, trains an <code>RBF</code> surrogate, and validates it on a held-out split:</p>
+<pre><code class="language-text">y = sin(pi * x1) + x2^2</code></pre>
+<p>Replace <code>objFunc</code> with the expensive function you want to approximate.</p>
+<p>Replace in real use:</p>
+<table>
+<thead><tr><th>Example part</th><th>Replace with</th></tr></thead>
+<tbody>
+<tr><td><code>objFunc</code></td><td>The expensive response you want to approximate.</td></tr>
+<tr><td><code>nSamples=30</code></td><td>A training size appropriate for input dimension and model cost.</td></tr>
+<tr><td><code>RBF()</code></td><td>A surrogate model that fits your response behavior.</td></tr>
+</tbody></table>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.doe import LHS
+from UQPyL.problem import Problem
+from UQPyL.surrogate import RandSelect, mse, r_square
+from UQPyL.surrogate.rbf import RBF
+
+np.random.seed(123)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return (np.sin(np.pi * X[:, 0]) + X[:, 1] ** 2).reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, ub=1.0, lb=0.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;SurrogateToy&quot;)
+
+# Generate training data, hold out 25%, then score the surrogate on unseen points.
+X = LHS(&quot;classic&quot;).sample(problem, nSamples=30, seed=123)
+Y = problem.evaluate(X).objs
+trainIdx, testIdx = RandSelect(pTest=25).split(X)
+
+model = RBF()
+model.fit(X[trainIdx], Y[trainIdx])
+pred = model.predict(X[testIdx])
+
+print(pred.shape)
+print(r_square(Y[testIdx], pred))
+print(mse(Y[testIdx], pred))</code></pre>
+<p>Output: <code>pred.shape</code> is the prediction matrix for the test set. <code>r_square</code> should be closer to <code>1.0</code> when the surrogate fits well; <code>mse</code> should be small.</p>
+<p>Example output:</p>
+<pre><code class="language-text">(7, 1)
+0.9944563882440021
+[0.00043401]</code></pre>
+<h2 id="surrogate-assisted-optimization-pattern">Surrogate-Assisted Optimization Pattern</h2>
+<p>This example shows the basic manual pattern:</p>
+<p>1. Evaluate the expensive model at DOE points. 2. Train a surrogate on those evaluations. 3. Optimize the surrogate cheaply. 4. Re-check the surrogate optimum with the expensive model.</p>
+<p>It is intentionally a one-pass pattern. Real surrogate-assisted optimization usually repeats this loop with new infill points.</p>
+<p>Replace in real use:</p>
+<table>
+<thead><tr><th>Example part</th><th>Replace with</th></tr></thead>
+<tbody>
+<tr><td><code>expensiveObjFunc</code></td><td>Your expensive objective.</td></tr>
+<tr><td>Initial DOE size</td><td>Enough real evaluations to train a reliable first surrogate.</td></tr>
+<tr><td>One-pass pattern</td><td>An iterative infill/update loop if the final accuracy matters.</td></tr>
+</tbody></table>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.doe import LHS
+from UQPyL.optimization.soea import GA
+from UQPyL.problem import Problem
+from UQPyL.surrogate.rbf import RBF
+
+
+def expensiveObjFunc(X):
+    X = np.atleast_2d(X)
+    return (np.sin(np.pi * X[:, 0]) + X[:, 1] ** 2).reshape(-1, 1)
+
+
+expensiveProblem = Problem(nInput=2, nObj=1, ub=1.0, lb=0.0, objFunc=expensiveObjFunc, optType=&quot;min&quot;, name=&quot;ExpensiveToy&quot;)
+
+# Train the surrogate from real evaluations.
+X = LHS(&quot;classic&quot;).sample(expensiveProblem, nSamples=30, seed=123)
+Y = expensiveProblem.evaluate(X).objs
+surrogate = RBF()
+surrogate.fit(X, Y)
+
+
+def surrogateObjFunc(Xnew):
+    return surrogate.predict(Xnew)
+
+
+surrogateProblem = Problem(nInput=2, nObj=1, ub=1.0, lb=0.0, objFunc=surrogateObjFunc, optType=&quot;min&quot;, name=&quot;SurrogateToy&quot;)
+result = GA(nPop=8, maxFEs=40, maxIters=5, verboseFlag=False, logFlag=False, saveFlag=False).run(surrogateProblem, seed=123)
+
+# Always verify the surrogate optimum with the original expensive model.
+checkedObj = expensiveProblem.evaluate(result.bestDecs).objs
+
+print(result.bestDecs)
+print(result.bestObjs)
+print(checkedObj)</code></pre>
+<p>Output: <code>result.bestObjs</code> is the surrogate-predicted objective. <code>checkedObj</code> is the actual objective at the same decision row.</p>
+<p>Example output:</p>
+<pre><code class="language-text">[[0.96350312 0.06192555]]
+[[0.13448425]]
+[[0.11824205]]</code></pre>
+<p>For built-in expensive optimization algorithms, see <a href="optimization.html">Optimization</a> and <a href="api-optimization.html">Optimization API</a>.</p>
+<h2 id="next-steps">Next Steps</h2>
+<table>
+<thead><tr><th>Goal</th><th>Read</th></tr></thead>
+<tbody>
+<tr><td>Understand the shared problem protocol</td><td><a href="problem.html">Problem</a></td></tr>
+<tr><td>Generate samples</td><td><a href="doe.html">Design of Experiment</a></td></tr>
+<tr><td>Run sensitivity analysis</td><td><a href="analysis.html">Analysis</a></td></tr>
+<tr><td>Optimize objectives</td><td><a href="optimization.html">Optimization</a></td></tr>
+<tr><td>Run inference</td><td><a href="inference.html">Inference</a></td></tr>
+<tr><td>Calibrate simulation models</td><td><a href="calibration.html">Calibration</a></td></tr>
+<tr><td>Train surrogate models</td><td><a href="surrogate.html">Surrogate Modeling</a></td></tr>
+</tbody></table>
+    </article>
+
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#workflow-map">Workflow Map</a>
+      <a href="#sampling-and-sensitivity-analysis">Sampling and Sensitivity Analysis</a>
+      <a href="#single-objective-optimization">Single-Objective Optimization</a>
+      <a href="#verbose-runtime-output">Verbose Runtime Output</a>
+      <a href="#multi-objective-optimization">Multi-Objective Optimization</a>
+      <a href="#mcmc-inference">MCMC Inference</a>
+      <a href="#model-calibration">Model Calibration</a>
+      <a href="#surrogate-training-and-validation">Surrogate Training and Validation</a>
+      <a href="#surrogate-assisted-optimization-pattern">Surrogate-Assisted Optimization Pattern</a>
+      <a href="#next-steps">Next Steps</a>
+    </aside>
+  </main>
+  <script src="assets/vendor/prism/prism.min.js"></script>
+  <script src="assets/vendor/prism/prism-python.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

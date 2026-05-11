@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design of Experiment API - UQPyL</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/vendor/prism/prism.min.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav__inner">
+      <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="UQPyL"></a>
+      <nav class="nav-links" id="site-menu">
+        <span class="nav-drawer-title">UQPyL Docs</span>
+        <a href="quick-start-cn.html">Quick Start</a>
+        <a href="user-guide-cn.html">User Guide</a>
+        <a href="examples-cn.html">Examples</a>
+        <a class="is-active" href="api-reference-cn.html">API Reference</a>
+        <a href="changelog-cn.html">Changelog</a>
+        <a href="#">About Us</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="github-link" href="https://github.com/smasky/UQPyL" aria-label="GitHub" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.85 1.2 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a class="language-pill" href="api-doe.html" aria-label="Switch language">
+        <span>EN</span><span class="is-current">中文</span>
+      </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <button class="nav-backdrop" type="button" aria-label="Close navigation"></button>
+  </header>
+
+  <main class="article-shell">
+<aside class="doc-sidebar">
+<strong>Documentation</strong>
+<a href="quick-start-cn.html">Quick Start</a>
+<a href="user-guide-cn.html">User Guide</a>
+<a href="problem-cn.html">Problem</a>
+<a href="doe-cn.html">Design of Experiment</a>
+<a href="analysis-cn.html">Sensitivity Analysis</a>
+<a href="surrogate-cn.html">Surrogate Model</a>
+<a href="inference-cn.html">Inference</a>
+<a href="calibration-cn.html">Calibration</a>
+<a href="optimization-cn.html">Optimization</a>
+<span>API Reference</span>
+<a href="api-reference-cn.html">API Overview</a>
+<a href="api-problem-cn.html">Problem API</a>
+<a class="is-active" href="api-doe-cn.html">DOE API</a>
+<a href="api-analysis-cn.html">Analysis API</a>
+<a href="api-surrogate-cn.html">Surrogate API</a>
+<a href="api-inference-cn.html">Inference API</a>
+<a href="api-calibration-cn.html">Calibration API</a>
+<a href="api-optimization-cn.html">Optimization API</a>
+</aside>
+    <article class="article">
+      <span class="kicker">API Reference</span>
+      <h1>Design of Experiment API</h1>
+      <p class="subtitle">doe 模块从 Problem 或 ModelProblem 的输入空间生成样本。采样器通常先在 [0, 1] 单位空间生成点，再通过 problem.unit_to_space() 映射到真实边界。</p>
+      <div class="byline">
+        <span class="avatar"></span>
+        <span>UQPyL Team · 2026年5月10日 · 5 分钟阅读</span>
+      </div>
+
+<h2 id="uqpyl-doe"><code>UQPyL.doe</code></h2>
+<p><code>doe</code> 模块从 <code>Problem</code> 或 <code>ModelProblem</code> 的输入空间生成样本。采样器通常先在 <code>[0, 1]</code> 单位空间生成点，再通过 <code>problem.unit_to_space()</code> 映射到真实边界。</p>
+<h2 id="导入">导入</h2>
+<pre><code class="language-python">from UQPyL.doe import LHS, Random, FFD, Sobol</code></pre>
+<h2 id="公共对象">公共对象</h2>
+<table>
+<thead><tr><th>对象</th><th>作用</th></tr></thead>
+<tbody>
+<tr><td><code>Sampler</code></td><td>大多数采样器的基础接口。</td></tr>
+<tr><td><code>Random</code></td><td>均匀随机采样。</td></tr>
+<tr><td><code>LHS</code></td><td>Latin hypercube sampling。</td></tr>
+<tr><td><code>FFD</code></td><td>Full factorial design。</td></tr>
+<tr><td><code>Sobol</code></td><td>Sobol 低差异序列采样。</td></tr>
+<tr><td><code>SaltelliDesign</code></td><td>Sobol 敏感性分析专用设计。</td></tr>
+<tr><td><code>FASTDesign</code></td><td>FAST 敏感性分析专用设计。</td></tr>
+<tr><td><code>MorrisDesign</code></td><td>Morris 轨迹设计。</td></tr>
+</tbody></table>
+<h2 id="通用接口">通用接口</h2>
+<table>
+<thead><tr><th>方法</th><th>返回</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>sample(problem, nSamples=None, seed=None, nt=None)</code></td><td><code>np.ndarray</code></td><td>生成问题空间样本。</td></tr>
+<tr><td><code>sampleWithMeta(problem, nSamples=None, seed=None, nt=None)</code></td><td><code>(np.ndarray, dict)</code></td><td>生成样本和设计元数据。</td></tr>
+</tbody></table>
+<table>
+<thead><tr><th>参数</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>problem</code></td><td><code>Problem</code>、<code>ModelProblem</code> 或 benchmark problem。</td></tr>
+<tr><td><code>nSamples</code></td><td>样本数或基础样本量，具体含义取决于采样器。</td></tr>
+<tr><td><code>seed</code></td><td>可选随机种子。</td></tr>
+<tr><td><code>nt</code></td><td><code>nSamples</code> 的旧别名。</td></tr>
+</tbody></table>
+<h2 id="常用采样器">常用采样器</h2>
+<table>
+<thead><tr><th>采样器</th><th>构造</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>Random</code></td><td><code>Random()</code></td><td>随机均匀采样。</td></tr>
+<tr><td><code>LHS</code></td><td><code>LHS(criterion=&quot;classic&quot;, iterations=5)</code></td><td>Latin hypercube；<code>criterion</code> 可为 <code>&quot;classic&quot;</code>、<code>&quot;center&quot;</code>、<code>&quot;maximin&quot;</code> 等。</td></tr>
+<tr><td><code>FFD</code></td><td><code>FFD()</code></td><td>全因子网格，使用 <code>levels</code> 而不是 <code>nSamples</code>。</td></tr>
+<tr><td><code>Sobol</code></td><td><code>Sobol(scramble=True, skipValue=0)</code></td><td>Sobol 低差异序列；<code>nSamples</code> 通常建议为 2 的幂。</td></tr>
+</tbody></table>
+<h2 id="分析专用设计">分析专用设计</h2>
+<table>
+<thead><tr><th>设计</th><th>用途</th><th>输出行数</th></tr></thead>
+<tbody>
+<tr><td><code>SaltelliDesign(secondOrder=False)</code></td><td><code>analysis.Sobol</code></td><td><code>((D + 2) * N, D)</code></td></tr>
+<tr><td><code>SaltelliDesign(secondOrder=True)</code></td><td>带二阶指标的 <code>analysis.Sobol</code></td><td><code>((2 * D + 2) * N, D)</code></td></tr>
+<tr><td><code>FASTDesign(M=4)</code></td><td><code>analysis.FAST</code></td><td><code>(N * D, D)</code>，且 <code>N &gt; 4 * M^2</code></td></tr>
+<tr><td><code>MorrisDesign(numLevels=4)</code></td><td><code>analysis.Morris</code></td><td><code>(numTrajectory * (D + 1), D)</code></td></tr>
+</tbody></table>
+<p>这些设计必须用 <code>sampleWithMeta()</code>，并把返回的 <code>meta</code> 传给对应分析方法。</p>
+<h2 id="元数据">元数据</h2>
+<p><code>meta</code> 是描述设计结构的字典。普通采样中它用于记录；指定设计分析中它是必需输入。</p>
+<table>
+<thead><tr><th>采样器</th><th>关键字段</th></tr></thead>
+<tbody>
+<tr><td><code>Random</code></td><td><code>designType</code>, <code>seed</code></td></tr>
+<tr><td><code>LHS</code></td><td><code>designType</code>, <code>criterion</code>, <code>iterations</code>, <code>seed</code></td></tr>
+<tr><td><code>FFD</code></td><td><code>designType</code>, <code>levels</code>, <code>seed</code></td></tr>
+<tr><td><code>Sobol</code></td><td><code>designType</code>, <code>scramble</code>, <code>skipValue</code>, <code>seed</code></td></tr>
+<tr><td><code>SaltelliDesign</code></td><td><code>designType</code>, <code>N</code>, <code>secondOrder</code>, <code>blockSize</code>, <code>seed</code></td></tr>
+<tr><td><code>FASTDesign</code></td><td><code>designType</code>, <code>N</code>, <code>M</code>, <code>blockSize</code>, <code>seed</code></td></tr>
+<tr><td><code>MorrisDesign</code></td><td><code>designType</code>, <code>numTrajectory</code>, <code>numLevels</code>, <code>trajectorySize</code>, <code>seed</code></td></tr>
+</tbody></table>
+<h2 id="下一步">下一步</h2>
+<table>
+<thead><tr><th>目标</th><th>阅读</th></tr></thead>
+<tbody>
+<tr><td>用户指南</td><td><a href="../doe-cn.html">Design of Experiment</a></td></tr>
+<tr><td>敏感性分析</td><td><a href="analysis-cn.html">Analysis API</a></td></tr>
+<tr><td>建模协议</td><td><a href="problem-cn.html">Problem API</a></td></tr>
+</tbody></table>
+    </article>
+
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#uqpyl-doe">`UQPyL.doe`</a>
+      <a href="#导入">导入</a>
+      <a href="#公共对象">公共对象</a>
+      <a href="#通用接口">通用接口</a>
+      <a href="#常用采样器">常用采样器</a>
+      <a href="#分析专用设计">分析专用设计</a>
+      <a href="#元数据">元数据</a>
+      <a href="#下一步">下一步</a>
+    </aside>
+  </main>
+  <script src="assets/vendor/prism/prism.min.js"></script>
+  <script src="assets/vendor/prism/prism-python.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

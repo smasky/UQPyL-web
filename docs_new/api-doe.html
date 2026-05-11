@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design of Experiment API - UQPyL</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/vendor/prism/prism.min.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav__inner">
+      <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="UQPyL"></a>
+      <nav class="nav-links" id="site-menu">
+        <span class="nav-drawer-title">UQPyL Docs</span>
+        <a href="quick-start.html">Quick Start</a>
+        <a href="user-guide.html">User Guide</a>
+        <a href="examples.html">Examples</a>
+        <a class="is-active" href="api-reference.html">API Reference</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="#">About Us</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="github-link" href="https://github.com/smasky/UQPyL" aria-label="GitHub" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.85 1.2 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a class="language-pill" href="api-doe-cn.html" aria-label="Switch language">
+        <span class="is-current">EN</span><span>中文</span>
+      </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <button class="nav-backdrop" type="button" aria-label="Close navigation"></button>
+  </header>
+
+  <main class="article-shell">
+<aside class="doc-sidebar">
+<strong>Documentation</strong>
+<a href="quick-start.html">Quick Start</a>
+<a href="user-guide.html">User Guide</a>
+<a href="problem.html">Problem</a>
+<a href="doe.html">Design of Experiment</a>
+<a href="analysis.html">Sensitivity Analysis</a>
+<a href="surrogate.html">Surrogate Model</a>
+<a href="inference.html">Inference</a>
+<a href="calibration.html">Calibration</a>
+<a href="optimization.html">Optimization</a>
+<span>API Reference</span>
+<a href="api-reference.html">API Overview</a>
+<a href="api-problem.html">Problem API</a>
+<a class="is-active" href="api-doe.html">DOE API</a>
+<a href="api-analysis.html">Analysis API</a>
+<a href="api-surrogate.html">Surrogate API</a>
+<a href="api-inference.html">Inference API</a>
+<a href="api-calibration.html">Calibration API</a>
+<a href="api-optimization.html">Optimization API</a>
+</aside>
+    <article class="article">
+      <span class="kicker">API Reference</span>
+      <h1>Design of Experiment API</h1>
+      <p class="subtitle">The doe module generates design samples from a Problem input space. Samplers first generate samples in unit space, then map them to the problem bounds through problem.unit_to_space().</p>
+      <div class="byline">
+        <span class="avatar"></span>
+        <span>UQPyL Team · May 10, 2026 · 5 min read</span>
+      </div>
+
+<h2 id="uqpyl-doe"><code>UQPyL.doe</code></h2>
+<p>The <code>doe</code> module generates design samples from a <code>Problem</code> input space. Samplers first generate samples in unit space, then map them to the problem bounds through <code>problem.unit_to_space()</code>.</p>
+<h3 id="import">Import</h3>
+<pre><code class="language-python">from UQPyL.doe import LHS, Random, FFD, Sobol</code></pre>
+<h3 id="public-objects">Public Objects</h3>
+<table>
+<thead><tr><th>Object</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td><code>Sampler</code></td><td>Base class for DOE samplers.</td></tr>
+<tr><td><code>Random</code></td><td>Uniform random sampling.</td></tr>
+<tr><td><code>LHS</code></td><td>Latin hypercube sampling.</td></tr>
+<tr><td><code>FFD</code></td><td>Full factorial design.</td></tr>
+<tr><td><code>Sobol</code></td><td>Sobol low-discrepancy sequence sampling.</td></tr>
+<tr><td><code>SaltelliDesign</code></td><td>Saltelli design for Sobol sensitivity analysis.</td></tr>
+<tr><td><code>FASTDesign</code></td><td>FAST design for sensitivity analysis.</td></tr>
+<tr><td><code>MorrisDesign</code></td><td>Morris trajectory design for sensitivity analysis.</td></tr>
+</tbody></table>
+<h2 id="sampler"><code>Sampler</code></h2>
+<p><code>Sampler</code> is the base interface used by most DOE classes.</p>
+<h3 id="methods">Methods</h3>
+<table>
+<thead><tr><th>Method</th><th>Returns</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>sample(problem, nSamples=None, seed=None, nt=None)</code></td><td><code>np.ndarray</code></td><td>Generate samples in the problem space.</td></tr>
+<tr><td><code>sampleWithMeta(problem, nSamples=None, seed=None, nt=None)</code></td><td><code>(np.ndarray, dict)</code></td><td>Generate samples and metadata.</td></tr>
+</tbody></table>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>problem</code></td><td>A <code>ProblemBase</code> instance, such as <code>Problem</code>, <code>ModelProblem</code>, or a benchmark problem.</td></tr>
+<tr><td><code>nSamples</code></td><td>Number of samples or base sample size, depending on the sampler.</td></tr>
+<tr><td><code>seed</code></td><td>Optional random seed.</td></tr>
+<tr><td><code>nt</code></td><td>Legacy alias for <code>nSamples</code>. If both are provided, they must match.</td></tr>
+</tbody></table>
+<p>Example:</p>
+<pre><code class="language-python">from UQPyL.doe import LHS
+from UQPyL.problem import Sphere
+
+
+problem = Sphere(nInput=3)
+sampler = LHS()
+
+X = sampler.sample(problem, nSamples=10, seed=123)
+print(X.shape)</code></pre>
+<p>Use <code>sampleWithMeta()</code> when downstream methods need design metadata:</p>
+<pre><code class="language-python">X, meta = sampler.sampleWithMeta(problem, nSamples=10, seed=123)
+
+print(meta[&quot;designType&quot;])</code></pre>
+<h2 id="random"><code>Random</code></h2>
+<p>Uniform random sampler.</p>
+<pre><code class="language-python">Random()</code></pre>
+<table>
+<thead><tr><th>Method</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>sample(problem, nSamples=None, seed=None, nt=None)</code></td><td>Generate random samples in the problem space.</td></tr>
+<tr><td><code>sampleWithMeta(problem, nSamples=None, seed=None, nt=None)</code></td><td>Generate random samples with metadata.</td></tr>
+</tbody></table>
+<p>Metadata:</p>
+<table>
+<thead><tr><th>Key</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>designType</code></td><td>Always <code>&quot;random&quot;</code>.</td></tr>
+<tr><td><code>seed</code></td><td>Seed used to initialize the random generator.</td></tr>
+</tbody></table>
+<h2 id="lhs"><code>LHS</code></h2>
+<p>Latin hypercube sampler.</p>
+<pre><code class="language-python">LHS(criterion=&quot;classic&quot;, iterations=5)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>criterion</code></td><td>LHS criterion. One of <code>&quot;classic&quot;</code>, <code>&quot;center&quot;</code>, <code>&quot;maximin&quot;</code>, <code>&quot;center_maximin&quot;</code>, or <code>&quot;correlation&quot;</code>.</td></tr>
+<tr><td><code>iterations</code></td><td>Number of candidate designs tested by optimized criteria.</td></tr>
+</tbody></table>
+<table>
+<thead><tr><th>Method</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>sample(problem, nSamples=None, seed=None, nt=None)</code></td><td>Generate LHS samples in the problem space.</td></tr>
+<tr><td><code>sampleWithMeta(problem, nSamples=None, seed=None, nt=None)</code></td><td>Generate LHS samples with metadata.</td></tr>
+</tbody></table>
+<p>Metadata:</p>
+<table>
+<thead><tr><th>Key</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>designType</code></td><td>Always <code>&quot;lhs&quot;</code>.</td></tr>
+<tr><td><code>criterion</code></td><td>Criterion used by the sampler.</td></tr>
+<tr><td><code>iterations</code></td><td>Iteration count for optimized criteria.</td></tr>
+<tr><td><code>seed</code></td><td>Seed used to initialize the random generator.</td></tr>
+</tbody></table>
+<p>Example:</p>
+<pre><code class="language-python">from UQPyL.doe import LHS
+from UQPyL.problem import Sphere
+
+
+problem = Sphere(nInput=2)
+sampler = LHS(criterion=&quot;maximin&quot;, iterations=10)
+
+X, meta = sampler.sampleWithMeta(problem, nSamples=20, seed=123)
+print(X.shape)
+print(meta[&quot;criterion&quot;])</code></pre>
+<h2 id="ffd"><code>FFD</code></h2>
+<p>Full factorial design.</p>
+<pre><code class="language-python">FFD()</code></pre>
+<p>Unlike most samplers, <code>FFD</code> uses <code>levels</code> instead of <code>nSamples</code>.</p>
+<table>
+<thead><tr><th>Method</th><th>Returns</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>sample(problem, levels, seed=None)</code></td><td><code>np.ndarray</code></td><td>Generate the full factorial grid in the problem space.</td></tr>
+<tr><td><code>sampleWithMeta(problem, levels, seed=None)</code></td><td><code>(np.ndarray, dict)</code></td><td>Generate the grid with metadata.</td></tr>
+</tbody></table>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>levels</code></td><td>Scalar level count applied to all variables, or one level count per variable.</td></tr>
+<tr><td><code>seed</code></td><td>Accepted for API consistency. It does not affect the deterministic grid.</td></tr>
+</tbody></table>
+<p>Metadata:</p>
+<table>
+<thead><tr><th>Key</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>designType</code></td><td>Always <code>&quot;full_fact&quot;</code>.</td></tr>
+<tr><td><code>levels</code></td><td>Level count used for each variable.</td></tr>
+<tr><td><code>seed</code></td><td>Always <code>None</code>.</td></tr>
+</tbody></table>
+<p>Example:</p>
+<pre><code class="language-python">from UQPyL.doe import FFD
+from UQPyL.problem import Sphere
+
+
+problem = Sphere(nInput=2)
+sampler = FFD()
+
+X, meta = sampler.sampleWithMeta(problem, levels=[3, 4])
+print(X.shape)
+print(meta[&quot;levels&quot;])</code></pre>
+<h2 id="sobol"><code>Sobol</code></h2>
+<p>Sobol low-discrepancy sequence sampler.</p>
+<pre><code class="language-python">Sobol(scramble=True, skipValue=0)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>scramble</code></td><td>Whether to scramble the Sobol sequence.</td></tr>
+<tr><td><code>skipValue</code></td><td>Number of initial Sobol points to skip.</td></tr>
+</tbody></table>
+<table>
+<thead><tr><th>Method</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>sample(problem, nSamples=None, seed=None, nt=None)</code></td><td>Generate Sobol samples in the problem space.</td></tr>
+<tr><td><code>sampleWithMeta(problem, nSamples, seed=None)</code></td><td>Generate Sobol samples with metadata.</td></tr>
+</tbody></table>
+<p>Metadata:</p>
+<table>
+<thead><tr><th>Key</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>designType</code></td><td>Always <code>&quot;sobol_sequence&quot;</code>.</td></tr>
+<tr><td><code>scramble</code></td><td>Whether scrambling was enabled.</td></tr>
+<tr><td><code>skipValue</code></td><td>Number of skipped initial points.</td></tr>
+<tr><td><code>seed</code></td><td>Seed used when <code>scramble=True</code>; otherwise <code>None</code>.</td></tr>
+</tbody></table>
+<p><code>nSamples</code> should usually be a power of 2 for balanced Sobol samples. <code>skipValue</code> must be a non-negative integer and cannot exceed <code>nSamples</code>.</p>
+<h2 id="saltellidesign"><code>SaltelliDesign</code></h2>
+<p>Saltelli design for Sobol sensitivity analysis.</p>
+<pre><code class="language-python">SaltelliDesign(scramble=True, skipValue=0, secondOrder=False)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>scramble</code></td><td>Whether to scramble the Sobol base sequence.</td></tr>
+<tr><td><code>skipValue</code></td><td>Number of initial Sobol points to skip.</td></tr>
+<tr><td><code>secondOrder</code></td><td>Whether to generate the second-order design.</td></tr>
+</tbody></table>
+<table>
+<thead><tr><th>Method</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>sample(problem, nSamples=None, seed=None, nt=None)</code></td><td>Generate the design in the problem space.</td></tr>
+<tr><td><code>sampleWithMeta(problem, N, seed=None)</code></td><td>Generate the design with metadata.</td></tr>
+</tbody></table>
+<p>For a problem with <code>D</code> inputs and base sample size <code>N</code>, output shape is:</p>
+<table>
+<thead><tr><th><code>secondOrder</code></th><th>Shape</th></tr></thead>
+<tbody>
+<tr><td><code>False</code></td><td><code>((D + 2) * N, D)</code></td></tr>
+<tr><td><code>True</code></td><td><code>((2 * D + 2) * N, D)</code></td></tr>
+</tbody></table>
+<p>Metadata:</p>
+<table>
+<thead><tr><th>Key</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>designType</code></td><td>Always <code>&quot;saltelli&quot;</code>.</td></tr>
+<tr><td><code>N</code></td><td>Base sample size.</td></tr>
+<tr><td><code>secondOrder</code></td><td>Whether second-order design was generated.</td></tr>
+<tr><td><code>skipValue</code></td><td>Number of skipped Sobol points.</td></tr>
+<tr><td><code>scramble</code></td><td>Whether scrambling was enabled.</td></tr>
+<tr><td><code>blockSize</code></td><td>Number of rows per base sample.</td></tr>
+<tr><td><code>seed</code></td><td>Seed used when <code>scramble=True</code>; otherwise <code>None</code>.</td></tr>
+</tbody></table>
+<p><code>N</code> should usually be a power of 2. <code>skipValue</code> must be a non-negative integer and cannot exceed <code>N</code>.</p>
+<h2 id="fastdesign"><code>FASTDesign</code></h2>
+<p>FAST design for sensitivity analysis.</p>
+<pre><code class="language-python">FASTDesign(M=4)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>M</code></td><td>FAST interference parameter. Must be a positive integer.</td></tr>
+</tbody></table>
+<table>
+<thead><tr><th>Method</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>sample(problem, nSamples=None, seed=None, nt=None)</code></td><td>Generate the FAST design in the problem space.</td></tr>
+<tr><td><code>sampleWithMeta(problem, N, seed=None)</code></td><td>Generate the FAST design with metadata.</td></tr>
+</tbody></table>
+<p>For a problem with <code>D</code> inputs and base sample size <code>N</code>, output shape is:</p>
+<pre><code class="language-text">(N * D, D)</code></pre>
+<p><code>N</code> must satisfy:</p>
+<pre><code class="language-text">N &gt; 4 * M^2</code></pre>
+<p>Metadata:</p>
+<table>
+<thead><tr><th>Key</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>designType</code></td><td>Always <code>&quot;fast&quot;</code>.</td></tr>
+<tr><td><code>N</code></td><td>Base sample size.</td></tr>
+<tr><td><code>M</code></td><td>FAST interference parameter.</td></tr>
+<tr><td><code>blockSize</code></td><td>Rows per input variable.</td></tr>
+<tr><td><code>seed</code></td><td>Seed used to initialize the random generator.</td></tr>
+</tbody></table>
+<h2 id="morrisdesign"><code>MorrisDesign</code></h2>
+<p>Morris trajectory design for sensitivity analysis.</p>
+<pre><code class="language-python">MorrisDesign(numLevels=4)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>numLevels</code></td><td>Number of Morris levels. Must be an even integer greater than or equal to 4.</td></tr>
+</tbody></table>
+<table>
+<thead><tr><th>Method</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>sample(problem, nSamples=None, seed=None, nt=None)</code></td><td>Generate Morris trajectories in the problem space.</td></tr>
+<tr><td><code>sampleWithMeta(problem, numTrajectory, seed=None)</code></td><td>Generate Morris trajectories with metadata.</td></tr>
+</tbody></table>
+<p>For a problem with <code>D</code> inputs and <code>numTrajectory</code> trajectories, output shape is:</p>
+<pre><code class="language-text">(numTrajectory * (D + 1), D)</code></pre>
+<p>Metadata:</p>
+<table>
+<thead><tr><th>Key</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>designType</code></td><td>Always <code>&quot;morris&quot;</code>.</td></tr>
+<tr><td><code>numTrajectory</code></td><td>Number of trajectories.</td></tr>
+<tr><td><code>numLevels</code></td><td>Number of Morris levels.</td></tr>
+<tr><td><code>trajectorySize</code></td><td>Rows per trajectory, equal to <code>D + 1</code>.</td></tr>
+<tr><td><code>seed</code></td><td>Seed used to initialize the random generator.</td></tr>
+</tbody></table>
+<p>Example:</p>
+<pre><code class="language-python">from UQPyL.doe import MorrisDesign
+from UQPyL.problem import Sphere
+
+
+problem = Sphere(nInput=3)
+sampler = MorrisDesign(numLevels=4)
+
+X, meta = sampler.sampleWithMeta(problem, numTrajectory=10, seed=21)
+print(X.shape)
+print(meta[&quot;trajectorySize&quot;])</code></pre>
+    </article>
+
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#uqpyl-doe">`UQPyL.doe`</a>
+      <a href="#sampler">`Sampler`</a>
+      <a href="#random">`Random`</a>
+      <a href="#lhs">`LHS`</a>
+      <a href="#ffd">`FFD`</a>
+      <a href="#sobol">`Sobol`</a>
+      <a href="#saltellidesign">`SaltelliDesign`</a>
+      <a href="#fastdesign">`FASTDesign`</a>
+      <a href="#morrisdesign">`MorrisDesign`</a>
+    </aside>
+  </main>
+  <script src="assets/vendor/prism/prism.min.js"></script>
+  <script src="assets/vendor/prism/prism-python.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

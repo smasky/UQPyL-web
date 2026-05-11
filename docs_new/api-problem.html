@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Problem API - UQPyL</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/vendor/prism/prism.min.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav__inner">
+      <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="UQPyL"></a>
+      <nav class="nav-links" id="site-menu">
+        <span class="nav-drawer-title">UQPyL Docs</span>
+        <a href="quick-start.html">Quick Start</a>
+        <a href="user-guide.html">User Guide</a>
+        <a href="examples.html">Examples</a>
+        <a class="is-active" href="api-reference.html">API Reference</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="#">About Us</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="github-link" href="https://github.com/smasky/UQPyL" aria-label="GitHub" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.85 1.2 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a class="language-pill" href="api-problem-cn.html" aria-label="Switch language">
+        <span class="is-current">EN</span><span>中文</span>
+      </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <button class="nav-backdrop" type="button" aria-label="Close navigation"></button>
+  </header>
+
+  <main class="article-shell">
+<aside class="doc-sidebar">
+<strong>Documentation</strong>
+<a href="quick-start.html">Quick Start</a>
+<a href="user-guide.html">User Guide</a>
+<a href="problem.html">Problem</a>
+<a href="doe.html">Design of Experiment</a>
+<a href="analysis.html">Sensitivity Analysis</a>
+<a href="surrogate.html">Surrogate Model</a>
+<a href="inference.html">Inference</a>
+<a href="calibration.html">Calibration</a>
+<a href="optimization.html">Optimization</a>
+<span>API Reference</span>
+<a href="api-reference.html">API Overview</a>
+<a class="is-active" href="api-problem.html">Problem API</a>
+<a href="api-doe.html">DOE API</a>
+<a href="api-analysis.html">Analysis API</a>
+<a href="api-surrogate.html">Surrogate API</a>
+<a href="api-inference.html">Inference API</a>
+<a href="api-calibration.html">Calibration API</a>
+<a href="api-optimization.html">Optimization API</a>
+</aside>
+    <article class="article">
+      <span class="kicker">API Reference</span>
+      <h1>Problem API</h1>
+      <p class="subtitle">The problem module defines the shared modeling protocol used by sampling, analysis, optimization, inference, calibration, and surrogate modeling.</p>
+      <div class="byline">
+        <span class="avatar"></span>
+        <span>UQPyL Team · May 10, 2026 · 5 min read</span>
+      </div>
+
+<h2 id="uqpyl-problem"><code>UQPyL.problem</code></h2>
+<p>The <code>problem</code> module defines the shared modeling protocol used by sampling, analysis, optimization, inference, calibration, and surrogate modeling.</p>
+<h3 id="import">Import</h3>
+<pre><code class="language-python">from UQPyL.problem import Problem, ModelProblem, Eval</code></pre>
+<h3 id="public-objects">Public Objects</h3>
+<table>
+<thead><tr><th>Object</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td><code>Problem</code></td><td>Define a static objective and optional constraint problem.</td></tr>
+<tr><td><code>ModelProblem</code></td><td>Define a simulation problem with optional observations and masks.</td></tr>
+<tr><td><code>ModelEvalContext</code></td><td>Runtime context passed to <code>ModelProblem</code> objective, constraint, or evaluation callables.</td></tr>
+<tr><td><code>Eval</code></td><td>Standard return object from <code>evaluate()</code>.</td></tr>
+<tr><td><code>Space</code></td><td>Define a bounded input space with continuous, integer, or discrete variables.</td></tr>
+<tr><td><code>SpaceBase</code></td><td>Base input-space interface.</td></tr>
+<tr><td><code>ProblemBase</code></td><td>Base problem interface used by built-in benchmark problems.</td></tr>
+<tr><td><code>ProblemABC</code></td><td>Alias of <code>ProblemBase</code>.</td></tr>
+<tr><td><code>singleFunc</code></td><td>Decorator for adapting one-sample objective functions to batched input.</td></tr>
+<tr><td><code>singleEval</code></td><td>Decorator for adapting one-sample <code>Eval</code> functions to batched input.</td></tr>
+</tbody></table>
+<h2 id="problem"><code>Problem</code></h2>
+<p>Use <code>Problem</code> when objectives and constraints are computed directly from input variables.</p>
+<pre><code class="language-python">Problem(
+    nInput=None,
+    nObj=None,
+    ub=None,
+    lb=None,
+    objFunc=None,
+    conFunc=None,
+    evaluate=None,
+    conWgt=None,
+    nCon=0,
+    varType=None,
+    varSet=None,
+    optType=&quot;min&quot;,
+    xLabels=None,
+    name=None,
+    space=None,
+    objLabels=None,
+    conLabels=None,
+)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>nInput</code></td><td>Number of input variables. Required unless <code>space</code> is provided.</td></tr>
+<tr><td><code>nObj</code></td><td>Number of objectives. Required.</td></tr>
+<tr><td><code>ub</code></td><td>Upper bounds. Scalar, list, or NumPy array.</td></tr>
+<tr><td><code>lb</code></td><td>Lower bounds. Scalar, list, or NumPy array.</td></tr>
+<tr><td><code>objFunc</code></td><td>Objective callable. Receives batched <code>X</code>, returns shape <code>(n_samples, n_obj)</code>.</td></tr>
+<tr><td><code>conFunc</code></td><td>Constraint callable. Receives batched <code>X</code>, returns shape <code>(n_samples, n_con)</code>.</td></tr>
+<tr><td><code>evaluate</code></td><td>Combined evaluation callable. Must return <code>Eval</code>.</td></tr>
+<tr><td><code>conWgt</code></td><td>Optional constraint weights.</td></tr>
+<tr><td><code>nCon</code></td><td>Number of constraints. Defaults to <code>0</code>.</td></tr>
+<tr><td><code>varType</code></td><td>Variable type list. <code>0</code> continuous, <code>1</code> integer, <code>2</code> discrete.</td></tr>
+<tr><td><code>varSet</code></td><td>Discrete value mapping for variables with <code>varType=2</code>.</td></tr>
+<tr><td><code>optType</code></td><td>Optimization direction. <code>&quot;min&quot;</code>, <code>&quot;max&quot;</code>, or one value per objective.</td></tr>
+<tr><td><code>xLabels</code></td><td>Optional input labels.</td></tr>
+<tr><td><code>name</code></td><td>Optional problem name.</td></tr>
+<tr><td><code>space</code></td><td>Optional <code>SpaceBase</code> object. When provided, it defines the input space.</td></tr>
+<tr><td><code>objLabels</code></td><td>Optional objective labels.</td></tr>
+<tr><td><code>conLabels</code></td><td>Optional constraint labels.</td></tr>
+</tbody></table>
+<p><code>Problem</code> accepts exactly one callable configuration:</p>
+<table>
+<thead><tr><th>Configuration</th><th>Use when</th></tr></thead>
+<tbody>
+<tr><td><code>objFunc</code></td><td>The problem has objectives only.</td></tr>
+<tr><td><code>objFunc</code> + <code>conFunc</code></td><td>The problem has objectives and constraints.</td></tr>
+<tr><td><code>evaluate</code></td><td>Objectives and constraints should be computed together.</td></tr>
+</tbody></table>
+<p>Do not combine <code>evaluate</code> with <code>objFunc</code> or <code>conFunc</code>.</p>
+<h3 id="methods">Methods</h3>
+<table>
+<thead><tr><th>Method</th><th>Returns</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>evaluate(X, target=None)</code></td><td><code>Eval</code></td><td>Evaluate objectives and constraints.</td></tr>
+<tr><td><code>objFunc(X)</code></td><td><code>np.ndarray</code></td><td>Evaluate objectives only.</td></tr>
+<tr><td><code>conFunc(X)</code></td><td><code>np.ndarray</code> or <code>None</code></td><td>Evaluate constraints only.</td></tr>
+<tr><td><code>validate(X)</code></td><td><code>np.ndarray</code></td><td>Convert input to 2D and check dimension.</td></tr>
+<tr><td><code>unit_to_space(X, IFlag=True, DFlag=True)</code></td><td><code>np.ndarray</code></td><td>Map unit-space values to problem bounds.</td></tr>
+<tr><td><code>apply_var_type(X, IFlag=True, DFlag=True)</code></td><td><code>np.ndarray</code></td><td>Apply integer and discrete variable transforms.</td></tr>
+<tr><td><code>cast_int_vars(X)</code></td><td><code>np.ndarray</code></td><td>Round integer variables.</td></tr>
+<tr><td><code>map_discrete_vars(X)</code></td><td><code>np.ndarray</code></td><td>Map discrete variables to values in <code>varSet</code>.</td></tr>
+<tr><td><code>getOptimum()</code></td><td>implementation-specific</td><td>Return a known optimum when implemented.</td></tr>
+</tbody></table>
+<p><code>target</code> can be:</p>
+<table>
+<thead><tr><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>None</code></td><td>Return all available outputs.</td></tr>
+<tr><td><code>&quot;objs&quot;</code></td><td>Return objectives only.</td></tr>
+<tr><td><code>&quot;cons&quot;</code></td><td>Return constraints only.</td></tr>
+</tbody></table>
+<p>Example:</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(
+    nInput=2,
+    nObj=1,
+    ub=1.0,
+    lb=-1.0,
+    objFunc=objFunc,
+)
+
+res = problem.evaluate([[0.2, 0.3]])
+print(res.objs)</code></pre>
+<h2 id="modelproblem"><code>ModelProblem</code></h2>
+<p>Use <code>ModelProblem</code> when the primary callable is a simulation model.</p>
+<pre><code class="language-python">ModelProblem(
+    nInput=None,
+    nObj=1,
+    ub=None,
+    lb=None,
+    simFunc=None,
+    objFunc=None,
+    conFunc=None,
+    evaluate=None,
+    obs=None,
+    mask=None,
+    conWgt=None,
+    nCon=0,
+    varType=None,
+    varSet=None,
+    optType=&quot;min&quot;,
+    xLabels=None,
+    name=None,
+    space=None,
+    objLabels=None,
+    conLabels=None,
+    simLabels=None,
+)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>simFunc</code></td><td>Required simulation callable. Receives batched <code>X</code>; returns numeric NumPy array whose first dimension is <code>n_samples</code>.</td></tr>
+<tr><td><code>objFunc</code></td><td>Optional objective callable. Receives <code>(X, context)</code>.</td></tr>
+<tr><td><code>conFunc</code></td><td>Optional constraint callable. Receives <code>(X, context)</code>.</td></tr>
+<tr><td><code>evaluate</code></td><td>Optional combined callable. Receives <code>(X, context)</code> and returns <code>Eval</code>.</td></tr>
+<tr><td><code>obs</code></td><td>Optional 2D observation array with shape <code>(n_time, n_series)</code>.</td></tr>
+<tr><td><code>mask</code></td><td>Optional boolean mask with the same shape as <code>obs</code>.</td></tr>
+<tr><td><code>simLabels</code></td><td>Optional labels for simulation series.</td></tr>
+</tbody></table>
+<p>Other parameters are the same as <code>Problem</code>.</p>
+<h3 id="methods">Methods</h3>
+<table>
+<thead><tr><th>Method</th><th>Returns</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>evaluate(X, target=None)</code></td><td><code>Eval</code></td><td>Evaluate simulation, objectives, and constraints.</td></tr>
+<tr><td><code>simFunc(X)</code></td><td><code>np.ndarray</code></td><td>Run the simulation callable and validate output.</td></tr>
+<tr><td><code>buildContext(X)</code></td><td><code>ModelEvalContext</code></td><td>Run simulation and build the context object.</td></tr>
+<tr><td><code>objFunc(X, context=None)</code></td><td><code>np.ndarray</code></td><td>Evaluate objectives. Builds context when omitted.</td></tr>
+<tr><td><code>conFunc(X, context=None)</code></td><td><code>np.ndarray</code> or <code>None</code></td><td>Evaluate constraints. Builds context when omitted.</td></tr>
+<tr><td><code>flattenSim(sim)</code></td><td><code>np.ndarray</code></td><td>Flatten simulation output to <code>(n_samples, n_obs)</code>.</td></tr>
+<tr><td><code>flattenObs()</code></td><td><code>np.ndarray</code></td><td>Flatten observations to <code>(n_obs,)</code>.</td></tr>
+<tr><td><code>flattenMask()</code></td><td><code>np.ndarray</code></td><td>Flatten mask to <code>(n_obs,)</code>.</td></tr>
+</tbody></table>
+<p><code>ModelProblem.evaluate()</code> supports one extra target:</p>
+<table>
+<thead><tr><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>&quot;sim&quot;</code></td><td>Return simulation output only in <code>Eval.sim</code>.</td></tr>
+</tbody></table>
+<p>Example:</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import ModelProblem
+
+
+obs = np.array([[1.0], [2.0]])
+
+
+def simFunc(X):
+    X = np.atleast_2d(X)
+    sim = np.zeros((X.shape[0], 2, 1))
+    sim[:, 0, 0] = X[:, 0]
+    sim[:, 1, 0] = X[:, 1]
+    return sim
+
+
+def objFunc(X, context):
+    err = context.sim - context.obs
+    return np.mean(err**2, axis=(1, 2)).reshape(-1, 1)
+
+
+problem = ModelProblem(
+    nInput=2,
+    nObj=1,
+    ub=3.0,
+    lb=0.0,
+    simFunc=simFunc,
+    objFunc=objFunc,
+    obs=obs,
+)
+
+res = problem.evaluate([[1.0, 2.2]])
+print(res.objs)
+print(res.sim)</code></pre>
+<h2 id="eval"><code>Eval</code></h2>
+<p><code>Eval</code> is the standard return object from <code>evaluate()</code>.</p>
+<pre><code class="language-python">Eval(objs=None, cons=None, sim=None)</code></pre>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>objs</code></td><td><code>np.ndarray</code> or <code>None</code></td><td>Objective values.</td></tr>
+<tr><td><code>cons</code></td><td><code>np.ndarray</code> or <code>None</code></td><td>Constraint values. Feasible constraints satisfy <code>cons &lt;= 0</code>.</td></tr>
+<tr><td><code>sim</code></td><td><code>np.ndarray</code> or <code>None</code></td><td>Simulation output for <code>ModelProblem</code>.</td></tr>
+</tbody></table>
+<table>
+<thead><tr><th>Property</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>hasObjs</code></td><td><code>True</code> when <code>objs</code> is not <code>None</code>.</td></tr>
+<tr><td><code>hasCons</code></td><td><code>True</code> when <code>cons</code> is not <code>None</code>.</td></tr>
+<tr><td><code>hasSim</code></td><td><code>True</code> when <code>sim</code> is not <code>None</code>.</td></tr>
+</tbody></table>
+<h2 id="space"><code>Space</code></h2>
+<p><code>Space</code> defines input dimension, bounds, labels, and variable type transformations.</p>
+<pre><code class="language-python">Space(
+    nInput,
+    ub,
+    lb,
+    varType=None,
+    varSet=None,
+    xLabels=None,
+)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>nInput</code></td><td>Number of input variables.</td></tr>
+<tr><td><code>ub</code></td><td>Upper bounds. Scalar, list, or NumPy array.</td></tr>
+<tr><td><code>lb</code></td><td>Lower bounds. Scalar, list, or NumPy array.</td></tr>
+<tr><td><code>varType</code></td><td>Optional variable type list.</td></tr>
+<tr><td><code>varSet</code></td><td>Required mapping for discrete variables.</td></tr>
+<tr><td><code>xLabels</code></td><td>Optional input labels.</td></tr>
+</tbody></table>
+<p>Variable types:</p>
+<table>
+<thead><tr><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>0</code></td><td>Continuous</td></tr>
+<tr><td><code>1</code></td><td>Integer</td></tr>
+<tr><td><code>2</code></td><td>Discrete</td></tr>
+</tbody></table>
+<p>Methods:</p>
+<table>
+<thead><tr><th>Method</th><th>Returns</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>validate(X)</code></td><td><code>np.ndarray</code></td><td>Convert input to 2D and check dimension.</td></tr>
+<tr><td><code>transform(X)</code></td><td><code>np.ndarray</code></td><td>Validate input and apply variable type transforms.</td></tr>
+<tr><td><code>unit_to_space(X, IFlag=True, DFlag=True)</code></td><td><code>np.ndarray</code></td><td>Map unit-space values to bounds.</td></tr>
+<tr><td><code>apply_var_type(X, IFlag=True, DFlag=True)</code></td><td><code>np.ndarray</code></td><td>Apply integer and discrete transforms.</td></tr>
+<tr><td><code>cast_int_vars(X)</code></td><td><code>np.ndarray</code></td><td>Round integer variables.</td></tr>
+<tr><td><code>map_discrete_vars(X)</code></td><td><code>np.ndarray</code></td><td>Map discrete variables to <code>varSet</code> values.</td></tr>
+</tbody></table>
+<p>Attributes:</p>
+<table>
+<thead><tr><th>Attribute</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>nInput</code></td><td>Number of input variables.</td></tr>
+<tr><td><code>ub</code></td><td>Upper bounds as shape <code>(1, n_input)</code>.</td></tr>
+<tr><td><code>lb</code></td><td>Lower bounds as shape <code>(1, n_input)</code>.</td></tr>
+<tr><td><code>varType</code></td><td>Variable type array.</td></tr>
+<tr><td><code>idxF</code></td><td>Continuous variable indices.</td></tr>
+<tr><td><code>idxI</code></td><td>Integer variable indices.</td></tr>
+<tr><td><code>idxD</code></td><td>Discrete variable indices.</td></tr>
+<tr><td><code>varSet</code></td><td>Discrete variable value mapping.</td></tr>
+<tr><td><code>xLabels</code></td><td>Input labels.</td></tr>
+<tr><td><code>encoding</code></td><td><code>&quot;real&quot;</code> for continuous spaces, <code>&quot;mix&quot;</code> for mixed spaces.</td></tr>
+</tbody></table>
+<h2 id="decorators">Decorators</h2>
+<h3 id="singlefunc"><code>singleFunc</code></h3>
+<p>Use <code>singleFunc</code> when an objective function is easier to write for one sample at a time.</p>
+<pre><code class="language-python">from UQPyL.problem import Problem, singleFunc
+
+
+@singleFunc
+def objFunc(x):
+    return x[0] ** 2 + x[1] ** 2
+
+
+problem = Problem(nInput=2, nObj=1, ub=1.0, lb=-1.0, objFunc=objFunc)</code></pre>
+<p>The wrapped function receives one 1D sample and the wrapper returns a 2D objective array.</p>
+<h3 id="singleeval"><code>singleEval</code></h3>
+<p>Use <code>singleEval</code> when a one-sample function returns <code>Eval</code>.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import Eval, Problem, singleEval
+
+
+@singleEval
+def evaluate(x):
+    return Eval(
+        objs=np.array([x[0] ** 2 + x[1] ** 2]),
+        cons=np.array([x[0] + x[1] - 1.0]),
+    )
+
+
+problem = Problem(
+    nInput=2,
+    nObj=1,
+    nCon=1,
+    ub=1.0,
+    lb=0.0,
+    evaluate=evaluate,
+)</code></pre>
+<h2 id="benchmark-problems">Benchmark Problems</h2>
+<p>Built-in benchmark problems can be imported from <code>UQPyL.problem</code>.</p>
+<h3 id="single-objective-problems">Single-Objective Problems</h3>
+<table>
+<thead><tr><th>Class</th></tr></thead>
+<tbody>
+<tr><td><code>Sphere</code></td></tr>
+<tr><td><code>Schwefel_2_22</code></td></tr>
+<tr><td><code>Schwefel_1_22</code></td></tr>
+<tr><td><code>Schwefel_2_21</code></td></tr>
+<tr><td><code>Rosenbrock</code></td></tr>
+<tr><td><code>Step</code></td></tr>
+<tr><td><code>Quartic</code></td></tr>
+<tr><td><code>Schwefel_2_26</code></td></tr>
+<tr><td><code>Rastrigin</code></td></tr>
+<tr><td><code>Ackley</code></td></tr>
+<tr><td><code>Griewank</code></td></tr>
+<tr><td><code>Trid</code></td></tr>
+<tr><td><code>Bent_Cigar</code></td></tr>
+<tr><td><code>Discus</code></td></tr>
+<tr><td><code>Weierstrass</code></td></tr>
+<tr><td><code>RosenbrockWithCon</code></td></tr>
+</tbody></table>
+<h3 id="multi-objective-problems">Multi-Objective Problems</h3>
+<table>
+<thead><tr><th>Class</th></tr></thead>
+<tbody>
+<tr><td><code>ZDT1</code></td></tr>
+<tr><td><code>ZDT2</code></td></tr>
+<tr><td><code>ZDT3</code></td></tr>
+<tr><td><code>ZDT4</code></td></tr>
+<tr><td><code>ZDT6</code></td></tr>
+<tr><td><code>DTLZ1</code></td></tr>
+<tr><td><code>DTLZ2</code></td></tr>
+<tr><td><code>DTLZ3</code></td></tr>
+<tr><td><code>DTLZ4</code></td></tr>
+<tr><td><code>DTLZ5</code></td></tr>
+<tr><td><code>DTLZ6</code></td></tr>
+<tr><td><code>DTLZ7</code></td></tr>
+</tbody></table>
+<p>Example:</p>
+<pre><code class="language-python">from UQPyL.problem import Sphere, ZDT1
+
+
+sphere = Sphere(nInput=10)
+zdt1 = ZDT1(nInput=30)
+
+print(sphere.evaluate([[0.0] * 10]).objs)
+print(zdt1.evaluate([[0.5] * 30]).objs)</code></pre>
+    </article>
+
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#uqpyl-problem">`UQPyL.problem`</a>
+      <a href="#problem">`Problem`</a>
+      <a href="#modelproblem">`ModelProblem`</a>
+      <a href="#eval">`Eval`</a>
+      <a href="#space">`Space`</a>
+      <a href="#decorators">Decorators</a>
+      <a href="#benchmark-problems">Benchmark Problems</a>
+    </aside>
+  </main>
+  <script src="assets/vendor/prism/prism.min.js"></script>
+  <script src="assets/vendor/prism/prism-python.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

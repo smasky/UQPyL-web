@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>试验设计 - UQPyL</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/vendor/prism/prism.min.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav__inner">
+      <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="UQPyL"></a>
+      <nav class="nav-links" id="site-menu">
+        <span class="nav-drawer-title">UQPyL Docs</span>
+        <a href="quick-start-cn.html">Quick Start</a>
+        <a class="is-active" href="user-guide-cn.html">User Guide</a>
+        <a href="examples-cn.html">Examples</a>
+        <a href="api-reference-cn.html">API Reference</a>
+        <a href="changelog-cn.html">Changelog</a>
+        <a href="#">About Us</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="github-link" href="https://github.com/smasky/UQPyL" aria-label="GitHub" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.85 1.2 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a class="language-pill" href="doe.html" aria-label="Switch language">
+        <span>EN</span><span class="is-current">中文</span>
+      </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <button class="nav-backdrop" type="button" aria-label="Close navigation"></button>
+  </header>
+
+  <main class="article-shell">
+<aside class="doc-sidebar">
+<strong>Documentation</strong>
+<a href="quick-start-cn.html">Quick Start</a>
+<a href="user-guide-cn.html">User Guide</a>
+<a href="problem-cn.html">Problem</a>
+<a class="is-active" href="doe-cn.html">Design of Experiment</a>
+<a href="analysis-cn.html">Sensitivity Analysis</a>
+<a href="surrogate-cn.html">Surrogate Model</a>
+<a href="inference-cn.html">Inference</a>
+<a href="calibration-cn.html">Calibration</a>
+<a href="optimization-cn.html">Optimization</a>
+<span>API Reference</span>
+<a href="api-reference-cn.html">API Overview</a>
+<a href="api-problem-cn.html">Problem API</a>
+<a href="api-doe-cn.html">DOE API</a>
+<a href="api-analysis-cn.html">Analysis API</a>
+<a href="api-surrogate-cn.html">Surrogate API</a>
+<a href="api-inference-cn.html">Inference API</a>
+<a href="api-calibration-cn.html">Calibration API</a>
+<a href="api-optimization-cn.html">Optimization API</a>
+</aside>
+    <article class="article">
+      <span class="kicker">User Guide</span>
+      <h1>试验设计</h1>
+      <p class="subtitle">doe 模块用于从 Problem 或 ModelProblem 的输入空间生成样本点。</p>
+      <div class="byline">
+        <span class="avatar"></span>
+        <span>UQPyL Team · 2026年5月10日 · 5 分钟阅读</span>
+      </div>
+
+<p><code>doe</code> 模块用于从 <code>Problem</code> 或 <code>ModelProblem</code> 的输入空间生成样本点。</p>
+<p>当你需要为敏感性分析、代理模型训练、参数校准、绘图或优化算法初始化准备模型评估点时，就会用到 DOE。</p>
+<h2 id="采样到底在做什么">采样到底在做什么</h2>
+<p>采样器通常先在单位空间生成点，再根据问题中定义的边界把这些点映射到真实变量范围。</p>
+<pre><code class="language-text">unit samples in [0, 1] -&gt; problem.unit_to_space(...) -&gt; samples in [lb, ub]</code></pre>
+<p>也就是说，DOE 返回给你的 <code>X</code> 已经是可以直接送入模型的真实输入值，不需要再手动乘以范围或加上下界。</p>
+<p>例如：</p>
+<table>
+<thead><tr><th>变量</th><th>下界 <code>lb</code></th><th>上界 <code>ub</code></th><th>返回样本中的含义</th></tr></thead>
+<tbody>
+<tr><td><code>x1</code></td><td><code>0</code></td><td><code>10</code></td><td>第一列会落在 <code>[0, 10]</code></td></tr>
+<tr><td><code>x2</code></td><td><code>-1</code></td><td><code>1</code></td><td>第二列会落在 <code>[-1, 1]</code></td></tr>
+</tbody></table>
+<p><code>lb</code> 和 <code>ub</code> 可以像 <code>Problem</code> 页面里一样给标量，也可以给向量：</p>
+<pre><code class="language-text">Problem(nInput=3, nObj=1, lb=0.0, ub=1.0, objFunc=objFunc)
+Problem(nInput=3, nObj=1, lb=[0.0, -1.0, 10.0], ub=[1.0, 1.0, 20.0], objFunc=objFunc)</code></pre>
+<p>第一种写法表示所有变量都用同一个边界；第二种写法表示每个变量有自己的边界。</p>
+<h2 id="基本流程">基本流程</h2>
+<p>最常见的流程是：</p>
+<p>1. 定义 <code>Problem</code>。 2. 选择一个采样器。 3. 用采样器生成 <code>X</code>。 4. 调用 <code>problem.evaluate(X)</code> 得到模型输出。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.doe import LHS
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, lb=[0.0, -1.0], ub=[10.0, 1.0], objFunc=objFunc, name=&quot;BoundedSphere&quot;)
+
+X = LHS(&quot;classic&quot;).sample(problem, nSamples=5, seed=123)
+Y = problem.evaluate(X).objs
+
+print(X)
+print(Y.shape)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[ 7.84669     0.1248378 ]
+ [ 4.3518118   0.95595708]
+ [ 1.36470373 -0.97847159]
+ [ 2.44071975 -0.52625128]
+ [ 9.63950912  0.31062976]]
+(5, 1)</code></pre>
+<p>这里要特别注意两个形状：</p>
+<table>
+<thead><tr><th>对象</th><th>形状</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>X</code></td><td><code>(n_samples, n_input)</code></td><td>每一行是一个样本点，每一列是一个输入变量</td></tr>
+<tr><td><code>Y</code></td><td><code>(n_samples, n_obj)</code></td><td>每一行对应一个样本点的输出，每一列是一个目标</td></tr>
+</tbody></table>
+<p>如果你对“批量评估”还不熟，可以把 <code>X</code> 理解成一张表：每一行是一组参数。<code>problem.evaluate(X)</code> 会把这张表里的多组参数一次性送进评估函数，返回同样行数的结果。</p>
+<h2 id="选择采样器">选择采样器</h2>
+<p>建议从任务出发，而不是从类名出发。</p>
+<table>
+<thead><tr><th>任务</th><th>推荐采样器</th><th>原因</th></tr></thead>
+<tbody>
+<tr><td>普通模型探索</td><td><code>LHS(&quot;classic&quot;)</code></td><td>比完全随机采样更均匀地覆盖每个变量范围。</td></tr>
+<tr><td>快速检查代码是否能跑通</td><td><code>Random()</code></td><td>简单、便宜，适合 smoke test。</td></tr>
+<tr><td>少量变量上做规则网格</td><td><code>FFD()</code></td><td>确定性的全因子网格，适合低维、小水平数问题。</td></tr>
+<tr><td>低差异序列采样</td><td><code>Sobol()</code></td><td>适合需要结构化空间填充样本的场景。</td></tr>
+<tr><td>Sobol 敏感性分析</td><td><code>SaltelliDesign()</code></td><td>生成 <code>Sobol</code> 分析所需的专用设计和元信息。</td></tr>
+<tr><td>FAST 敏感性分析</td><td><code>FASTDesign()</code></td><td>生成 <code>FAST</code> 分析所需的专用设计和元信息。</td></tr>
+<tr><td>Morris 筛选</td><td><code>MorrisDesign()</code></td><td>生成 Morris 轨迹和元信息。</td></tr>
+</tbody></table>
+<p>实用默认选择：如果下游方法没有明确要求专用设计，优先用 <code>LHS(&quot;classic&quot;)</code>。</p>
+<h2 id="样本量怎么选">样本量怎么选</h2>
+<p>样本量没有统一答案，取决于输入维度、模型运行成本和后续分析方法。</p>
+<table>
+<thead><tr><th>目标</th><th>起步建议</th></tr></thead>
+<tbody>
+<tr><td>检查流程能否跑通</td><td><code>nSamples = 5</code> 到 <code>20</code></td></tr>
+<tr><td>绘图或粗略探索</td><td><code>nSamples = 20</code> 到 <code>100</code></td></tr>
+<tr><td>训练代理模型</td><td>从 <code>10 * nInput</code> 左右开始，再用独立验证集检查精度</td></tr>
+<tr><td>RBDFAST / RSA / DeltaTest</td><td>根据 <code>nInput</code>，从 <code>100</code> 到 <code>500</code> 左右开始</td></tr>
+<tr><td>Sobol 分析</td><td>使用 <code>SaltelliDesign</code>，基础样本量 <code>N</code> 可从 <code>128</code>、<code>256</code> 或 <code>512</code> 开始</td></tr>
+<tr><td>FAST 分析</td><td>使用 <code>FASTDesign</code>，并满足 <code>N &gt; 4 * M^2</code></td></tr>
+<tr><td>Morris 筛选</td><td>使用 <code>numTrajectory</code>，初次分析常从 <code>10</code> 到 <code>50</code> 条轨迹开始</td></tr>
+</tbody></table>
+<p>如果模型很贵，先用小样本跑通完整流程，再逐步增加样本量。这样更容易尽早发现边界、维度、输出形状或下游接口的问题。</p>
+<h2 id="可复现实验">可复现实验</h2>
+<p>需要复现实验结果时，传入 <code>seed</code>。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.doe import Random
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, lb=0.0, ub=1.0, objFunc=objFunc)
+
+X1 = Random().sample(problem, nSamples=4, seed=42)
+X2 = Random().sample(problem, nSamples=4, seed=42)
+
+print(X1)
+print((X1 == X2).all())</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[0.77395605 0.43887844]
+ [0.85859792 0.69736803]
+ [0.09417735 0.97562235]
+ [0.7611397  0.78606431]]
+True</code></pre>
+<p>同一个采样器、同一个问题、同一个 <code>seed</code> 会生成相同样本。想要另一组随机设计时，换一个 <code>seed</code> 即可。</p>
+<h2 id="sample-和-samplewithmeta"><code>sample()</code> 和 <code>sampleWithMeta()</code></h2>
+<p>如果你只需要样本矩阵，用 <code>sample()</code>。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.doe import LHS
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, lb=0.0, ub=1.0, objFunc=objFunc)
+
+X = LHS(&quot;classic&quot;).sample(problem, nSamples=6, seed=123)
+print(X.shape)</code></pre>
+<p>如果下游方法需要采样设计的元信息，用 <code>sampleWithMeta()</code>。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.doe import LHS
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, lb=0.0, ub=1.0, objFunc=objFunc)
+
+X, meta = LHS(&quot;classic&quot;).sampleWithMeta(problem, nSamples=6, seed=123)
+
+print(X.shape)
+print(meta)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(6, 2)
+{&#x27;designType&#x27;: &#x27;lhs&#x27;, &#x27;criterion&#x27;: &#x27;classic&#x27;, &#x27;iterations&#x27;: 5, &#x27;seed&#x27;: 123}</code></pre>
+<p><code>meta</code> 记录的是样本如何生成，不是模型输出。普通采样时它主要用于记录和复现；Sobol、FAST、Morris 这类方法特定的设计中，它是分析方法需要读取的必要信息。</p>
+<h2 id="meta-应该怎么用"><code>meta</code> 应该怎么用</h2>
+<p><code>meta</code> 是一个小字典，描述采样设计。它告诉下游方法应该如何理解 <code>X</code> 的行排列、样本块结构和设计参数。</p>
+<p>普通采样中，<code>meta</code> 常用于检查和记录：</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.doe import LHS
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, lb=0.0, ub=1.0, objFunc=objFunc)
+
+X, meta = LHS(&quot;classic&quot;).sampleWithMeta(problem, nSamples=6, seed=123)
+
+print(meta[&quot;designType&quot;])
+print(meta[&quot;criterion&quot;])
+print(meta[&quot;seed&quot;])</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">lhs
+classic
+123</code></pre>
+<p>方法特定的敏感性分析中，<code>meta</code> 是必须保留的输入。例如 <code>Sobol</code> 需要知道 <code>X</code> 是否来自 <code>SaltelliDesign</code>、是否生成了二阶样本、基础样本量是多少。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.analysis import Sobol
+from UQPyL.doe import SaltelliDesign
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return (X[:, 0] + X[:, 1]).reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, lb=0.0, ub=1.0, objFunc=objFunc)
+
+X, meta = SaltelliDesign(secondOrder=False).sampleWithMeta(problem, N=64, seed=123)
+Y = problem.evaluate(X).objs
+
+result = Sobol(verboseFlag=False).analyze(problem, X, Y=Y, meta=meta)
+
+print(meta)
+print(result.metricNames)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">{&#x27;designType&#x27;: &#x27;saltelli&#x27;, &#x27;N&#x27;: 64, &#x27;secondOrder&#x27;: False, &#x27;skipValue&#x27;: 0, &#x27;scramble&#x27;: True, &#x27;blockSize&#x27;: 4, &#x27;seed&#x27;: 123}
+[&#x27;S1&#x27;, &#x27;S1_norm&#x27;, &#x27;ST&#x27;, &#x27;ST_norm&#x27;]</code></pre>
+<p>可以用下面这张表判断是否需要 <code>meta</code>：</p>
+<table>
+<thead><tr><th>场景</th><th>是否需要 <code>meta</code></th></tr></thead>
+<tbody>
+<tr><td>只需要 <code>X</code> 去做模型评估、优化初始化或代理模型训练</td><td>可选</td></tr>
+<tr><td>需要记录采样设计，方便复现实验</td><td>建议保留</td></tr>
+<tr><td>后续要运行 <code>Sobol</code>、<code>FAST</code> 或 <code>Morris</code> 分析</td><td>必须保留</td></tr>
+<tr><td>不确定下游方法是否需要元信息</td><td>用 <code>sampleWithMeta()</code>，把 <code>meta</code> 一起保存</td></tr>
+</tbody></table>
+<h2 id="全因子设计">全因子设计</h2>
+<p><code>FFD</code> 会生成规则网格。它使用 <code>levels</code>，不是 <code>nSamples</code>。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.doe import FFD
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, lb=[0.0, -1.0], ub=[1.0, 1.0], objFunc=objFunc)
+
+X, meta = FFD().sampleWithMeta(problem, levels=[3, 4])
+
+print(X.shape)
+print(X[:5])
+print(meta[&quot;levels&quot;])</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(12, 2)
+[[ 0.         -1.        ]
+ [ 0.         -0.33333333]
+ [ 0.          0.33333333]
+ [ 0.          1.        ]
+ [ 0.5        -1.        ]]
+[3, 4]</code></pre>
+<p>两个变量分别给 <code>[3, 4]</code> 个水平时，总样本数是 <code>3 * 4 = 12</code>。全因子设计在维度升高时会增长得很快，例如 6 个变量、每个变量 5 个水平，总行数就是 <code>5^6 = 15625</code>。</p>
+<h2 id="敏感性分析专用设计">敏感性分析专用设计</h2>
+<p>有些敏感性分析方法要求特定采样结构。此时要使用对应的 DOE 类，并保留 <code>meta</code>。</p>
+<h3 id="sobol">Sobol</h3>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.analysis import Sobol
+from UQPyL.doe import SaltelliDesign
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    y = X[:, 0] + 0.1 * X[:, 1]
+    return y.reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, lb=0.0, ub=1.0, objFunc=objFunc)
+
+X, meta = SaltelliDesign(secondOrder=False).sampleWithMeta(problem, N=64, seed=123)
+Y = problem.evaluate(X).objs
+result = Sobol(verboseFlag=False).analyze(problem, X, Y=Y, meta=meta)
+
+print(X.shape)
+print(meta[&quot;designType&quot;])
+print(result.metricNames)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(256, 2)
+saltelli
+[&#x27;S1&#x27;, &#x27;S1_norm&#x27;, &#x27;ST&#x27;, &#x27;ST_norm&#x27;]</code></pre>
+<p>对 <code>D</code> 个输入变量和基础样本量 <code>N</code>，<code>SaltelliDesign(secondOrder=False)</code> 会返回 <code>(D + 2) * N</code> 行。所以这里 <code>D=2</code>、<code>N=64</code>，总行数是 <code>256</code>，不是 <code>64</code>。</p>
+<h3 id="fast">FAST</h3>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.doe import FASTDesign
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=3, nObj=1, lb=0.0, ub=1.0, objFunc=objFunc)
+
+X, meta = FASTDesign(M=4).sampleWithMeta(problem, N=256, seed=123)
+
+print(X.shape)
+print(meta[&quot;designType&quot;])
+print(meta[&quot;M&quot;])</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(768, 3)
+fast
+4</code></pre>
+<p>FAST 中 <code>N</code> 必须满足 <code>N &gt; 4 * M^2</code>。当 <code>M=4</code> 时，<code>N</code> 需要大于 <code>64</code>。</p>
+<h3 id="morris">Morris</h3>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.doe import MorrisDesign
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=3, nObj=1, lb=0.0, ub=1.0, objFunc=objFunc)
+
+X, meta = MorrisDesign(numLevels=4).sampleWithMeta(problem, numTrajectory=5, seed=123)
+
+print(X.shape)
+print(meta[&quot;designType&quot;])
+print(meta[&quot;trajectorySize&quot;])</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(20, 3)
+morris
+4</code></pre>
+<p>对 <code>D</code> 个输入变量和 <code>numTrajectory</code> 条轨迹，Morris 会返回 <code>numTrajectory * (D + 1)</code> 行。所以这里是 <code>5 * (3 + 1) = 20</code> 行。</p>
+<h2 id="方法匹配">方法匹配</h2>
+<table>
+<thead><tr><th>下游方法</th><th>应该使用的设计</th><th>是否保留 <code>meta</code></th></tr></thead>
+<tbody>
+<tr><td><code>RBDFAST</code></td><td><code>LHS</code>、<code>Random</code> 或其他普通样本矩阵</td><td>可选</td></tr>
+<tr><td><code>RSA</code></td><td><code>LHS</code>、<code>Random</code> 或其他普通样本矩阵</td><td>可选</td></tr>
+<tr><td><code>DeltaTest</code></td><td><code>LHS</code>、<code>Random</code> 或其他普通样本矩阵</td><td>可选</td></tr>
+<tr><td><code>Sobol</code></td><td><code>SaltelliDesign</code></td><td>必须</td></tr>
+<tr><td><code>FAST</code></td><td><code>FASTDesign</code></td><td>必须</td></tr>
+<tr><td><code>Morris</code></td><td><code>MorrisDesign</code></td><td>必须</td></tr>
+</tbody></table>
+<p>如果分析方法需要 <code>meta</code>，就用 <code>sampleWithMeta()</code> 生成样本，并把 <code>X</code> 和 <code>meta</code> 一起传给分析方法。</p>
+<h2 id="常见错误">常见错误</h2>
+<table>
+<thead><tr><th>错误</th><th>为什么有问题</th><th>修正方式</th></tr></thead>
+<tbody>
+<tr><td>用 <code>sample()</code> 生成 Sobol/FAST/Morris 分析样本</td><td>这些分析方法需要设计元信息。</td><td>用 <code>sampleWithMeta()</code>，并把 <code>meta</code> 传给分析方法。</td></tr>
+<tr><td>把 Saltelli 的 <code>N</code> 当成最终样本行数</td><td>Saltelli 会把基础样本量 <code>N</code> 扩展成更多行。</td><td>采样后查看 <code>X.shape</code>。</td></tr>
+<tr><td>在高维问题中使用 <code>FFD</code></td><td>网格大小等于各变量水平数的乘积，增长很快。</td><td>高维探索优先使用 <code>LHS</code> 或 <code>Sobol</code>。</td></tr>
+<tr><td>忘记设置 <code>seed</code></td><td>每次运行样本不同，文档示例、测试和复现实验会变得困难。</td><td>需要复现时传入 <code>seed</code>。</td></tr>
+<tr><td>没检查 <code>lb</code> 和 <code>ub</code> 就开始采样</td><td>错误边界会直接产生错误样本。</td><td>打印 <code>problem.lb</code>、<code>problem.ub</code> 和前几行样本检查。</td></tr>
+<tr><td>把 <code>meta</code> 当成模型输出</td><td><code>meta</code> 只是采样设计说明，不是 <code>Y</code>。</td><td>模型输出来自 <code>problem.evaluate(X).objs</code> 或相应返回字段。</td></tr>
+</tbody></table>
+<h2 id="下一步">下一步</h2>
+<table>
+<thead><tr><th>目标</th><th>阅读</th></tr></thead>
+<tbody>
+<tr><td>查看采样器构造参数和元信息字段</td><td><a href="api-doe-cn.html">DOE API</a></td></tr>
+<tr><td>定义输入边界和变量类型</td><td><a href="problem-cn.html">Problem</a></td></tr>
+<tr><td>用样本做敏感性分析</td><td><a href="analysis-cn.html">Analysis</a></td></tr>
+<tr><td>用样本训练代理模型</td><td><a href="surrogate-cn.html">Surrogate Modeling</a></td></tr>
+</tbody></table>
+    </article>
+
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#采样到底在做什么">采样到底在做什么</a>
+      <a href="#基本流程">基本流程</a>
+      <a href="#选择采样器">选择采样器</a>
+      <a href="#样本量怎么选">样本量怎么选</a>
+      <a href="#可复现实验">可复现实验</a>
+      <a href="#sample-和-samplewithmeta">`sample()` 和 `sampleWithMeta()`</a>
+      <a href="#meta-应该怎么用">`meta` 应该怎么用</a>
+      <a href="#全因子设计">全因子设计</a>
+      <a href="#敏感性分析专用设计">敏感性分析专用设计</a>
+      <a href="#方法匹配">方法匹配</a>
+      <a href="#常见错误">常见错误</a>
+      <a href="#下一步">下一步</a>
+    </aside>
+  </main>
+  <script src="assets/vendor/prism/prism.min.js"></script>
+  <script src="assets/vendor/prism/prism-python.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

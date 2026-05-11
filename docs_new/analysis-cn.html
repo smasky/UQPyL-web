@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>分析 - UQPyL</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/vendor/prism/prism.min.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav__inner">
+      <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="UQPyL"></a>
+      <nav class="nav-links" id="site-menu">
+        <span class="nav-drawer-title">UQPyL Docs</span>
+        <a href="quick-start-cn.html">Quick Start</a>
+        <a class="is-active" href="user-guide-cn.html">User Guide</a>
+        <a href="examples-cn.html">Examples</a>
+        <a href="api-reference-cn.html">API Reference</a>
+        <a href="changelog-cn.html">Changelog</a>
+        <a href="#">About Us</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="github-link" href="https://github.com/smasky/UQPyL" aria-label="GitHub" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.85 1.2 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a class="language-pill" href="analysis.html" aria-label="Switch language">
+        <span>EN</span><span class="is-current">中文</span>
+      </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <button class="nav-backdrop" type="button" aria-label="Close navigation"></button>
+  </header>
+
+  <main class="article-shell">
+<aside class="doc-sidebar">
+<strong>Documentation</strong>
+<a href="quick-start-cn.html">Quick Start</a>
+<a href="user-guide-cn.html">User Guide</a>
+<a href="problem-cn.html">Problem</a>
+<a href="doe-cn.html">Design of Experiment</a>
+<a class="is-active" href="analysis-cn.html">Sensitivity Analysis</a>
+<a href="surrogate-cn.html">Surrogate Model</a>
+<a href="inference-cn.html">Inference</a>
+<a href="calibration-cn.html">Calibration</a>
+<a href="optimization-cn.html">Optimization</a>
+<span>API Reference</span>
+<a href="api-reference-cn.html">API Overview</a>
+<a href="api-problem-cn.html">Problem API</a>
+<a href="api-doe-cn.html">DOE API</a>
+<a href="api-analysis-cn.html">Analysis API</a>
+<a href="api-surrogate-cn.html">Surrogate API</a>
+<a href="api-inference-cn.html">Inference API</a>
+<a href="api-calibration-cn.html">Calibration API</a>
+<a href="api-optimization-cn.html">Optimization API</a>
+</aside>
+    <article class="article">
+      <span class="kicker">User Guide</span>
+      <h1>分析</h1>
+      <p class="subtitle">analysis 模块用于估计输入变量如何影响目标输出或约束输出。</p>
+      <div class="byline">
+        <span class="avatar"></span>
+        <span>UQPyL Team · 2026年5月10日 · 5 分钟阅读</span>
+      </div>
+
+<p><code>analysis</code> 模块用于估计输入变量如何影响目标输出或约束输出。</p>
+<p>当你想回答下面这些问题时，就会用到分析模块：</p>
+<table>
+<thead><tr><th>问题</th><th>适合的方法</th></tr></thead>
+<tbody>
+<tr><td>哪些输入变量最重要？</td><td><code>RBDFAST</code>, <code>RSA</code>, <code>DeltaTest</code>, <code>Morris</code></td></tr>
+<tr><td>每个变量解释了多少输出方差？</td><td><code>Sobol</code>, <code>FAST</code></td></tr>
+<tr><td>变量交互是否重要？</td><td>使用 <code>secondOrder=True</code> 的 <code>Sobol</code>，或比较 <code>S1</code> 和 <code>ST</code></td></tr>
+<tr><td>哪些变量可以早期筛掉？</td><td><code>Morris</code>, <code>DeltaTest</code></td></tr>
+<tr><td>我已经有普通样本和输出了，还能做什么？</td><td><code>RBDFAST</code>, <code>RSA</code>, <code>DeltaTest</code></td></tr>
+</tbody></table>
+<p>分析模块不负责优化模型。它解释的是“已经采样的输入”和“模型输出”之间的关系。</p>
+<h2 id="分析前需要准备什么">分析前需要准备什么</h2>
+<p>大多数分析流程需要四个对象：</p>
+<table>
+<thead><tr><th>对象</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>problem</code></td><td>一个 <code>Problem</code> 或 benchmark problem，定义输入、边界、标签和输出。</td></tr>
+<tr><td><code>X</code></td><td>输入样本矩阵，形状为 <code>(n_samples, n_input)</code>。</td></tr>
+<tr><td><code>Y</code></td><td>输出矩阵，形状为 <code>(n_samples, n_outputs)</code>。每一行必须对应 <code>X</code> 的同一行。</td></tr>
+<tr><td><code>meta</code></td><td>来自 <code>sampleWithMeta()</code> 的采样元信息。<code>Sobol</code>、<code>FAST</code> 和 <code>Morris</code> 必须使用。</td></tr>
+</tbody></table>
+<p>常见流程是：</p>
+<pre><code class="language-text">define problem -&gt; generate X -&gt; evaluate Y -&gt; run analysis -&gt; read AnaResult</code></pre>
+<p>如果模型很贵，建议先计算并保存 <code>Y</code>，再把 <code>Y</code> 传给 <code>analyze()</code>。如果省略 <code>Y</code>，UQPyL 会在分析过程中内部评估 <code>problem</code>。</p>
+<h2 id="基本流程">基本流程</h2>
+<p>这个例子回答一个问题：在 <code>f(x1, x2) = x1^2 + 0.2*x2^2</code> 中，哪个输入变量影响更大？</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.analysis import RBDFAST
+from UQPyL.doe import LHS
+from UQPyL.problem import Problem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    y = X[:, 0] ** 2 + 0.2 * X[:, 1] ** 2
+    return y.reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, lb=-1.0, ub=1.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;WeightedSphere2D&quot;, xLabels=[&quot;x1&quot;, &quot;x2&quot;])
+
+X = LHS(&quot;classic&quot;).sample(problem, nSamples=256, seed=123)
+Y = problem.evaluate(X).objs
+
+result = RBDFAST(verboseFlag=False).analyze(problem, X, Y=Y)
+
+print(X.shape, Y.shape)
+print(result.metricNames)
+print(result.getMetric(&quot;S1&quot;).values)
+print(result.getMetric(&quot;S1&quot;).rowLabels)
+print(result.getMetric(&quot;S1&quot;).colLabels)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(256, 2) (256, 1)
+[&#x27;S1&#x27;]
+[[0.951  0.0475]]
+[&#x27;obj1&#x27;]
+[&#x27;x1&#x27;, &#x27;x2&#x27;]</code></pre>
+<p>解释：<code>x1</code> 明显比 <code>x2</code> 更重要。指标矩阵的列顺序跟 <code>problem.xLabels</code> 一致，所以第一个值对应 <code>x1</code>，第二个值对应 <code>x2</code>。</p>
+<h2 id="理解-x-y-和-meta">理解 <code>X</code>、<code>Y</code> 和 <code>meta</code></h2>
+<p><code>X</code> 是输入表。</p>
+<pre><code class="language-text">X[row, column] = one sampled value
+row = one model run
+column = one input variable</code></pre>
+<p><code>Y</code> 是输出表。</p>
+<pre><code class="language-text">Y[row, column] = one output value
+row = the same model run as X[row]
+column = one objective or constraint output</code></pre>
+<p>行顺序必须保持一致：</p>
+<table>
+<thead><tr><th>行</th><th>输入行</th><th>输出行</th></tr></thead>
+<tbody>
+<tr><td><code>0</code></td><td><code>X[0, :]</code></td><td><code>Y[0, :]</code></td></tr>
+<tr><td><code>1</code></td><td><code>X[1, :]</code></td><td><code>Y[1, :]</code></td></tr>
+<tr><td><code>2</code></td><td><code>X[2, :]</code></td><td><code>Y[2, :]</code></td></tr>
+</tbody></table>
+<p>模型评估之后，不要单独打乱 <code>X</code> 或 <code>Y</code>。只要行对应关系错了，分析结果就没有意义。</p>
+<p><code>meta</code> 是描述 <code>X</code> 如何生成的字典，不是模型输出。有些分析方法需要它，是因为这些方法要求 <code>X</code> 的行排列具有特定结构。</p>
+<h2 id="指定设计和自由设计">指定设计和自由设计</h2>
+<p>分析方法可以分成两组。</p>
+<table>
+<thead><tr><th>分组</th><th>方法</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td>指定设计方法</td><td><code>Sobol</code>, <code>FAST</code>, <code>Morris</code></td><td><code>X</code> 的行必须来自匹配的 DOE 专用设计。需要使用 <code>sampleWithMeta()</code>，并传入 <code>meta</code>。</td></tr>
+<tr><td>自由设计方法</td><td><code>RBDFAST</code>, <code>RSA</code>, <code>DeltaTest</code>, <code>MARS</code></td><td>可以分析普通样本矩阵。可以使用 <code>LHS</code>、<code>Random</code>、低差异 <code>Sobol</code>，也可以使用已有仿真样本。</td></tr>
+</tbody></table>
+<p>指定设计方法是严格的：</p>
+<table>
+<thead><tr><th>分析方法</th><th>必须使用的 DOE 设计</th><th>为什么必须这样</th></tr></thead>
+<tbody>
+<tr><td><code>Sobol</code></td><td><code>SaltelliDesign(secondOrder=...).sampleWithMeta(...)</code></td><td><code>Sobol</code> 需要基础样本和混合样本按 Saltelli 行结构排列。</td></tr>
+<tr><td><code>FAST</code></td><td><code>FASTDesign(M=...).sampleWithMeta(...)</code></td><td><code>FAST</code> 需要按 Fourier 频率构造的样本。</td></tr>
+<tr><td><code>Morris</code></td><td><code>MorrisDesign(numLevels=...).sampleWithMeta(...)</code></td><td><code>Morris</code> 需要轨迹样本，每一步只改变一个变量。</td></tr>
+</tbody></table>
+<p>自由设计方法更灵活：</p>
+<table>
+<thead><tr><th>分析方法</th><th>常见样本来源</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>RBDFAST</code></td><td><code>LHS(&quot;classic&quot;)</code>、<code>Random</code>、普通 DOE <code>Sobol</code>、已有 <code>X</code></td><td>已有普通样本时的好起点。</td></tr>
+<tr><td><code>RSA</code></td><td><code>LHS(&quot;classic&quot;)</code>、<code>Random</code>、普通 DOE <code>Sobol</code>、已有 <code>X</code></td><td>输出区域内需要足够样本。</td></tr>
+<tr><td><code>DeltaTest</code></td><td><code>LHS(&quot;classic&quot;)</code>、<code>Random</code>、普通 DOE <code>Sobol</code>、已有 <code>X</code></td><td>使用近邻估计，样本密度会影响结果。</td></tr>
+<tr><td><code>MARS</code></td><td>普通训练样本</td><td>只有安装了可选依赖时可用。</td></tr>
+</tbody></table>
+<p>这里的“自由”只表示方法不绑定某个专用 DOE 设计，并不表示样本质量无所谓。要解释结果，仍然建议使用空间填充较好的样本，并保证样本量足够覆盖输入范围。</p>
+<p>特别注意 <code>Sobol</code> 这个名字：<code>UQPyL.doe.Sobol()</code> 是低差异采样器，而 <code>UQPyL.analysis.Sobol</code> 是敏感性分析方法。分析方法需要 <code>SaltelliDesign</code>，不是普通 <code>Sobol()</code> 样本。</p>
+<h2 id="选择分析方法">选择分析方法</h2>
+<p>从你想回答的问题开始选。</p>
+<table>
+<thead><tr><th>场景</th><th>建议先用</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>你有普通样本，想快速得到变量排序。</td><td><code>RBDFAST</code></td><td>给出一阶敏感性 <code>S1</code>。</td></tr>
+<tr><td>你需要标准的基于方差的敏感性指标。</td><td><code>Sobol</code></td><td>需要 <code>SaltelliDesign</code>。</td></tr>
+<tr><td>你需要 Fourier-based 方差方法。</td><td><code>FAST</code></td><td>需要 <code>FASTDesign</code>。</td></tr>
+<tr><td>输入变量很多，需要筛选。</td><td><code>Morris</code></td><td>需要 <code>MorrisDesign</code>。</td></tr>
+<tr><td>你已经有普通 DOE 的仿真存档。</td><td><code>RBDFAST</code>, <code>RSA</code>, <code>DeltaTest</code></td><td>不需要方法专用的 <code>meta</code>。</td></tr>
+<tr><td>你想做近邻贡献估计。</td><td><code>DeltaTest</code></td><td>对样本密度和近邻结构敏感。</td></tr>
+</tbody></table>
+<p>实用默认选择：如果你已经有 <code>LHS</code> 或 <code>Random</code> 样本，先用 <code>RBDFAST</code>。如果可以重新设计样本，并且需要正式的方差分解指标，用 <code>Sobol</code>。</p>
+<h2 id="sobol-分析">Sobol 分析</h2>
+<p><code>Sobol</code> 估计一阶和总阶方差贡献。</p>
+<p>当你可以在运行模型之前生成 <code>SaltelliDesign</code> 时，使用它。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.analysis import Sobol
+from UQPyL.doe import SaltelliDesign
+from UQPyL.problem import Problem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    y = X[:, 0] + 0.1 * X[:, 1]
+    return y.reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, lb=0.0, ub=1.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;Linear2D&quot;, xLabels=[&quot;flow&quot;, &quot;roughness&quot;])
+
+X, meta = SaltelliDesign(secondOrder=False).sampleWithMeta(problem, N=64, seed=123)
+Y = problem.evaluate(X).objs
+
+result = Sobol(verboseFlag=False).analyze(problem, X, Y=Y, meta=meta)
+
+print(X.shape)
+print(meta)
+print(result.metricNames)
+print(result.getMetric(&quot;S1&quot;).values)
+print(result.getMetric(&quot;ST&quot;).values)
+print(result.getMetric(&quot;S1_norm&quot;).values)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(256, 2)
+{&#x27;designType&#x27;: &#x27;saltelli&#x27;, &#x27;N&#x27;: 64, &#x27;secondOrder&#x27;: False, &#x27;skipValue&#x27;: 0, &#x27;scramble&#x27;: True, &#x27;blockSize&#x27;: 4, &#x27;seed&#x27;: 123}
+[&#x27;S1&#x27;, &#x27;S1_norm&#x27;, &#x27;ST&#x27;, &#x27;ST_norm&#x27;]
+[[0.9878 0.0104]]
+[[0.9908 0.0098]]
+[[0.9896 0.0104]]</code></pre>
+<p>解释：<code>flow</code> 主导输出方差。<code>roughness</code> 的贡献较小，因为它在模型中的系数是 <code>0.1</code>。</p>
+<p>当 <code>nInput=2</code> 且 <code>secondOrder=False</code> 时，总模型运行次数是：</p>
+<pre><code class="language-text">N * (nInput + 2) = 64 * 4 = 256</code></pre>
+<p>如果 <code>secondOrder=True</code>，<code>Sobol</code> 还会返回 <code>S2</code>，样本数量变为：</p>
+<pre><code class="language-text">N * (2*nInput + 2)</code></pre>
+<h2 id="fast-分析">FAST 分析</h2>
+<p><code>FAST</code> 也估计一阶和总阶敏感性，但它使用 Fourier 设计。</p>
+<p>使用 <code>FASTDesign.sampleWithMeta()</code>。基础样本量 <code>N</code> 必须满足 <code>N &gt; 4*M^2</code>。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.analysis import FAST
+from UQPyL.doe import FASTDesign
+from UQPyL.problem import Problem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    y = X[:, 0] + 0.1 * X[:, 1]
+    return y.reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, lb=0.0, ub=1.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;Linear2D&quot;, xLabels=[&quot;flow&quot;, &quot;roughness&quot;])
+
+X, meta = FASTDesign(M=4).sampleWithMeta(problem, N=256, seed=123)
+Y = problem.evaluate(X).objs
+
+result = FAST(verboseFlag=False).analyze(problem, X, Y=Y, meta=meta)
+
+print(X.shape)
+print(meta)
+print(result.getMetric(&quot;S1&quot;).values)
+print(result.getMetric(&quot;ST&quot;).values)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(512, 2)
+{&#x27;designType&#x27;: &#x27;fast&#x27;, &#x27;N&#x27;: 256, &#x27;M&#x27;: 4, &#x27;blockSize&#x27;: 256, &#x27;seed&#x27;: 123}
+[[0.9879 0.01  ]]
+[[0.9901 0.0101]]</code></pre>
+<p>当 <code>nInput=2</code> 时，<code>FASTDesign</code> 返回 <code>N * nInput = 512</code> 行。</p>
+<h2 id="morris-筛选">Morris 筛选</h2>
+<p><code>Morris</code> 是筛选方法。它不追求完整的方差分解，而是沿轨迹估计 elementary effects。</p>
+<table>
+<thead><tr><th>模式</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>mu_star</code> 高</td><td>变量整体影响强。</td></tr>
+<tr><td><code>sigma</code> 高</td><td>变量可能存在非线性影响，或参与交互。</td></tr>
+<tr><td><code>mu_star</code> 低</td><td>对当前输出而言，变量可能不活跃。</td></tr>
+</tbody></table>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.analysis import Morris
+from UQPyL.doe import MorrisDesign
+from UQPyL.problem import Problem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    y = X[:, 0] + 0.5 * X[:, 1] + 0.0 * X[:, 2]
+    return y.reshape(-1, 1)
+
+
+problem = Problem(nInput=3, nObj=1, lb=0.0, ub=1.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;Screening3D&quot;, xLabels=[&quot;rain&quot;, &quot;soil&quot;, &quot;unused&quot;])
+
+X, meta = MorrisDesign(numLevels=4).sampleWithMeta(problem, numTrajectory=8, seed=123)
+Y = problem.evaluate(X).objs
+
+result = Morris(verboseFlag=False).analyze(problem, X, Y=Y, meta=meta)
+
+print(X.shape)
+print(meta)
+print(result.metricNames)
+print(result.getMetric(&quot;mu_star&quot;).values)
+print(result.getMetric(&quot;sigma&quot;).values)
+print(result.getMetric(&quot;S1_norm&quot;).values)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(32, 3)
+{&#x27;designType&#x27;: &#x27;morris&#x27;, &#x27;numTrajectory&#x27;: 8, &#x27;numLevels&#x27;: 4, &#x27;trajectorySize&#x27;: 4, &#x27;seed&#x27;: 123}
+[&#x27;mu&#x27;, &#x27;mu_star&#x27;, &#x27;sigma&#x27;, &#x27;S1_norm&#x27;]
+[[1.  0.5 0. ]]
+[[0. 0. 0.]]
+[[0.6667 0.3333 0.    ]]</code></pre>
+<p>解释：<code>rain</code> 最强，<code>soil</code> 次之，<code>unused</code> 不活跃。<code>sigma</code> 为零，因为这个示例模型是线性的，没有交互。</p>
+<p>当 <code>nInput=3</code> 时，每条 Morris 轨迹有 <code>nInput + 1 = 4</code> 行。<code>numTrajectory=8</code> 时，样本矩阵有 <code>32</code> 行。</p>
+<h2 id="分析已有输出">分析已有输出</h2>
+<p>当模型评估很贵时，保存 <code>Y</code> 并重复使用。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.analysis import DeltaTest, RSA
+from UQPyL.doe import LHS
+from UQPyL.problem import Problem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    y = X[:, 0] ** 2 + 0.2 * X[:, 1] ** 2
+    return y.reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, lb=-1.0, ub=1.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;WeightedSphere2D&quot;, xLabels=[&quot;x1&quot;, &quot;x2&quot;])
+
+X = LHS(&quot;classic&quot;).sample(problem, nSamples=128, seed=123)
+Y = problem.evaluate(X).objs
+
+deltaResult = DeltaTest(nNeighbors=2, verboseFlag=False).analyze(problem, X, Y=Y)
+rsaResult = RSA(nRegion=4, verboseFlag=False).analyze(problem, X, Y=Y)
+
+print(deltaResult.metricNames)
+print(deltaResult.getMetric(&quot;S1_norm&quot;).values)
+print(rsaResult.metricNames)
+print(rsaResult.getMetric(&quot;S1_norm&quot;).values)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[&#x27;S1&#x27;, &#x27;S1_norm&#x27;]
+[[ 1.0331 -0.0331]]
+[&#x27;S1&#x27;, &#x27;S1_norm&#x27;]
+[[0.7945 0.2055]]</code></pre>
+<p>有限样本和近邻估计会带来噪声，所以 <code>DeltaTest</code> 的归一化值可能出现负数。可以把它作为筛选信号；如果某些变量很重要，再用更大样本或方差型方法确认。</p>
+<h2 id="选择目标和输出列">选择目标和输出列</h2>
+<p>用 <code>target</code> 选择要分析的输出块。</p>
+<table>
+<thead><tr><th><code>target</code></th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>&quot;objs&quot;</code></td><td>分析目标输出。</td></tr>
+<tr><td><code>&quot;cons&quot;</code></td><td>分析约束输出。</td></tr>
+</tbody></table>
+<p>用 <code>index</code> 选择输出列。</p>
+<table>
+<thead><tr><th><code>index</code></th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>&quot;all&quot;</code></td><td>分析所选输出块中的全部列。</td></tr>
+<tr><td><code>0</code></td><td>只分析第一列输出。</td></tr>
+<tr><td><code>[0, 2]</code></td><td>分析指定输出列。</td></tr>
+</tbody></table>
+<p>下面这个例子有两个目标列，只分析第二个目标。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.analysis import RBDFAST
+from UQPyL.doe import LHS
+from UQPyL.problem import Problem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    first = X[:, 0] ** 2
+    second = X[:, 1] ** 2
+    return np.column_stack([first, second])
+
+
+problem = Problem(nInput=2, nObj=2, lb=-1.0, ub=1.0, objFunc=objFunc, optType=[&quot;min&quot;, &quot;min&quot;], xLabels=[&quot;x1&quot;, &quot;x2&quot;])
+
+X = LHS(&quot;classic&quot;).sample(problem, nSamples=128, seed=123)
+Y = problem.evaluate(X).objs
+
+result = RBDFAST(verboseFlag=False).analyze(problem, X, Y=Y, target=&quot;objs&quot;, index=1)
+
+print(result.getMetric(&quot;S1&quot;).rowLabels)
+print(result.getMetric(&quot;S1&quot;).values)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[&#x27;obj1&#x27;]
+[[0.0092 0.9801]]</code></pre>
+<p>行标签显示为 <code>obj1</code>，是因为分析结果中只包含一个被选中的输出列。这个被选中的列对应原始问题中的第二个目标。</p>
+<h2 id="查看-verbose-过程">查看 verbose 过程</h2>
+<p>需要简洁运行过程时，设置 <code>verboseFlag=True</code>。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.analysis import RBDFAST
+from UQPyL.doe import LHS
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    y = X[:, 0] ** 2 + 0.2 * X[:, 1] ** 2
+    return y.reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, lb=-1.0, ub=1.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;WeightedSphere2D&quot;, xLabels=[&quot;x1&quot;, &quot;x2&quot;])
+
+X = LHS(&quot;classic&quot;).sample(problem, nSamples=64, seed=123)
+result = RBDFAST(verboseFlag=True).analyze(problem, X)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">Analysis: RBDFAST
+Problem: WeightedSphere2D
+nInput: 2
+nOutput: 1
+params: {&#x27;M&#x27;: 4}
+Analysis finished
+runtime: 0.001s
+[S1]
+obj1: x1=9.3350e-01  x2=1.0117e-01</code></pre>
+<p>如果脚本中只需要结果对象，通常设置 <code>verboseFlag=False</code>。</p>
+<h2 id="读取-anaresult">读取 <code>AnaResult</code></h2>
+<p>每个分析方法都会返回一个 <code>AnaResult</code>。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.analysis import RBDFAST
+from UQPyL.doe import LHS
+from UQPyL.problem import Problem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    y = X[:, 0] ** 2 + 0.2 * X[:, 1] ** 2
+    return y.reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, lb=-1.0, ub=1.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;WeightedSphere2D&quot;, xLabels=[&quot;x1&quot;, &quot;x2&quot;])
+
+X = LHS(&quot;classic&quot;).sample(problem, nSamples=256, seed=123)
+Y = problem.evaluate(X).objs
+result = RBDFAST(verboseFlag=False).analyze(problem, X, Y=Y)
+
+metric = result.getMetric(&quot;S1&quot;)
+
+print(result.summary()[&quot;metric_names&quot;])
+print(metric.name)
+print(metric.values)
+print(metric.rowLabels)
+print(metric.colLabels)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[&#x27;S1&#x27;]
+S1
+[[0.951  0.0475]]
+[&#x27;obj1&#x27;]
+[&#x27;x1&#x27;, &#x27;x2&#x27;]</code></pre>
+<p><code>AnaResult</code> 汇总一次分析运行产生的全部指标。</p>
+<table>
+<thead><tr><th>字段或方法</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>result.method</code></td><td>分析方法名，例如 <code>&quot;RBDFAST&quot;</code> 或 <code>&quot;Sobol&quot;</code>。</td></tr>
+<tr><td><code>result.target</code></td><td>被分析的输出块，例如 <code>&quot;objs&quot;</code> 或 <code>&quot;cons&quot;</code>。</td></tr>
+<tr><td><code>result.metricNames</code></td><td>可用指标名称。</td></tr>
+<tr><td><code>result.getMetric(&quot;S1&quot;)</code></td><td>返回一个 <code>AnaMetric</code>。</td></tr>
+<tr><td><code>result[&quot;S1&quot;]</code></td><td><code>result.getMetric(&quot;S1&quot;)</code> 的简写。</td></tr>
+<tr><td><code>result.X</code></td><td>记录的输入矩阵。</td></tr>
+<tr><td><code>result.Y</code></td><td>记录的输出矩阵。</td></tr>
+<tr><td><code>result.summary()</code></td><td>紧凑的运行摘要。</td></tr>
+</tbody></table>
+<p><code>AnaMetric</code> 存储一个指标矩阵。</p>
+<table>
+<thead><tr><th>字段</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>metric.name</code></td><td>指标名称，例如 <code>S1</code>、<code>ST</code> 或 <code>mu_star</code>。</td></tr>
+<tr><td><code>metric.values</code></td><td>数值矩阵。行是输出，列是变量或变量对。</td></tr>
+<tr><td><code>metric.rowLabels</code></td><td>输出标签，例如 <code>obj1</code> 或 <code>con1</code>。</td></tr>
+<tr><td><code>metric.colLabels</code></td><td>输入标签，例如 <code>x1</code>、<code>rain</code> 或 <code>soil</code>。</td></tr>
+<tr><td><code>metric.colDim</code></td><td>列类型。<code>decsDim1</code> 表示每列一个输入变量；<code>decsDim2</code> 表示每列一个变量对。</td></tr>
+</tbody></table>
+<h2 id="读取保存的-sqlite-结果">读取保存的 SQLite 结果</h2>
+<p>设置 <code>saveFlag=True</code> 后，会在 <code>Result/</code> 下保存 sqlite 文件。</p>
+<pre><code class="language-python">from pathlib import Path
+
+import numpy as np
+
+from UQPyL.analysis import RBDFAST
+from UQPyL.analysis.runtime import AnaReader
+from UQPyL.doe import LHS
+from UQPyL.problem import Sphere
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+problem = Sphere(nInput=3, ub=1.0, lb=-1.0)
+X = LHS(&quot;classic&quot;).sample(problem, nSamples=64, seed=123)
+Y = problem.evaluate(X).objs
+
+resultDir = Path(&quot;Result&quot;)
+before = set(resultDir.glob(&quot;*.sqlite3&quot;)) if resultDir.exists() else set()
+
+RBDFAST(verboseFlag=False, logFlag=False, saveFlag=True).analyze(problem, X, Y=Y)
+
+after = set(resultDir.glob(&quot;*.sqlite3&quot;))
+dbPath = sorted(after - before)[0]
+
+with AnaReader(dbPath) as reader:
+    summary = reader.get_run_summary()
+    params = reader.get_run_params()
+    metric = reader.get_metric(&quot;S1&quot;)
+    loaded = reader.load_result()
+
+print(dbPath.as_posix())
+print(summary[&quot;method&quot;], summary[&quot;problem_name&quot;], summary[&quot;target&quot;])
+print(summary[&quot;metric_names&quot;])
+print(params[&quot;M&quot;])
+print(metric.values)
+print(loaded.X.shape, loaded.Y.shape)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">Result/rbdfast_Sphere_YYYYMMDD_HHMM_xxxx.sqlite3
+RBDFAST Sphere objs
+[&#x27;S1&#x27;]
+4
+[[0.1853 0.2958 0.3061]]
+(64, 3) (64, 1)</code></pre>
+<p>如果你已经知道 sqlite 路径，只需要 reader 这部分：</p>
+<pre><code class="language-text">from UQPyL.analysis.runtime import AnaReader
+
+dbPath = &quot;Result/rbdfast_Sphere_YYYYMMDD_HHMM_xxxx.sqlite3&quot;
+
+with AnaReader(dbPath) as reader:
+    summary = reader.get_run_summary()
+    result = reader.load_result()</code></pre>
+<p>保存的运行会包含序列化的问题对象。如果你在 notebook 单元格或临时脚本里临时定义 <code>objFunc</code>，Python 可能无法 pickle 它。需要长期保存 sqlite 结果时，建议使用可导入的问题类，或把目标函数定义在可导入的 Python 模块中。</p>
+<h2 id="常见指标怎么解释">常见指标怎么解释</h2>
+<p>不同方法会产生不同指标。</p>
+<table>
+<thead><tr><th>指标</th><th>由哪些方法产生</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>S1</code></td><td><code>Sobol</code>, <code>FAST</code>, <code>RBDFAST</code>, <code>RSA</code>, <code>DeltaTest</code>, <code>MARS</code></td><td>一阶或方法特定的单变量贡献。通常越大越重要。</td></tr>
+<tr><td><code>S1_norm</code></td><td><code>Sobol</code>, <code>FAST</code>, <code>RSA</code>, <code>DeltaTest</code>, <code>Morris</code>, <code>MARS</code></td><td>按行归一化的贡献，适合在同一个输出内给变量排序。</td></tr>
+<tr><td><code>ST</code></td><td><code>Sobol</code>, <code>FAST</code></td><td>总阶贡献，包括与其他变量的交互影响。</td></tr>
+<tr><td><code>ST_norm</code></td><td><code>Sobol</code>, <code>FAST</code></td><td>按行归一化的总阶贡献。</td></tr>
+<tr><td><code>S2</code></td><td><code>secondOrder=True</code> 的 <code>Sobol</code></td><td>两两变量的二阶贡献。列是输入变量对。</td></tr>
+<tr><td><code>mu</code></td><td><code>Morris</code></td><td>elementary effect 的均值，符号可提示影响方向。</td></tr>
+<tr><td><code>mu_star</code></td><td><code>Morris</code></td><td>elementary effect 绝对值的均值，常用于 Morris 变量排序。</td></tr>
+<tr><td><code>sigma</code></td><td><code>Morris</code></td><td>elementary effects 的离散程度。越大越可能存在非线性或交互。</td></tr>
+</tbody></table>
+<p>这些指标更适合用作变量重要性排序，而不是精确的物理常数。敏感性估计依赖 <code>problem.lb</code> 和 <code>problem.ub</code> 定义的输入不确定性范围。</p>
+<h2 id="常见错误">常见错误</h2>
+<table>
+<thead><tr><th>错误</th><th>会发生什么</th><th>修正方式</th></tr></thead>
+<tbody>
+<tr><td>给 <code>Sobol</code>、<code>FAST</code> 或 <code>Morris</code> 传样本但不传 <code>meta</code></td><td>方法无法解释样本行结构。</td><td>使用 <code>X, meta = sampler.sampleWithMeta(...)</code>，并传入 <code>meta=meta</code>。</td></tr>
+<tr><td><code>X</code> 来自一个采样器，<code>meta</code> 来自另一个采样器</td><td>结果无效，或验证失败。</td><td>保持同一次调用返回的 <code>X</code> 和 <code>meta</code> 配套使用。</td></tr>
+<tr><td>评估后单独打乱 <code>Y</code></td><td>输入和输出不再逐行对应。</td><td>保持 <code>X[i]</code> 与 <code>Y[i]</code> 对齐。</td></tr>
+<tr><td>传入形状不明确的一维 <code>Y</code></td><td>方法可能会 reshape，但意图不清楚。</td><td>优先使用形状为 <code>(n_samples, n_outputs)</code> 的 <code>Y</code>。</td></tr>
+<tr><td>样本量太少</td><td>变量排序可能很噪声。</td><td>小样本只用于流程检查，正式解释要增加样本量。</td></tr>
+<tr><td>比较不同边界下的敏感性</td><td>结果会变，因为输入不确定性范围变了。</td><td>每个分析结果都记录 <code>lb</code> 和 <code>ub</code>。</td></tr>
+<tr><td>把 <code>S1_norm</code> 当成绝对物理贡献</td><td>它是为了同一输出内排序而归一化的值。</td><td>用它比较同一结果行内的变量。</td></tr>
+<tr><td>混淆 <code>S1</code> 和 <code>ST</code></td><td>可能漏掉交互影响。</td><td>如果 <code>ST</code> 明显大于 <code>S1</code>，说明交互或非线性可能重要。</td></tr>
+<tr><td>保存交互式定义的 <code>objFunc</code></td><td><code>saveFlag=True</code> 时 pickle 可能失败。</td><td>保存 sqlite 运行时，使用可导入的问题类或函数。</td></tr>
+</tbody></table>
+<h2 id="下一步">下一步</h2>
+<table>
+<thead><tr><th>目标</th><th>阅读</th></tr></thead>
+<tbody>
+<tr><td>生成兼容的样本</td><td><a href="doe-cn.html">试验设计</a></td></tr>
+<tr><td>定义被评估的系统</td><td><a href="problem-cn.html">Problem</a></td></tr>
+<tr><td>查看构造参数和结果字段</td><td><a href="api-analysis-cn.html">Analysis API</a></td></tr>
+<tr><td>查看完整工作流</td><td><a href="examples-cn.html">Examples</a></td></tr>
+</tbody></table>
+    </article>
+
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#分析前需要准备什么">分析前需要准备什么</a>
+      <a href="#基本流程">基本流程</a>
+      <a href="#理解-x-y-和-meta">理解 `X`、`Y` 和 `meta`</a>
+      <a href="#指定设计和自由设计">指定设计和自由设计</a>
+      <a href="#选择分析方法">选择分析方法</a>
+      <a href="#sobol-分析">Sobol 分析</a>
+      <a href="#fast-分析">FAST 分析</a>
+      <a href="#morris-筛选">Morris 筛选</a>
+      <a href="#分析已有输出">分析已有输出</a>
+      <a href="#选择目标和输出列">选择目标和输出列</a>
+      <a href="#查看-verbose-过程">查看 verbose 过程</a>
+      <a href="#读取-anaresult">读取 `AnaResult`</a>
+      <a href="#读取保存的-sqlite-结果">读取保存的 SQLite 结果</a>
+      <a href="#常见指标怎么解释">常见指标怎么解释</a>
+      <a href="#常见错误">常见错误</a>
+      <a href="#下一步">下一步</a>
+    </aside>
+  </main>
+  <script src="assets/vendor/prism/prism.min.js"></script>
+  <script src="assets/vendor/prism/prism-python.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

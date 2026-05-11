@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Optimization API - UQPyL</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/vendor/prism/prism.min.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav__inner">
+      <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="UQPyL"></a>
+      <nav class="nav-links" id="site-menu">
+        <span class="nav-drawer-title">UQPyL Docs</span>
+        <a href="quick-start.html">Quick Start</a>
+        <a href="user-guide.html">User Guide</a>
+        <a href="examples.html">Examples</a>
+        <a class="is-active" href="api-reference.html">API Reference</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="#">About Us</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="github-link" href="https://github.com/smasky/UQPyL" aria-label="GitHub" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.85 1.2 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a class="language-pill" href="api-optimization-cn.html" aria-label="Switch language">
+        <span class="is-current">EN</span><span>中文</span>
+      </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <button class="nav-backdrop" type="button" aria-label="Close navigation"></button>
+  </header>
+
+  <main class="article-shell">
+<aside class="doc-sidebar">
+<strong>Documentation</strong>
+<a href="quick-start.html">Quick Start</a>
+<a href="user-guide.html">User Guide</a>
+<a href="problem.html">Problem</a>
+<a href="doe.html">Design of Experiment</a>
+<a href="analysis.html">Sensitivity Analysis</a>
+<a href="surrogate.html">Surrogate Model</a>
+<a href="inference.html">Inference</a>
+<a href="calibration.html">Calibration</a>
+<a href="optimization.html">Optimization</a>
+<span>API Reference</span>
+<a href="api-reference.html">API Overview</a>
+<a href="api-problem.html">Problem API</a>
+<a href="api-doe.html">DOE API</a>
+<a href="api-analysis.html">Analysis API</a>
+<a href="api-surrogate.html">Surrogate API</a>
+<a href="api-inference.html">Inference API</a>
+<a href="api-calibration.html">Calibration API</a>
+<a class="is-active" href="api-optimization.html">Optimization API</a>
+</aside>
+    <article class="article">
+      <span class="kicker">API Reference</span>
+      <h1>Optimization API</h1>
+      <p class="subtitle">The optimization module searches for optimal decision variables for a Problem.</p>
+      <div class="byline">
+        <span class="avatar"></span>
+        <span>UQPyL Team · May 10, 2026 · 5 min read</span>
+      </div>
+
+<h2 id="uqpyl-optimization"><code>UQPyL.optimization</code></h2>
+<p>The <code>optimization</code> module searches for optimal decision variables for a <code>Problem</code>.</p>
+<h3 id="import">Import</h3>
+<pre><code class="language-python">from UQPyL.optimization.soea import GA, PSO, DE
+from UQPyL.optimization.moea import NSGAII, MOEAD
+from UQPyL.optimization.expensive import EGO
+from UQPyL.optimization.runtime import OptReader</code></pre>
+<h3 id="public-objects">Public Objects</h3>
+<p>Top-level objects:</p>
+<table>
+<thead><tr><th>Object</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td><code>AlgorithmABC</code></td><td>Base class for optimization algorithms.</td></tr>
+<tr><td><code>Population</code></td><td>Decision, objective, and constraint population container.</td></tr>
+<tr><td><code>OptResult</code></td><td>Standard result object returned by optimization runs.</td></tr>
+<tr><td><code>OptHistory</code></td><td>Runtime history stored inside <code>OptResult</code>.</td></tr>
+<tr><td><code>OptReader</code></td><td>Reader for sqlite results saved with <code>saveFlag=True</code>.</td></tr>
+<tr><td><code>Result</code></td><td>Alias of the mutable optimization state.</td></tr>
+<tr><td><code>soea</code></td><td>Single-objective algorithm subpackage.</td></tr>
+<tr><td><code>moea</code></td><td>Multi-objective algorithm subpackage.</td></tr>
+<tr><td><code>expensive</code></td><td>Expensive-model optimization subpackage.</td></tr>
+</tbody></table>
+<p>Algorithm groups:</p>
+<table>
+<thead><tr><th>Group</th><th>Import path</th><th>Algorithms</th></tr></thead>
+<tbody>
+<tr><td>Single-objective</td><td><code>UQPyL.optimization.soea</code></td><td><code>GA</code>, <code>PSO</code>, <code>DE</code>, <code>SCE_UA</code>, <code>ML_SCE_UA</code>, <code>CSA</code>, <code>ABC</code></td></tr>
+<tr><td>Multi-objective</td><td><code>UQPyL.optimization.moea</code></td><td><code>NSGAII</code>, <code>NSGAIII</code>, <code>MOEAD</code>, <code>RVEA</code></td></tr>
+<tr><td>Expensive optimization</td><td><code>UQPyL.optimization.expensive</code></td><td><code>ASMO</code>, <code>EGO</code>, <code>MOASMO</code></td></tr>
+</tbody></table>
+<h2 id="optimization-workflow">Optimization Workflow</h2>
+<p>All standard algorithms run through:</p>
+<pre><code class="language-python">result = algorithm.run(problem, seed=None)</code></pre>
+<p>Expensive optimization algorithms also accept optional initial data:</p>
+<pre><code class="language-python">result = algorithm.run(problem, xInit=None, yInit=None, seed=None)</code></pre>
+<p>Shared constructor controls:</p>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>maxFEs</code></td><td>Maximum number of function evaluations.</td></tr>
+<tr><td><code>maxIters</code></td><td>Maximum number of iterations.</td></tr>
+<tr><td><code>maxTolerates</code></td><td>Maximum tolerated non-improving iterations.</td></tr>
+<tr><td><code>tolerate</code></td><td>Improvement tolerance.</td></tr>
+<tr><td><code>verboseFlag</code></td><td>Print runtime progress and summaries.</td></tr>
+<tr><td><code>verboseFreq</code></td><td>Progress output frequency.</td></tr>
+<tr><td><code>logFlag</code></td><td>Write text logs when enabled.</td></tr>
+<tr><td><code>saveFlag</code></td><td>Persist sqlite snapshots and final result when enabled.</td></tr>
+<tr><td><code>saveFreq</code></td><td>Snapshot save frequency.</td></tr>
+</tbody></table>
+<p>Example:</p>
+<pre><code class="language-python">from UQPyL.optimization.soea import GA
+from UQPyL.problem import Sphere
+
+
+problem = Sphere(nInput=5)
+algorithm = GA(maxFEs=200, verboseFlag=False, logFlag=False, saveFlag=False)
+
+result = algorithm.run(problem, seed=123)
+print(result.bestDecs)
+print(result.bestObjs)</code></pre>
+<h2 id="optresult"><code>OptResult</code></h2>
+<p><code>OptResult</code> is returned by <code>run()</code>.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>bestDecs</code></td><td><code>np.ndarray</code> or <code>None</code></td><td>Best decision variables. For multi-objective runs this is the current Pareto set.</td></tr>
+<tr><td><code>bestObjs</code></td><td><code>np.ndarray</code> or <code>None</code></td><td>Best objective values.</td></tr>
+<tr><td><code>bestCons</code></td><td><code>np.ndarray</code> or <code>None</code></td><td>Constraint values for the best solutions.</td></tr>
+<tr><td><code>bestMetric</code></td><td><code>float</code> or <code>None</code></td><td>Best metric used for multi-objective progress, currently hypervolume.</td></tr>
+<tr><td><code>bestFeasible</code></td><td><code>bool</code></td><td>Whether the best solution set is feasible.</td></tr>
+<tr><td><code>appearFEs</code></td><td><code>int</code> or <code>None</code></td><td>Function evaluation count when the best result appeared.</td></tr>
+<tr><td><code>appearIters</code></td><td><code>int</code> or <code>None</code></td><td>Iteration count when the best result appeared.</td></tr>
+<tr><td><code>FEs</code></td><td><code>int</code></td><td>Final number of function evaluations.</td></tr>
+<tr><td><code>iters</code></td><td><code>int</code></td><td>Final number of iterations.</td></tr>
+<tr><td><code>runtime</code></td><td><code>float</code></td><td>Runtime in seconds.</td></tr>
+<tr><td><code>history</code></td><td><code>OptHistory</code></td><td>Population and progress history.</td></tr>
+<tr><td><code>extra</code></td><td><code>dict</code></td><td>Extra method-specific payload.</td></tr>
+</tbody></table>
+<p>Methods:</p>
+<table>
+<thead><tr><th>API</th><th>Returns</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>summary()</code></td><td><code>dict</code></td><td>Compact runtime summary.</td></tr>
+<tr><td><code>toDict()</code></td><td><code>dict</code></td><td>Full result dictionary.</td></tr>
+</tbody></table>
+<h2 id="opthistory"><code>OptHistory</code></h2>
+<p><code>OptHistory</code> stores optimization progress.</p>
+<table>
+<thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>populations</code></td><td>Population snapshots.</td></tr>
+<tr><td><code>bests</code></td><td>Best-solution snapshots.</td></tr>
+<tr><td><code>metrics</code></td><td>Metric values, such as hypervolume for multi-objective runs.</td></tr>
+<tr><td><code>iterToFEs</code></td><td>Iteration to function-evaluation mapping.</td></tr>
+<tr><td><code>bestObjHistory</code></td><td>Single-objective best-value history.</td></tr>
+<tr><td><code>numBestHistory</code></td><td>Number of current best solutions for multi-objective runs.</td></tr>
+<tr><td><code>bestMetricHistory</code></td><td>Multi-objective metric history.</td></tr>
+<tr><td><code>improvedHistory</code></td><td>Whether each update improved the stored best result.</td></tr>
+</tbody></table>
+<p>Method:</p>
+<table>
+<thead><tr><th>API</th><th>Returns</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>toDict()</code></td><td><code>dict</code></td><td>Dictionary representation of the history.</td></tr>
+</tbody></table>
+<h2 id="single-objective-algorithms">Single-Objective Algorithms</h2>
+<p>Import:</p>
+<pre><code class="language-python">from UQPyL.optimization.soea import GA, PSO, DE, SCE_UA, ML_SCE_UA, CSA, ABC</code></pre>
+<h3 id="ga"><code>GA</code></h3>
+<pre><code class="language-python">GA(
+    nPop=50,
+    proC=1,
+    disC=20,
+    proM=1,
+    disM=20,
+    maxFEs=50000,
+    maxIters=1000,
+    maxTolerates=None,
+    tolerate=1e-6,
+    verboseFlag=True,
+    verboseFreq=10,
+    logFlag=False,
+    saveFlag=True,
+    saveFreq=100,
+)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>nPop</code></td><td>Population size.</td></tr>
+<tr><td><code>proC</code></td><td>Crossover probability.</td></tr>
+<tr><td><code>disC</code></td><td>Crossover distribution index.</td></tr>
+<tr><td><code>proM</code></td><td>Mutation probability.</td></tr>
+<tr><td><code>disM</code></td><td>Mutation distribution index.</td></tr>
+</tbody></table>
+<h3 id="pso"><code>PSO</code></h3>
+<pre><code class="language-python">PSO(w=0.1, c1=0.5, c2=0.5, nPop=50, ...)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>w</code></td><td>Inertia weight.</td></tr>
+<tr><td><code>c1</code></td><td>Cognitive coefficient.</td></tr>
+<tr><td><code>c2</code></td><td>Social coefficient.</td></tr>
+<tr><td><code>nPop</code></td><td>Population size.</td></tr>
+</tbody></table>
+<h3 id="de"><code>DE</code></h3>
+<pre><code class="language-python">DE(cr=0.9, f=0.5, nPop=50, ...)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>cr</code></td><td>Crossover probability.</td></tr>
+<tr><td><code>f</code></td><td>Differential weight.</td></tr>
+<tr><td><code>nPop</code></td><td>Population size.</td></tr>
+</tbody></table>
+<h3 id="sce_ua"><code>SCE_UA</code></h3>
+<pre><code class="language-python">SCE_UA(ngs=3, npg=7, nps=4, nspl=7, alpha=1.0, beta=0.5, ...)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>ngs</code></td><td>Number of complexes.</td></tr>
+<tr><td><code>npg</code></td><td>Number of points in each complex.</td></tr>
+<tr><td><code>nps</code></td><td>Number of points in each sub-complex.</td></tr>
+<tr><td><code>nspl</code></td><td>Number of evolution steps before shuffling.</td></tr>
+<tr><td><code>alpha</code></td><td>Reflection coefficient.</td></tr>
+<tr><td><code>beta</code></td><td>Contraction coefficient.</td></tr>
+</tbody></table>
+<h3 id="ml_sce_ua"><code>ML_SCE_UA</code></h3>
+<pre><code class="language-python">ML_SCE_UA(ngs=3, npg=7, nps=4, nspl=7, alpha=1.0, beta=0.5, sita=0.2, ...)</code></pre>
+<p><code>ML_SCE_UA</code> uses the same parameters as <code>SCE_UA</code>, plus:</p>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>sita</code></td><td>Multi-level SCE-UA control parameter.</td></tr>
+</tbody></table>
+<h3 id="csa"><code>CSA</code></h3>
+<pre><code class="language-python">CSA(alpha=0.1, beta=0.15, M=3, nPop=25, ...)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>alpha</code></td><td>CSA control parameter.</td></tr>
+<tr><td><code>beta</code></td><td>CSA control parameter.</td></tr>
+<tr><td><code>M</code></td><td>CSA memory or search-control parameter.</td></tr>
+<tr><td><code>nPop</code></td><td>Population size.</td></tr>
+</tbody></table>
+<h3 id="abc"><code>ABC</code></h3>
+<pre><code class="language-python">ABC(employedRate=0.3, limit=50, nPop=50, ...)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>employedRate</code></td><td>Fraction of employed bees.</td></tr>
+<tr><td><code>limit</code></td><td>Trial limit before abandoning a source.</td></tr>
+<tr><td><code>nPop</code></td><td>Population size.</td></tr>
+</tbody></table>
+<h2 id="multi-objective-algorithms">Multi-Objective Algorithms</h2>
+<p>Import:</p>
+<pre><code class="language-python">from UQPyL.optimization.moea import NSGAII, NSGAIII, MOEAD, RVEA</code></pre>
+<h3 id="nsgaii"><code>NSGAII</code></h3>
+<pre><code class="language-python">NSGAII(proC=1.0, disC=20.0, proM=1.0, disM=20.0, nPop=50, ...)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>proC</code></td><td>Crossover probability.</td></tr>
+<tr><td><code>disC</code></td><td>Crossover distribution index.</td></tr>
+<tr><td><code>proM</code></td><td>Mutation probability.</td></tr>
+<tr><td><code>disM</code></td><td>Mutation distribution index.</td></tr>
+<tr><td><code>nPop</code></td><td>Population size.</td></tr>
+</tbody></table>
+<h3 id="nsgaiii"><code>NSGAIII</code></h3>
+<pre><code class="language-python">NSGAIII(proC=1.0, disC=20.0, proM=1.0, disM=20.0, nPop=50, ...)</code></pre>
+<p><code>NSGAIII</code> uses the same public constructor parameters as <code>NSGAII</code>.</p>
+<h3 id="moead"><code>MOEAD</code></h3>
+<pre><code class="language-python">MOEAD(aggregation=&quot;TCH&quot;, nPop=50, ...)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>aggregation</code></td><td>Decomposition aggregation method. One of <code>&quot;PBI&quot;</code>, <code>&quot;TCH&quot;</code>, <code>&quot;TCH_N&quot;</code>, or <code>&quot;TCH_M&quot;</code>.</td></tr>
+<tr><td><code>nPop</code></td><td>Population size.</td></tr>
+</tbody></table>
+<h3 id="rvea"><code>RVEA</code></h3>
+<pre><code class="language-python">RVEA(alpha=2.0, fr=0.1, nPop=50, ...)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>alpha</code></td><td>RVEA penalty parameter.</td></tr>
+<tr><td><code>fr</code></td><td>Reference-vector adaptation frequency.</td></tr>
+<tr><td><code>nPop</code></td><td>Population size.</td></tr>
+</tbody></table>
+<p>Example:</p>
+<pre><code class="language-python">from UQPyL.optimization.moea import NSGAII
+from UQPyL.problem import ZDT1
+
+
+problem = ZDT1(nInput=5)
+algorithm = NSGAII(maxFEs=200, verboseFlag=False, logFlag=False, saveFlag=False)
+
+result = algorithm.run(problem, seed=123)
+print(result.bestDecs.shape)
+print(result.bestObjs.shape)</code></pre>
+<h2 id="expensive-optimization-algorithms">Expensive Optimization Algorithms</h2>
+<p>Import:</p>
+<pre><code class="language-python">from UQPyL.optimization.expensive import ASMO, EGO, MOASMO</code></pre>
+<h3 id="ego"><code>EGO</code></h3>
+<pre><code class="language-python">EGO(nInit=50, maxFEs=1000, maxIters=1000, maxTolerates=None, ...)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>nInit</code></td><td>Number of initial samples.</td></tr>
+<tr><td><code>xInit</code></td><td>Optional initial decision matrix passed to <code>run()</code>.</td></tr>
+<tr><td><code>yInit</code></td><td>Optional initial objective matrix passed to <code>run()</code>.</td></tr>
+</tbody></table>
+<h3 id="asmo"><code>ASMO</code></h3>
+<pre><code class="language-python">ASMO(
+    nInit=50,
+    surrogate=None,
+    optimizer=None,
+    euclidThres=1e-5,
+    maxFEs=1000,
+    maxIters=1000,
+    maxTolerates=None,
+    ...
+)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>nInit</code></td><td>Number of initial samples.</td></tr>
+<tr><td><code>surrogate</code></td><td>Optional surrogate model.</td></tr>
+<tr><td><code>optimizer</code></td><td>Optional optimizer used on the surrogate problem.</td></tr>
+<tr><td><code>euclidThres</code></td><td>Minimum Euclidean distance threshold for accepting new samples.</td></tr>
+<tr><td><code>oneStep</code></td><td>Optional <code>run()</code> flag for one-step execution.</td></tr>
+</tbody></table>
+<h3 id="moasmo"><code>MOASMO</code></h3>
+<pre><code class="language-python">MOASMO(
+    surrogates=None,
+    optimizer=None,
+    pct=0.2,
+    nInit=50,
+    nPop=50,
+    advance_infilling=False,
+    maxFEs=1000,
+    maxIters=100,
+    ...
+)</code></pre>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>surrogates</code></td><td>Optional multi-surrogate object.</td></tr>
+<tr><td><code>optimizer</code></td><td>Optional optimizer used on surrogate problems.</td></tr>
+<tr><td><code>pct</code></td><td>Infill selection fraction.</td></tr>
+<tr><td><code>nInit</code></td><td>Number of initial samples.</td></tr>
+<tr><td><code>nPop</code></td><td>Population size used by the internal optimizer.</td></tr>
+<tr><td><code>advance_infilling</code></td><td>Whether to use advanced infill selection.</td></tr>
+</tbody></table>
+<h2 id="population"><code>Population</code></h2>
+<p><code>Population</code> stores decisions and optional evaluation outputs.</p>
+<pre><code class="language-python">Population(decs, objs=None, cons=None, conWgt=None)</code></pre>
+<table>
+<thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>decs</code></td><td>Decision matrix.</td></tr>
+<tr><td><code>objs</code></td><td>Objective matrix, or <code>None</code> before evaluation.</td></tr>
+<tr><td><code>cons</code></td><td>Constraint matrix, or <code>None</code> when unavailable.</td></tr>
+<tr><td><code>conWgt</code></td><td>Optional constraint weights.</td></tr>
+<tr><td><code>nPop</code></td><td>Population size.</td></tr>
+<tr><td><code>D</code></td><td>Number of decision variables.</td></tr>
+<tr><td><code>nOutput</code></td><td>Number of objective columns when evaluated.</td></tr>
+<tr><td><code>frontNo</code></td><td>Non-dominated front number for multi-objective populations.</td></tr>
+<tr><td><code>crowdDis</code></td><td>Crowding distance for multi-objective populations.</td></tr>
+</tbody></table>
+<p>Common methods:</p>
+<table>
+<thead><tr><th>Method</th><th>Returns</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>copy()</code></td><td><code>Population</code></td><td>Deep copy.</td></tr>
+<tr><td><code>add(pop)</code> / <code>merge(pop)</code></td><td><code>Population</code></td><td>Append another population in place.</td></tr>
+<tr><td><code>merged(pop)</code></td><td><code>Population</code></td><td>Return merged copy.</td></tr>
+<tr><td><code>getBest(k=None)</code></td><td><code>Population</code></td><td>Return best solution or Pareto front.</td></tr>
+<tr><td><code>getParetoFront()</code></td><td><code>Population</code></td><td>Return current Pareto front.</td></tr>
+<tr><td><code>argsort()</code></td><td><code>np.ndarray</code></td><td>Sort solution indices.</td></tr>
+<tr><td><code>clip(lb, ub)</code></td><td><code>Population</code></td><td>Clip decisions in place.</td></tr>
+<tr><td><code>replace(index, pop)</code></td><td><code>Population</code></td><td>Replace members in place.</td></tr>
+<tr><td><code>assignEval(objs, cons=None)</code></td><td><code>Population</code></td><td>Attach objective and constraint values.</td></tr>
+<tr><td><code>size()</code></td><td><code>(int, int)</code></td><td>Return <code>(nPop, D)</code>.</td></tr>
+</tbody></table>
+<h2 id="optreader"><code>OptReader</code></h2>
+<p>Use <code>OptReader</code> to read sqlite snapshots saved with <code>saveFlag=True</code>.</p>
+<pre><code class="language-python">from UQPyL.optimization.runtime import OptReader
+
+
+reader = OptReader(&quot;Result/ga_Sphere_20260509_1200_0000.sqlite3&quot;)
+summary = reader.get_run_summary()
+best = reader.load_last_best()
+reader.close()</code></pre>
+<table>
+<thead><tr><th>Method</th><th>Returns</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>OptReader.list_runs(result_dir)</code></td><td>table-like data</td><td>List saved optimization runs in a result directory.</td></tr>
+<tr><td><code>get_run()</code></td><td><code>dict</code> or <code>None</code></td><td>Return raw run metadata.</td></tr>
+<tr><td><code>get_run_params()</code></td><td><code>dict</code></td><td>Return stored algorithm parameters.</td></tr>
+<tr><td><code>get_run_summary()</code></td><td><code>dict</code></td><td>Return compact run summary.</td></tr>
+<tr><td><code>load_algorithm()</code></td><td>algorithm object</td><td>Reconstruct the saved algorithm class with stored parameters.</td></tr>
+<tr><td><code>load_problem()</code></td><td>problem object</td><td>Load the saved problem payload.</td></tr>
+<tr><td><code>list_snapshots()</code></td><td><code>list[dict]</code></td><td>List saved snapshots.</td></tr>
+<tr><td><code>load_population(snapshotId)</code></td><td><code>Population</code></td><td>Load population for a snapshot.</td></tr>
+<tr><td><code>load_best(snapshotId)</code></td><td><code>Population</code></td><td>Load best or Pareto population for a snapshot.</td></tr>
+<tr><td><code>load_last_population()</code></td><td><code>Population</code></td><td>Load the latest population snapshot.</td></tr>
+<tr><td><code>load_last_best()</code></td><td><code>Population</code></td><td>Load the latest best or Pareto snapshot.</td></tr>
+<tr><td><code>close()</code></td><td><code>None</code></td><td>Close the sqlite connection.</td></tr>
+</tbody></table>
+    </article>
+
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#uqpyl-optimization">`UQPyL.optimization`</a>
+      <a href="#optimization-workflow">Optimization Workflow</a>
+      <a href="#optresult">`OptResult`</a>
+      <a href="#opthistory">`OptHistory`</a>
+      <a href="#single-objective-algorithms">Single-Objective Algorithms</a>
+      <a href="#multi-objective-algorithms">Multi-Objective Algorithms</a>
+      <a href="#expensive-optimization-algorithms">Expensive Optimization Algorithms</a>
+      <a href="#population">`Population`</a>
+      <a href="#optreader">`OptReader`</a>
+    </aside>
+  </main>
+  <script src="assets/vendor/prism/prism.min.js"></script>
+  <script src="assets/vendor/prism/prism-python.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

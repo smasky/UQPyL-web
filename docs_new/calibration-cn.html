@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calibration - UQPyL</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/vendor/prism/prism.min.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav__inner">
+      <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="UQPyL"></a>
+      <nav class="nav-links" id="site-menu">
+        <span class="nav-drawer-title">UQPyL Docs</span>
+        <a href="quick-start-cn.html">Quick Start</a>
+        <a class="is-active" href="user-guide-cn.html">User Guide</a>
+        <a href="examples-cn.html">Examples</a>
+        <a href="api-reference-cn.html">API Reference</a>
+        <a href="changelog-cn.html">Changelog</a>
+        <a href="#">About Us</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="github-link" href="https://github.com/smasky/UQPyL" aria-label="GitHub" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.85 1.2 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a class="language-pill" href="calibration.html" aria-label="Switch language">
+        <span>EN</span><span class="is-current">中文</span>
+      </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <button class="nav-backdrop" type="button" aria-label="Close navigation"></button>
+  </header>
+
+  <main class="article-shell">
+<aside class="doc-sidebar">
+<strong>Documentation</strong>
+<a href="quick-start-cn.html">Quick Start</a>
+<a href="user-guide-cn.html">User Guide</a>
+<a href="problem-cn.html">Problem</a>
+<a href="doe-cn.html">Design of Experiment</a>
+<a href="analysis-cn.html">Sensitivity Analysis</a>
+<a href="surrogate-cn.html">Surrogate Model</a>
+<a href="inference-cn.html">Inference</a>
+<a class="is-active" href="calibration-cn.html">Calibration</a>
+<a href="optimization-cn.html">Optimization</a>
+<span>API Reference</span>
+<a href="api-reference-cn.html">API Overview</a>
+<a href="api-problem-cn.html">Problem API</a>
+<a href="api-doe-cn.html">DOE API</a>
+<a href="api-analysis-cn.html">Analysis API</a>
+<a href="api-surrogate-cn.html">Surrogate API</a>
+<a href="api-inference-cn.html">Inference API</a>
+<a href="api-calibration-cn.html">Calibration API</a>
+<a href="api-optimization-cn.html">Optimization API</a>
+</aside>
+    <article class="article">
+      <span class="kicker">User Guide</span>
+      <h1>Calibration</h1>
+      <p class="subtitle">calibration 模块通过比较仿真结果和观测数据来估计模型参数。</p>
+      <div class="byline">
+        <span class="avatar"></span>
+        <span>UQPyL Team · 2026年5月10日 · 5 分钟阅读</span>
+      </div>
+
+<p><code>calibration</code> 模块通过比较仿真结果和观测数据来估计模型参数。</p>
+<p>当你有观测数据、仿真模型、参数边界，并且希望找到能让仿真接近观测的参数时，使用校准模块。</p>
+<p>校准方法使用 <code>ModelProblem</code>，不是普通 <code>Problem</code>。</p>
+<h2 id="选择校准方法">选择校准方法</h2>
+<table>
+<thead><tr><th>方法</th><th>适合场景</th><th>主要输出</th></tr></thead>
+<tbody>
+<tr><td><code>GLUE</code></td><td>已有候选参数，希望按阈值筛出 behavioral samples。</td><td><code>behavioralDecs</code>, <code>behavioralSims</code></td></tr>
+<tr><td><code>SUFI2</code></td><td>需要 elite samples 和更新后的不确定性边界。</td><td><code>eliteDecs</code>, <code>updatedLb</code>, <code>updatedUb</code>, <code>pfactor</code>, <code>rfactor</code></td></tr>
+<tr><td><code>ES</code></td><td>需要一次 ensemble smoother 更新。</td><td><code>posteriorDecs</code>, <code>posteriorSims</code></td></tr>
+<tr><td><code>IES</code></td><td>需要多轮 ensemble smoother 更新。</td><td><code>posteriorDecs</code>, <code>posteriorSims</code>, 迭代历史</td></tr>
+</tbody></table>
+<p>实践默认：已有候选样本时先用 <code>GLUE</code>；关心参数不确定性边界时用 <code>SUFI2</code>；做 ensemble smoothing 时用 <code>ES</code> 或 <code>IES</code>。</p>
+<h2 id="校准工作流">校准工作流</h2>
+<pre><code class="language-text">obs + simFunc + 参数边界 -&gt; ModelProblem -&gt; calibration.run(...) -&gt; CalResult</code></pre>
+<table>
+<thead><tr><th>步骤</th><th>动作</th></tr></thead>
+<tbody>
+<tr><td>准备观测</td><td><code>obs</code> 使用二维数组，shape 为 <code>(n_time, n_series)</code>。</td></tr>
+<tr><td>定义仿真</td><td>写 <code>simFunc(X)</code>，支持批量参数行。</td></tr>
+<tr><td>构建 <code>ModelProblem</code></td><td>提供 <code>nInput</code>、<code>lb</code>、<code>ub</code>、<code>simFunc</code>、<code>obs</code>，可选 <code>mask</code>。</td></tr>
+<tr><td>选择方法</td><td>使用 <code>GLUE</code>、<code>SUFI2</code>、<code>ES</code> 或 <code>IES</code>。</td></tr>
+<tr><td>读取结果</td><td>查看 <code>bestDecs</code>、<code>bestSim</code>、posterior、elite 或 behavioral samples。</td></tr>
+</tbody></table>
+<h2 id="构建-modelproblem">构建 <code>ModelProblem</code></h2>
+<p>这个 toy model 中，两个参数直接对应两个观测时刻：</p>
+<pre><code class="language-text">params [p1, p2] -&gt; simulation [p1, p2]
+obs = [1.0, 2.0]</code></pre>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import ModelProblem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+obs = np.array([[1.0], [2.0]])
+
+
+def simFunc(X):
+    X = np.atleast_2d(X)
+    sim = np.zeros((X.shape[0], 2, 1))
+    sim[:, 0, 0] = X[:, 0]
+    sim[:, 1, 0] = X[:, 1]
+    return sim
+
+
+problem = ModelProblem(nInput=2, ub=3.0, lb=0.0, simFunc=simFunc, obs=obs, simLabels=[&quot;Q&quot;], name=&quot;ToyModel&quot;)
+
+sim = problem.simFunc([[1.0, 2.0]])
+
+print(sim.shape)
+print(problem.flattenObs())
+print(problem.flattenMask())</code></pre>
+<table>
+<thead><tr><th>对象</th><th>形状</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>X</code></td><td><code>(n_samples, n_input)</code></td><td>候选参数行。</td></tr>
+<tr><td><code>obs</code></td><td><code>(n_time, n_series)</code></td><td>观测数据。</td></tr>
+<tr><td><code>simFunc(X)</code></td><td><code>(n_samples, n_time, n_series)</code></td><td>每个候选参数对应的仿真结果。</td></tr>
+<tr><td>flattened simulation</td><td><code>(n_samples, n_time * n_series)</code></td><td>内部评分布局。</td></tr>
+</tbody></table>
+<h2 id="运行-glue">运行 GLUE</h2>
+<p><code>GLUE</code> 会对每个候选参数评分，并保留通过阈值的 behavioral samples。</p>
+<p>对于 <code>rmse</code> 这类越小越好的指标：</p>
+<pre><code class="language-text">score &lt;= threshold</code></pre>
+<p>对于 <code>nse</code> 这类越大越好的指标：</p>
+<pre><code class="language-text">score &gt;= threshold</code></pre>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.calibration import GLUE
+from UQPyL.problem import ModelProblem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+obs = np.array([[1.0], [2.0]])
+
+
+def simFunc(X):
+    X = np.atleast_2d(X)
+    sim = np.zeros((X.shape[0], 2, 1))
+    sim[:, 0, 0] = X[:, 0]
+    sim[:, 1, 0] = X[:, 1]
+    return sim
+
+
+problem = ModelProblem(nInput=2, ub=3.0, lb=0.0, simFunc=simFunc, obs=obs, simLabels=[&quot;Q&quot;], name=&quot;ToyModel&quot;)
+X = np.array([[1.0, 2.0], [1.0, 2.4], [0.0, 0.0]])
+
+result = GLUE(metric=&quot;rmse&quot;, verboseFlag=False, logFlag=False, saveFlag=False).run(problem, X, threshold=0.3)
+
+print(result.bestDecs)
+print(result.bestSim)
+print(result.behavioralDecs)
+print(result.diagnostics[&quot;scores&quot;])
+print(result.diagnostics[&quot;behavioralMask&quot;])</code></pre>
+<table>
+<thead><tr><th>输出</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>bestDecs</code></td><td>最优参数行。</td></tr>
+<tr><td><code>bestSim</code></td><td>最优参数对应的仿真输出。</td></tr>
+<tr><td><code>behavioralDecs</code></td><td>通过阈值的候选参数行。</td></tr>
+<tr><td><code>scores</code></td><td>每个候选参数的指标值。</td></tr>
+<tr><td><code>behavioralMask</code></td><td>每个候选参数是否通过阈值。</td></tr>
+</tbody></table>
+<h2 id="指标方向">指标方向</h2>
+<table>
+<thead><tr><th>指标</th><th>更好方向</th></tr></thead>
+<tbody>
+<tr><td><code>mse</code></td><td>越小越好</td></tr>
+<tr><td><code>mae</code></td><td>越小越好</td></tr>
+<tr><td><code>rmse</code></td><td>越小越好</td></tr>
+<tr><td><code>nse</code></td><td>越大越好</td></tr>
+<tr><td><code>r2</code></td><td>越大越好</td></tr>
+<tr><td><code>pbias</code></td><td>越小越好</td></tr>
+<tr><td><code>pearson_r</code></td><td>越大越好</td></tr>
+<tr><td><code>kge</code></td><td>越大越好</td></tr>
+</tbody></table>
+<p>阈值方向由指标决定。不要把 <code>rmse</code> 的阈值逻辑直接套到 <code>nse</code> 上。</p>
+<h2 id="使用-mask">使用 Mask</h2>
+<p><code>mask</code> 用来在评分时忽略部分观测值，形状必须与 <code>obs</code> 一致。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.problem import ModelProblem
+
+
+obs = np.array([[1.0, 10.0], [2.0, 20.0]])
+mask = np.array([[False, True], [False, True]])
+
+
+def simFunc(X):
+    X = np.atleast_2d(X)
+    sim = np.zeros((X.shape[0], 2, 2))
+    sim[:, 0, 0] = X[:, 0]
+    sim[:, 1, 0] = X[:, 1]
+    sim[:, :, 1] = 999.0
+    return sim
+
+
+problem = ModelProblem(nInput=2, ub=3.0, lb=0.0, simFunc=simFunc, obs=obs, mask=mask, simLabels=[&quot;Q&quot;, &quot;Ignored&quot;], name=&quot;MaskedToyModel&quot;)
+
+print(problem.obs.shape)
+print(problem.mask.shape)
+print(problem.flattenMask())</code></pre>
+<p>被 mask 的位置不会参与校准评分。</p>
+<h2 id="运行-sufi2">运行 SUFI2</h2>
+<p><code>SUFI2</code> 会选择 elite samples，并根据 elite samples 更新参数不确定性边界。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.calibration import SUFI2
+from UQPyL.problem import ModelProblem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+obs = np.array([[1.0], [2.0]])
+
+
+def simFunc(X):
+    X = np.atleast_2d(X)
+    sim = np.zeros((X.shape[0], 2, 1))
+    sim[:, 0, 0] = X[:, 0]
+    sim[:, 1, 0] = X[:, 1]
+    return sim
+
+
+problem = ModelProblem(nInput=2, ub=3.0, lb=0.0, simFunc=simFunc, obs=obs, simLabels=[&quot;Q&quot;], name=&quot;ToyModel&quot;)
+X = np.array([[1.0, 2.0], [1.0, 2.4], [0.0, 0.0]])
+
+result = SUFI2(verboseFlag=False, logFlag=False, saveFlag=False).run(problem, X, eliteSize=2)
+
+print(result.bestDecs)
+print(result.eliteDecs)
+print(result.diagnostics[&quot;updatedLb&quot;])
+print(result.diagnostics[&quot;updatedUb&quot;])
+print(result.diagnostics[&quot;pfactor&quot;], result.diagnostics[&quot;rfactor&quot;])</code></pre>
+<table>
+<thead><tr><th>输出</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>eliteDecs</code></td><td>排名前 <code>eliteSize</code> 的参数行。</td></tr>
+<tr><td><code>updatedLb</code>, <code>updatedUb</code></td><td>从 elite samples 得到的新边界。</td></tr>
+<tr><td><code>pfactor</code></td><td>观测被不确定性带包住的比例。</td></tr>
+<tr><td><code>rfactor</code></td><td>不确定性带宽度相对观测变化的大小。</td></tr>
+</tbody></table>
+<h2 id="运行-es-ies">运行 ES / IES</h2>
+<p><code>ES</code> 执行一次 ensemble smoother 更新；<code>IES</code> 执行多轮更新。</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.calibration import ES, IES
+from UQPyL.problem import ModelProblem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+obs = np.array([[1.0], [2.0]])
+
+
+def simFunc(X):
+    X = np.atleast_2d(X)
+    sim = np.zeros((X.shape[0], 2, 1))
+    sim[:, 0, 0] = X[:, 0]
+    sim[:, 1, 0] = X[:, 1] ** 2
+    return sim
+
+
+problem = ModelProblem(nInput=2, ub=3.0, lb=0.0, simFunc=simFunc, obs=obs, simLabels=[&quot;Q&quot;], name=&quot;NonlinearToyModel&quot;)
+X = np.array([[0.0, 0.5], [2.0, 1.0], [1.5, 2.0]])
+
+esResult = ES(verboseFlag=False, logFlag=False, saveFlag=False).run(problem, X)
+iesResult = IES(maxIters=4, lam=1e-6, verboseFlag=False, logFlag=False, saveFlag=False).run(problem, X)
+
+print(iesResult.bestDecs)
+print(iesResult.posteriorDecs.shape)
+print(iesResult.posteriorSims.shape)
+print(len(iesResult.history.metricsHistory))
+print(np.mean(esResult.diagnostics[&quot;scores&quot;]), np.mean(iesResult.diagnostics[&quot;scores&quot;]))</code></pre>
+<p>用 <code>history.metricsHistory</code> 查看迭代级摘要。</p>
+<h2 id="读取-calresult">读取 <code>CalResult</code></h2>
+<table>
+<thead><tr><th>字段</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>bestDecs</code></td><td>当前指标下最优参数行。</td></tr>
+<tr><td><code>bestSim</code></td><td><code>bestDecs</code> 对应仿真，按观测向量布局展平。</td></tr>
+<tr><td><code>behavioralDecs</code>, <code>behavioralSims</code></td><td>GLUE 通过阈值的样本。</td></tr>
+<tr><td><code>eliteDecs</code>, <code>eliteSims</code></td><td>SUFI2 elite samples。</td></tr>
+<tr><td><code>posteriorDecs</code>, <code>posteriorSims</code></td><td>ES 或 IES 的 posterior ensemble。</td></tr>
+<tr><td><code>diagnostics</code></td><td>方法相关的分数、mask、边界和摘要。</td></tr>
+<tr><td><code>history.metricsHistory</code></td><td>迭代方法的每轮摘要。</td></tr>
+<tr><td><code>summary()</code></td><td>适合报告的紧凑字典。</td></tr>
+</tbody></table>
+<h2 id="常见错误">常见错误</h2>
+<table>
+<thead><tr><th>错误</th><th>修正</th></tr></thead>
+<tbody>
+<tr><td>用普通 <code>Problem</code> 做校准</td><td>使用带 <code>simFunc</code> 和 <code>obs</code> 的 <code>ModelProblem</code>。</td></tr>
+<tr><td><code>simFunc</code> 返回形状错误</td><td>返回 <code>(n_samples, n_time, n_series)</code>。</td></tr>
+<tr><td><code>obs</code> 是一维数组</td><td>使用二维数组，例如 <code>obs.reshape(-1, 1)</code>。</td></tr>
+<tr><td>忘记指标方向</td><td>对越小越好的指标用 <code>&lt;= threshold</code>，对越大越好的指标用 <code>&gt;= threshold</code>。</td></tr>
+<tr><td>GLUE 阈值过严</td><td>查看 <code>diagnostics[&quot;scores&quot;]</code> 后调整阈值。</td></tr>
+<tr><td><code>mask</code> 形状不对</td><td>保证 <code>mask.shape == obs.shape</code>。</td></tr>
+<tr><td>期待 <code>bestSim</code> 保持三维</td><td>结果中仿真通常是评分布局；需要时间序列时按 <code>obs.shape</code> reshape。</td></tr>
+</tbody></table>
+<h2 id="下一步">下一步</h2>
+<table>
+<thead><tr><th>目标</th><th>阅读</th></tr></thead>
+<tbody>
+<tr><td>构建仿真问题</td><td><a href="problem-cn.html">Problem</a></td></tr>
+<tr><td>生成候选参数集</td><td><a href="doe-cn.html">Design of Experiment</a></td></tr>
+<tr><td>查构造参数和结果字段</td><td><a href="api-calibration-cn.html">Calibration API</a></td></tr>
+<tr><td>对比推断工作流</td><td><a href="inference-cn.html">Inference</a></td></tr>
+<tr><td>查看完整工作流</td><td><a href="examples-cn.html">Examples</a></td></tr>
+</tbody></table>
+    </article>
+
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#选择校准方法">选择校准方法</a>
+      <a href="#校准工作流">校准工作流</a>
+      <a href="#构建-modelproblem">构建 `ModelProblem`</a>
+      <a href="#运行-glue">运行 GLUE</a>
+      <a href="#指标方向">指标方向</a>
+      <a href="#使用-mask">使用 Mask</a>
+      <a href="#运行-sufi2">运行 SUFI2</a>
+      <a href="#运行-es-ies">运行 ES / IES</a>
+      <a href="#读取-calresult">读取 `CalResult`</a>
+      <a href="#常见错误">常见错误</a>
+      <a href="#下一步">下一步</a>
+    </aside>
+  </main>
+  <script src="assets/vendor/prism/prism.min.js"></script>
+  <script src="assets/vendor/prism/prism-python.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Optimization API - UQPyL</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/vendor/prism/prism.min.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav__inner">
+      <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="UQPyL"></a>
+      <nav class="nav-links" id="site-menu">
+        <span class="nav-drawer-title">UQPyL Docs</span>
+        <a href="quick-start-cn.html">Quick Start</a>
+        <a href="user-guide-cn.html">User Guide</a>
+        <a href="examples-cn.html">Examples</a>
+        <a class="is-active" href="api-reference-cn.html">API Reference</a>
+        <a href="changelog-cn.html">Changelog</a>
+        <a href="#">About Us</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="github-link" href="https://github.com/smasky/UQPyL" aria-label="GitHub" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.85 1.2 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a class="language-pill" href="api-optimization.html" aria-label="Switch language">
+        <span>EN</span><span class="is-current">中文</span>
+      </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <button class="nav-backdrop" type="button" aria-label="Close navigation"></button>
+  </header>
+
+  <main class="article-shell">
+<aside class="doc-sidebar">
+<strong>Documentation</strong>
+<a href="quick-start-cn.html">Quick Start</a>
+<a href="user-guide-cn.html">User Guide</a>
+<a href="problem-cn.html">Problem</a>
+<a href="doe-cn.html">Design of Experiment</a>
+<a href="analysis-cn.html">Sensitivity Analysis</a>
+<a href="surrogate-cn.html">Surrogate Model</a>
+<a href="inference-cn.html">Inference</a>
+<a href="calibration-cn.html">Calibration</a>
+<a href="optimization-cn.html">Optimization</a>
+<span>API Reference</span>
+<a href="api-reference-cn.html">API Overview</a>
+<a href="api-problem-cn.html">Problem API</a>
+<a href="api-doe-cn.html">DOE API</a>
+<a href="api-analysis-cn.html">Analysis API</a>
+<a href="api-surrogate-cn.html">Surrogate API</a>
+<a href="api-inference-cn.html">Inference API</a>
+<a href="api-calibration-cn.html">Calibration API</a>
+<a class="is-active" href="api-optimization-cn.html">Optimization API</a>
+</aside>
+    <article class="article">
+      <span class="kicker">API Reference</span>
+      <h1>Optimization API</h1>
+      <p class="subtitle">optimization 模块运行单目标、多目标和昂贵模型优化算法。</p>
+      <div class="byline">
+        <span class="avatar"></span>
+        <span>UQPyL Team · 2026年5月10日 · 5 分钟阅读</span>
+      </div>
+
+<h2 id="uqpyl-optimization"><code>UQPyL.optimization</code></h2>
+<p><code>optimization</code> 模块运行单目标、多目标和昂贵模型优化算法。</p>
+<h2 id="导入">导入</h2>
+<pre><code class="language-python">from UQPyL.optimization.soea import GA, PSO, DE
+from UQPyL.optimization.moea import NSGAII
+from UQPyL.optimization.runtime import OptReader</code></pre>
+<h2 id="公共对象">公共对象</h2>
+<table>
+<thead><tr><th>类别</th><th>对象</th></tr></thead>
+<tbody>
+<tr><td>单目标算法</td><td><code>GA</code>, <code>PSO</code>, <code>DE</code>, <code>SCE_UA</code>, <code>ML_SCE_UA</code>, <code>CSA</code>, <code>ABC</code></td></tr>
+<tr><td>多目标算法</td><td><code>NSGAII</code>, <code>NSGAIII</code>, <code>MOEAD</code>, <code>RVEA</code></td></tr>
+<tr><td>昂贵优化算法</td><td><code>EGO</code>, <code>ASMO</code>, <code>MOASMO</code></td></tr>
+<tr><td>结果对象</td><td><code>OptResult</code>, <code>OptHistory</code></td></tr>
+<tr><td>种群对象</td><td><code>Population</code></td></tr>
+<tr><td>保存结果 reader</td><td><code>OptReader</code></td></tr>
+</tbody></table>
+<h2 id="通用调用">通用调用</h2>
+<pre><code class="language-text">result = algorithm.run(problem, seed=123)</code></pre>
+<p>构造函数通常接受：</p>
+<table>
+<thead><tr><th>参数</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>nPop</code></td><td>种群规模。</td></tr>
+<tr><td><code>maxFEs</code></td><td>最大函数评估次数。</td></tr>
+<tr><td><code>maxIters</code></td><td>最大迭代次数。</td></tr>
+<tr><td><code>verboseFlag</code>, <code>verboseFreq</code></td><td>终端输出控制。</td></tr>
+<tr><td><code>logFlag</code></td><td>是否写文本日志。</td></tr>
+<tr><td><code>saveFlag</code>, <code>saveFreq</code></td><td>是否保存 sqlite 和快照间隔。</td></tr>
+</tbody></table>
+<h2 id="算法选择">算法选择</h2>
+<table>
+<thead><tr><th>任务</th><th>推荐起点</th></tr></thead>
+<tbody>
+<tr><td>普通单目标连续优化</td><td><code>GA</code>, <code>PSO</code>, <code>DE</code></td></tr>
+<tr><td>水文/参数校准类全局搜索</td><td><code>SCE_UA</code>, <code>ML_SCE_UA</code></td></tr>
+<tr><td>多目标 Pareto 搜索</td><td><code>NSGAII</code></td></tr>
+<tr><td>参考方向多目标优化</td><td><code>NSGAIII</code>, <code>RVEA</code>, <code>MOEAD</code></td></tr>
+<tr><td>昂贵单目标优化</td><td><code>EGO</code>, <code>ASMO</code></td></tr>
+<tr><td>昂贵多目标优化</td><td><code>MOASMO</code></td></tr>
+</tbody></table>
+<h2 id="optresult"><code>OptResult</code></h2>
+<table>
+<thead><tr><th>字段</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>bestDecs</code></td><td>最佳决策行；多目标时通常是 Pareto 决策矩阵。</td></tr>
+<tr><td><code>bestObjs</code></td><td><code>bestDecs</code> 对应目标值。</td></tr>
+<tr><td><code>bestCons</code></td><td>对应约束值，无约束时为 <code>None</code>。</td></tr>
+<tr><td><code>bestFeasible</code></td><td>最佳解是否可行。</td></tr>
+<tr><td><code>bestMetric</code></td><td>多目标或特定算法的进展指标。</td></tr>
+<tr><td><code>FEs</code></td><td>函数评估次数。</td></tr>
+<tr><td><code>iters</code></td><td>迭代数。</td></tr>
+<tr><td><code>history</code></td><td>运行历史。</td></tr>
+<tr><td><code>summary()</code></td><td>摘要字典。</td></tr>
+</tbody></table>
+<h2 id="population"><code>Population</code></h2>
+<p><code>Population</code> 存储优化中的成员。</p>
+<table>
+<thead><tr><th>字段</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>decs</code></td><td>决策矩阵。</td></tr>
+<tr><td><code>objs</code></td><td>目标矩阵。</td></tr>
+<tr><td><code>cons</code></td><td>约束矩阵。</td></tr>
+<tr><td><code>cv</code></td><td>约束违反度。</td></tr>
+<tr><td><code>feasible</code></td><td>可行性标记。</td></tr>
+</tbody></table>
+<h2 id="optreader"><code>OptReader</code></h2>
+<p>用于读取 <code>saveFlag=True</code> 保存的优化 sqlite。</p>
+<table>
+<thead><tr><th>方法</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>list_runs(result_dir)</code></td><td>列出优化结果。</td></tr>
+<tr><td><code>get_run_summary()</code></td><td>读取运行摘要。</td></tr>
+<tr><td><code>get_run_params()</code></td><td>读取运行参数。</td></tr>
+<tr><td><code>list_snapshots()</code></td><td>列出保存的快照。</td></tr>
+<tr><td><code>load_last_snapshot_members()</code></td><td>读取最后一个快照中的成员。</td></tr>
+<tr><td><code>load_result()</code></td><td>重建 <code>OptResult</code>。</td></tr>
+</tbody></table>
+<h2 id="下一步">下一步</h2>
+<table>
+<thead><tr><th>目标</th><th>阅读</th></tr></thead>
+<tbody>
+<tr><td>用户指南</td><td><a href="../optimization-cn.html">Optimization</a></td></tr>
+<tr><td>定义优化问题</td><td><a href="problem-cn.html">Problem API</a></td></tr>
+<tr><td>代理辅助优化</td><td><a href="surrogate-cn.html">Surrogate API</a></td></tr>
+</tbody></table>
+    </article>
+
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#uqpyl-optimization">`UQPyL.optimization`</a>
+      <a href="#导入">导入</a>
+      <a href="#公共对象">公共对象</a>
+      <a href="#通用调用">通用调用</a>
+      <a href="#算法选择">算法选择</a>
+      <a href="#optresult">`OptResult`</a>
+      <a href="#population">`Population`</a>
+      <a href="#optreader">`OptReader`</a>
+      <a href="#下一步">下一步</a>
+    </aside>
+  </main>
+  <script src="assets/vendor/prism/prism.min.js"></script>
+  <script src="assets/vendor/prism/prism-python.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

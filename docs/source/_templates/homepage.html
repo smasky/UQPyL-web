@@ -1,0 +1,289 @@
+<div class="container sk-landing-container pt-3 sk-landing-body" role="main">
+
+  <section class="sk-block-section" id="problem-workflow">
+    <div class="sk-section-head">
+      <div>
+        <h2 data-i18n="home.problem.title">{{ "问题与工作流" if is_zh else "Problem and Workflow" }}</h2>
+        <p data-i18n="home.problem.text">{{ "UQPyL 从可复用的问题定义出发，在同一接口下连接采样、分析、推断、代理模型、校准与优化流程。" if is_zh else "UQPyL starts from a reusable problem definition, then connects sampling, analysis, inference, surrogate modelling, calibration, and optimization around the same interface." }}</p>
+      </div>
+    </div>
+
+    <div class="sk-problem-lab">
+      <div class="sk-problem-panel sk-workflow-steps">
+        <div class="sk-panel-topline">
+          <span class="sk-status-dot"></span>
+          <span data-i18n="home.problem.once.chip">{{ "Problem First" if is_zh else "Problem First" }}</span>
+        </div>
+
+        <ol class="sk-step-list" aria-label="Problem workflow steps">
+          <li class="sk-step">
+            <span class="sk-step-index">01</span>
+            <div>
+              <h3 data-i18n="home.problem.step.define.title">{{ "定义问题" if is_zh else "Define a Problem" }}</h3>
+              <p data-i18n="home.problem.step.define.text">{{ "把变量、边界、目标、约束或仿真模型封装成统一入口。" if is_zh else "Wrap variables, bounds, objectives, constraints, or simulations into one shared entry point." }}</p>
+              <span class="sk-step-code">Problem/ModelProblem</span>
+            </div>
+          </li>
+
+          <li class="sk-step">
+            <span class="sk-step-index">02</span>
+            <div>
+              <h3 data-i18n="home.problem.step.method.title">{{ "选择方法" if is_zh else "Run a Method" }}</h3>
+              <p data-i18n="home.problem.step.method.text">{{ "把同一个 problem 传给采样、分析、优化、推断、校准或代理模型模块。" if is_zh else "Pass the same problem into DOE, analysis, optimization, inference, calibration, or surrogate modules." }}</p>
+              <span class="sk-step-code">DOE/Analysis/Optimization/Inference/Calibration/Surrogate</span>
+            </div>
+          </li>
+
+          <li class="sk-step">
+            <span class="sk-step-index">03</span>
+            <div>
+              <h3 data-i18n="home.problem.step.result.title">{{ "查看结果" if is_zh else "Inspect Results" }}</h3>
+              <p data-i18n="home.problem.step.result.text">{{ "读取标准结果对象，或查看保存下来的运行记录。" if is_zh else "Read standard result objects or inspect saved runtime records." }}</p>
+              <span class="sk-step-code">verbose/log/save</span>
+            </div>
+          </li>
+        </ol>
+
+        <div class="sk-inline-actions">
+          <a href="user_guide/problem.html" class="sk-btn-cyan btn" role="button" data-i18n="home.action.problem">{{ "如何定义 Problem" if is_zh else "How to Define Problem" }}</a>
+          <a href="getting_start.html" class="sk-btn-light btn" role="button" data-i18n="home.action.start">{{ "开始使用" if is_zh else "Get Started" }}</a>
+        </div>
+      </div>
+
+      <div class="sk-workflow-map sk-architecture-map" aria-label="Problem workflow map">
+        <div class="sk-map-note" data-i18n="home.workflow.chip">{{ "模块地图" if is_zh else "Module Map" }}</div>
+        <img src="_static/architecture.png" alt="UQPyL architecture map" class="sk-architecture-img">
+      </div>
+    </div>
+  </section>
+
+  <section class="sk-block-section" id="modules">
+    <div class="sk-section-head">
+      <div>
+        <h2 data-i18n="home.modules.title">{{ "六大功能模块" if is_zh else "Six Functional Modules" }}</h2>
+        <p data-i18n="home.modules.text">{{ "每个模块负责不确定性量化、校准与优化工作流中的一个核心环节。" if is_zh else "Each module covers one part of the uncertainty quantification, calibration, and optimization workflow." }}</p>
+      </div>
+    </div>
+
+    <div class="row no-gutters">
+      <div class="col-md-4 mb-3 px-md-2 sk-px-xl-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <div class="sk-card-head">
+              <h4 class="sk-card-title card-title"><a href="user_guide/doe.html" data-i18n="home.module.doe.title">{{ "试验设计" if is_zh else "Design of Experiment" }}</a></h4>
+              <span class="sk-card-index">01</span>
+            </div>
+            <p data-i18n="home.module.doe.text">{{ "生成用于模型探索、敏感性分析、推断和代理模型训练的样本。" if is_zh else "Generate samples for model exploration, sensitivity analysis, inference, and surrogate model training." }}</p>
+          </div>
+          <div class="sk-card-img-container overflow-hidden mx-2 flex-fill">
+            <img src="_static/doe.png" alt="Design of Experiment" class="img-fluid">
+          </div>
+          <div class="sk-tag-row sk-module-tags">
+            <span class="sk-tag">LHS</span>
+            <span class="sk-tag">Sobol</span>
+            <span class="sk-tag">Saltelli</span>
+          </div>
+          <a href="user_guide/doe.html" class="sk-btn-cyan btn" role="button" data-i18n="home.action.view">{{ "查看" if is_zh else "View" }}</a>
+        </div>
+      </div>
+
+      <div class="col-md-4 mb-3 px-md-2 sk-px-xl-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <div class="sk-card-head">
+              <h4 class="sk-card-title card-title"><a href="user_guide/surrogate.html" data-i18n="home.module.surrogate.title">{{ "代理模型" if is_zh else "Surrogate Model" }}</a></h4>
+              <span class="sk-card-index">02</span>
+            </div>
+            <p data-i18n="home.module.surrogate.text">{{ "近似高成本模型，并加速分析或优化流程。" if is_zh else "Approximate expensive models and accelerate analysis or optimization workflows." }}</p>
+          </div>
+          <div class="sk-card-img-container overflow-hidden mx-2 flex-fill">
+            <img src="_static/surrogate.png" alt="Surrogate Model" class="img-fluid">
+          </div>
+          <div class="sk-tag-row sk-module-tags">
+            <span class="sk-tag">Kriging</span>
+            <span class="sk-tag">GP</span>
+            <span class="sk-tag">RBF</span>
+          </div>
+          <a href="user_guide/surrogate.html" class="sk-btn-cyan btn" role="button" data-i18n="home.action.view">{{ "查看" if is_zh else "View" }}</a>
+        </div>
+      </div>
+
+      <div class="col-md-4 mb-3 px-md-2 sk-px-xl-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <div class="sk-card-head">
+              <h4 class="sk-card-title card-title"><a href="user_guide/analysis.html" data-i18n="home.module.analysis.title">{{ "敏感性分析" if is_zh else "Sensitivity Analysis" }}</a></h4>
+              <span class="sk-card-index">03</span>
+            </div>
+            <p data-i18n="home.module.analysis.text">{{ "量化输入不确定性对输出的影响，并识别关键变量。" if is_zh else "Quantify how input uncertainties influence outputs and identify important variables." }}</p>
+          </div>
+          <div class="sk-card-img-container overflow-hidden mx-2 flex-fill">
+            <img src="_static/analysis.png" alt="Sensitivity Analysis" class="img-fluid">
+          </div>
+          <div class="sk-tag-row sk-module-tags">
+            <span class="sk-tag">Sobol</span>
+            <span class="sk-tag">FAST</span>
+            <span class="sk-tag">Morris</span>
+          </div>
+          <a href="user_guide/analysis.html" class="sk-btn-cyan btn" role="button" data-i18n="home.action.view">{{ "查看" if is_zh else "View" }}</a>
+        </div>
+      </div>
+
+      <div class="col-md-4 mb-3 px-md-2 sk-px-xl-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <div class="sk-card-head">
+              <h4 class="sk-card-title card-title"><a href="user_guide/index.html" data-i18n="home.module.inference.title">{{ "参数推断" if is_zh else "Inference" }}</a></h4>
+              <span class="sk-card-index">04</span>
+            </div>
+            <p data-i18n="home.module.inference.text">{{ "使用贝叶斯采样方法估计不确定参数和后验分布。" if is_zh else "Estimate uncertain parameters and posterior distributions with Bayesian sampling methods." }}</p>
+          </div>
+          <div class="sk-card-img-container overflow-hidden mx-2 flex-fill">
+            <img src="_static/inference.png" alt="Inference" class="img-fluid">
+          </div>
+          <div class="sk-tag-row sk-module-tags">
+            <span class="sk-tag">MH</span>
+            <span class="sk-tag">DEMC</span>
+            <span class="sk-tag">DREAM-ZS</span>
+          </div>
+          <a href="user_guide/index.html" class="sk-btn-cyan btn" role="button" data-i18n="home.action.view">{{ "查看" if is_zh else "View" }}</a>
+        </div>
+      </div>
+
+      <div class="col-md-4 mb-3 px-md-2 sk-px-xl-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <div class="sk-card-head">
+              <h4 class="sk-card-title card-title"><a href="user_guide/index.html" data-i18n="home.module.calibration.title">{{ "模型校准" if is_zh else "Calibration" }}</a></h4>
+              <span class="sk-card-index">05</span>
+            </div>
+            <p data-i18n="home.module.calibration.text">{{ "校准模型参数，并支持水文模型或外部模型工作流。" if is_zh else "Calibrate model parameters and support hydrological or external-model workflows." }}</p>
+          </div>
+          <div class="sk-card-img-container overflow-hidden mx-2 flex-fill">
+            <img src="_static/calibration.png" alt="Calibration" class="img-fluid">
+          </div>
+          <div class="sk-tag-row sk-module-tags">
+            <span class="sk-tag">GLUE</span>
+            <span class="sk-tag">SUFI2</span>
+            <span class="sk-tag">IES</span>
+          </div>
+          <a href="user_guide/index.html" class="sk-btn-cyan btn" role="button" data-i18n="home.action.view">{{ "查看" if is_zh else "View" }}</a>
+        </div>
+      </div>
+
+      <div class="col-md-4 mb-3 px-md-2 sk-px-xl-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <div class="sk-card-head">
+              <h4 class="sk-card-title card-title"><a href="user_guide/optimization.html" data-i18n="home.module.optimization.title">{{ "优化" if is_zh else "Optimization" }}</a></h4>
+              <span class="sk-card-index">06</span>
+            </div>
+            <p data-i18n="home.module.optimization.text">{{ "使用单目标、多目标和代理辅助算法搜索最优决策。" if is_zh else "Search for optimal decisions with single-objective, multi-objective, and surrogate-assisted algorithms." }}</p>
+          </div>
+          <div class="sk-card-img-container overflow-hidden mx-2 flex-fill">
+            <img src="_static/optimization.png" alt="Optimization" class="img-fluid">
+          </div>
+          <div class="sk-tag-row sk-module-tags">
+            <span class="sk-tag">SCE-UA</span>
+            <span class="sk-tag">NSGA-II</span>
+            <span class="sk-tag">ASMO</span>
+          </div>
+          <a href="user_guide/optimization.html" class="sk-btn-cyan btn" role="button" data-i18n="home.action.view">{{ "查看" if is_zh else "View" }}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sk-block-section" id="cases">
+    <div class="sk-section-head">
+      <div>
+        <h2 data-i18n="home.cases.title">{{ "应用案例" if is_zh else "Application Cases" }}</h2>
+        <p data-i18n="home.cases.text">{{ "展示水文校准、代理辅助优化和连续不确定性工作流中的代表性应用。" if is_zh else "Representative studies across hydrological calibration, surrogate-assisted optimization, and connected uncertainty workflows." }}</p>
+      </div>
+    </div>
+
+    <div class="row no-gutters">
+      <div class="col-md-4 mb-3 px-md-2 sk-px-xl-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <h4 class="sk-card-title card-title" data-i18n="home.case.dongjiang.title">{{ "东江流域" if is_zh else "Dongjiang River Basin" }}</h4>
+            <p data-i18n="home.case.dongjiang.text">{{ "结合敏感性分析和不确定性评估的水文模型校准案例。" if is_zh else "Hydrological model calibration with sensitivity analysis and uncertainty evaluation." }}</p>
+          </div>
+          <div class="sk-card-img-container overflow-hidden mx-2 flex-fill">
+            <img src="_static/pic/background_dongjiang.jpg" alt="Dongjiang River Basin" class="img-fluid">
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4 mb-3 px-md-2 sk-px-xl-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <h4 class="sk-card-title card-title" data-i18n="home.case.sao.title">{{ "代理辅助优化" if is_zh else "Surrogate-Assisted Optimization" }}</h4>
+            <p data-i18n="home.case.sao.text">{{ "在高成本仿真场景中使用自适应代理模型进行优化。" if is_zh else "Optimization under expensive simulation settings with adaptive surrogate modelling." }}</p>
+          </div>
+          <div class="sk-card-img-container overflow-hidden mx-2 flex-fill">
+            <img src="_static/pic/opWithSurrogate.svg" alt="Surrogate-assisted optimization" class="img-fluid">
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4 mb-3 px-md-2 sk-px-xl-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <h4 class="sk-card-title card-title" data-i18n="home.case.workflow.title">{{ "工作流概览" if is_zh else "Workflow Overview" }}</h4>
+            <p data-i18n="home.case.workflow.text">{{ "展示 problem、模块和实际工作流如何连接的紧凑视图。" if is_zh else "A compact end-to-end view of how problems, modules, and workflows connect in practice." }}</p>
+          </div>
+          <div class="sk-card-img-container overflow-hidden mx-2 flex-fill">
+            <img src="_static/pic/workflows.svg" alt="Workflow overview" class="img-fluid">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sk-block-section" id="start">
+    <div class="sk-section-head">
+      <div>
+        <h2 data-i18n="home.start.title">{{ "从这里开始" if is_zh else "Start Here" }}</h2>
+        <p data-i18n="home.start.text">{{ "把主页作为进入文档的主入口。" if is_zh else "Use the homepage as the main documentation gateway." }}</p>
+      </div>
+    </div>
+
+    <div class="row no-gutters">
+      <div class="col-md-3 mb-3 px-md-2 sk-px-xl-4">
+        <a href="getting_start.html" class="sk-start-card">
+          <strong data-i18n="home.start.getting.title">{{ "快速开始" if is_zh else "Getting Started" }}</strong>
+          <p data-i18n="home.start.getting.text">{{ "安装 UQPyL 并运行第一个工作流。" if is_zh else "Install UQPyL and run the first workflow." }}</p>
+        </a>
+      </div>
+      <div class="col-md-3 mb-3 px-md-2 sk-px-xl-4">
+        <a href="user_guide/index.html" class="sk-start-card">
+          <strong data-i18n="home.start.guide.title">{{ "用户指南" if is_zh else "User Guide" }}</strong>
+          <p data-i18n="home.start.guide.text">{{ "阅读核心概念和模块级文档。" if is_zh else "Read the core concepts and module-level documentation." }}</p>
+        </a>
+      </div>
+      <div class="col-md-3 mb-3 px-md-2 sk-px-xl-4">
+        <a href="examples/index.html" class="sk-start-card">
+          <strong data-i18n="home.start.examples.title">{{ "示例" if is_zh else "Examples" }}</strong>
+          <p data-i18n="home.start.examples.text">{{ "探索基准案例、工作流和应用场景。" if is_zh else "Explore benchmark cases, workflows, and application scenarios." }}</p>
+        </a>
+      </div>
+      <div class="col-md-3 mb-3 px-md-2 sk-px-xl-4">
+        <a href="api/index.html" class="sk-start-card">
+          <strong data-i18n="home.start.api.title">{{ "API 参考" if is_zh else "API Reference" }}</strong>
+          <p data-i18n="home.start.api.text">{{ "查看类、函数和面向开发者的接口。" if is_zh else "Jump to classes, functions, and developer-oriented interfaces." }}</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const prevNext = document.querySelector('.prev-next-area');
+    if (prevNext) {
+        prevNext.style.display = 'none';
+    }
+});
+</script>

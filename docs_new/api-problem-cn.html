@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Problem API - UQPyL</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/vendor/prism/prism.min.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav__inner">
+      <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="UQPyL"></a>
+      <nav class="nav-links" id="site-menu">
+        <span class="nav-drawer-title">UQPyL Docs</span>
+        <a href="quick-start-cn.html">Quick Start</a>
+        <a href="user-guide-cn.html">User Guide</a>
+        <a href="examples-cn.html">Examples</a>
+        <a class="is-active" href="api-reference-cn.html">API Reference</a>
+        <a href="changelog-cn.html">Changelog</a>
+        <a href="#">About Us</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="github-link" href="https://github.com/smasky/UQPyL" aria-label="GitHub" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.85 1.2 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a class="language-pill" href="api-problem.html" aria-label="Switch language">
+        <span>EN</span><span class="is-current">中文</span>
+      </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <button class="nav-backdrop" type="button" aria-label="Close navigation"></button>
+  </header>
+
+  <main class="article-shell">
+<aside class="doc-sidebar">
+<strong>Documentation</strong>
+<a href="quick-start-cn.html">Quick Start</a>
+<a href="user-guide-cn.html">User Guide</a>
+<a href="problem-cn.html">Problem</a>
+<a href="doe-cn.html">Design of Experiment</a>
+<a href="analysis-cn.html">Sensitivity Analysis</a>
+<a href="surrogate-cn.html">Surrogate Model</a>
+<a href="inference-cn.html">Inference</a>
+<a href="calibration-cn.html">Calibration</a>
+<a href="optimization-cn.html">Optimization</a>
+<span>API Reference</span>
+<a href="api-reference-cn.html">API Overview</a>
+<a class="is-active" href="api-problem-cn.html">Problem API</a>
+<a href="api-doe-cn.html">DOE API</a>
+<a href="api-analysis-cn.html">Analysis API</a>
+<a href="api-surrogate-cn.html">Surrogate API</a>
+<a href="api-inference-cn.html">Inference API</a>
+<a href="api-calibration-cn.html">Calibration API</a>
+<a href="api-optimization-cn.html">Optimization API</a>
+</aside>
+    <article class="article">
+      <span class="kicker">API Reference</span>
+      <h1>Problem API</h1>
+      <p class="subtitle">problem 模块定义 UQPyL 的统一建模协议。采样、分析、优化、推断、校准和代理建模都会依赖 Problem 或 ModelProblem。</p>
+      <div class="byline">
+        <span class="avatar"></span>
+        <span>UQPyL Team · 2026年5月10日 · 5 分钟阅读</span>
+      </div>
+
+<h2 id="uqpyl-problem"><code>UQPyL.problem</code></h2>
+<p><code>problem</code> 模块定义 UQPyL 的统一建模协议。采样、分析、优化、推断、校准和代理建模都会依赖 <code>Problem</code> 或 <code>ModelProblem</code>。</p>
+<h2 id="导入">导入</h2>
+<pre><code class="language-python">from UQPyL.problem import Problem, ModelProblem, Eval</code></pre>
+<h2 id="公共对象">公共对象</h2>
+<table>
+<thead><tr><th>对象</th><th>作用</th></tr></thead>
+<tbody>
+<tr><td><code>Problem</code></td><td>定义静态目标和可选约束问题。</td></tr>
+<tr><td><code>ModelProblem</code></td><td>定义带观测和 mask 的仿真模型问题。</td></tr>
+<tr><td><code>Eval</code></td><td><code>evaluate()</code> 的标准返回对象。</td></tr>
+<tr><td><code>Space</code></td><td>定义连续、整数或离散变量的有界输入空间。</td></tr>
+<tr><td><code>ProblemBase</code> / <code>ProblemABC</code></td><td>内置 benchmark problem 使用的基础接口。</td></tr>
+<tr><td><code>singleFunc</code></td><td>将单样本目标函数适配为批量输入。</td></tr>
+<tr><td><code>singleEval</code></td><td>将单样本 <code>Eval</code> 函数适配为批量输入。</td></tr>
+</tbody></table>
+<h2 id="problem"><code>Problem</code></h2>
+<p>用于目标和约束能直接从输入变量计算出来的场景。</p>
+<pre><code class="language-text">Problem(
+    nInput=None,
+    nObj=None,
+    ub=None,
+    lb=None,
+    objFunc=None,
+    conFunc=None,
+    evaluate=None,
+    nCon=0,
+    varType=None,
+    varSet=None,
+    optType=&quot;min&quot;,
+    xLabels=None,
+    name=None,
+    space=None,
+    objLabels=None,
+    conLabels=None,
+)</code></pre>
+<table>
+<thead><tr><th>参数</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>nInput</code></td><td>输入变量个数。未提供 <code>space</code> 时必填。</td></tr>
+<tr><td><code>nObj</code></td><td>目标个数。</td></tr>
+<tr><td><code>ub</code>, <code>lb</code></td><td>上下界，可以是标量、列表或数组。</td></tr>
+<tr><td><code>objFunc</code></td><td>目标函数，接收批量 <code>X</code>，返回 <code>(n_samples, n_obj)</code>。</td></tr>
+<tr><td><code>conFunc</code></td><td>约束函数，返回 <code>(n_samples, n_con)</code>。</td></tr>
+<tr><td><code>evaluate</code></td><td>组合评估函数，必须返回 <code>Eval</code>。</td></tr>
+<tr><td><code>nCon</code></td><td>约束个数，默认 <code>0</code>。</td></tr>
+<tr><td><code>varType</code></td><td>变量类型：<code>0</code> 连续，<code>1</code> 整数，<code>2</code> 离散。</td></tr>
+<tr><td><code>varSet</code></td><td>离散变量取值集合。</td></tr>
+<tr><td><code>optType</code></td><td>优化方向，<code>&quot;min&quot;</code>、<code>&quot;max&quot;</code> 或每个目标一个方向。</td></tr>
+<tr><td><code>xLabels</code>, <code>objLabels</code>, <code>conLabels</code></td><td>输入、目标、约束标签。</td></tr>
+<tr><td><code>name</code></td><td>问题名称。</td></tr>
+<tr><td><code>space</code></td><td>可选输入空间对象。</td></tr>
+</tbody></table>
+<p><code>Problem</code> 只能使用一种 callable 配置：</p>
+<table>
+<thead><tr><th>配置</th><th>使用场景</th></tr></thead>
+<tbody>
+<tr><td><code>objFunc</code></td><td>只有目标。</td></tr>
+<tr><td><code>objFunc</code> + <code>conFunc</code></td><td>目标和约束分开计算。</td></tr>
+<tr><td><code>evaluate</code></td><td>目标和约束需要一起计算。</td></tr>
+</tbody></table>
+<p>不要同时传 <code>evaluate</code> 和 <code>objFunc</code> / <code>conFunc</code>。</p>
+<h2 id="常用方法">常用方法</h2>
+<table>
+<thead><tr><th>方法</th><th>返回</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>evaluate(X, target=None)</code></td><td><code>Eval</code></td><td>评估目标和约束。</td></tr>
+<tr><td><code>objFunc(X)</code></td><td><code>np.ndarray</code></td><td>只评估目标。</td></tr>
+<tr><td><code>conFunc(X)</code></td><td><code>np.ndarray</code> 或 <code>None</code></td><td>只评估约束。</td></tr>
+<tr><td><code>validate(X)</code></td><td><code>np.ndarray</code></td><td>转成二维输入并检查维度。</td></tr>
+<tr><td><code>unit_to_space(X)</code></td><td><code>np.ndarray</code></td><td>将 <code>[0, 1]</code> 空间样本映射到问题边界。</td></tr>
+<tr><td><code>apply_var_type(X)</code></td><td><code>np.ndarray</code></td><td>应用整数和离散变量变换。</td></tr>
+</tbody></table>
+<p><code>target</code> 可选：</p>
+<table>
+<thead><tr><th>值</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>None</code></td><td>返回所有可用输出。</td></tr>
+<tr><td><code>&quot;objs&quot;</code></td><td>只返回目标。</td></tr>
+<tr><td><code>&quot;cons&quot;</code></td><td>只返回约束。</td></tr>
+</tbody></table>
+<h2 id="eval"><code>Eval</code></h2>
+<p><code>Problem.evaluate()</code> 返回 <code>Eval</code>，不是字典。</p>
+<table>
+<thead><tr><th>字段</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>objs</code></td><td>目标矩阵。</td></tr>
+<tr><td><code>cons</code></td><td>约束矩阵，无约束时为 <code>None</code>。</td></tr>
+<tr><td><code>sim</code></td><td>仿真输出，通常来自 <code>ModelProblem</code>。</td></tr>
+<tr><td><code>extras</code></td><td>可选附加数据。</td></tr>
+</tbody></table>
+<h2 id="modelproblem"><code>ModelProblem</code></h2>
+<p>用于校准或仿真工作流。</p>
+<table>
+<thead><tr><th>参数</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>nInput</code>, <code>ub</code>, <code>lb</code></td><td>参数维度和边界。</td></tr>
+<tr><td><code>simFunc</code></td><td>批量仿真函数，返回 <code>(n_samples, n_time, n_series)</code>。</td></tr>
+<tr><td><code>obs</code></td><td>观测矩阵，shape 为 <code>(n_time, n_series)</code>。</td></tr>
+<tr><td><code>mask</code></td><td>与 <code>obs</code> 同形状，<code>True</code> 表示忽略该观测位置。</td></tr>
+<tr><td><code>simLabels</code></td><td>仿真序列标签。</td></tr>
+<tr><td><code>name</code></td><td>模型问题名称。</td></tr>
+</tbody></table>
+<h2 id="下一步">下一步</h2>
+<table>
+<thead><tr><th>目标</th><th>阅读</th></tr></thead>
+<tbody>
+<tr><td>用户指南</td><td><a href="../problem-cn.html">Problem</a></td></tr>
+<tr><td>采样</td><td><a href="doe-cn.html">DOE API</a></td></tr>
+<tr><td>校准</td><td><a href="calibration-cn.html">Calibration API</a></td></tr>
+</tbody></table>
+    </article>
+
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#uqpyl-problem">`UQPyL.problem`</a>
+      <a href="#导入">导入</a>
+      <a href="#公共对象">公共对象</a>
+      <a href="#problem">`Problem`</a>
+      <a href="#常用方法">常用方法</a>
+      <a href="#eval">`Eval`</a>
+      <a href="#modelproblem">`ModelProblem`</a>
+      <a href="#下一步">下一步</a>
+    </aside>
+  </main>
+  <script src="assets/vendor/prism/prism.min.js"></script>
+  <script src="assets/vendor/prism/prism-python.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

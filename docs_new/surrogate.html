@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Surrogate Modeling - UQPyL</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/vendor/prism/prism.min.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav__inner">
+      <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="UQPyL"></a>
+      <nav class="nav-links" id="site-menu">
+        <span class="nav-drawer-title">UQPyL Docs</span>
+        <a href="quick-start.html">Quick Start</a>
+        <a class="is-active" href="user-guide.html">User Guide</a>
+        <a href="examples.html">Examples</a>
+        <a href="api-reference.html">API Reference</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="#">About Us</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="github-link" href="https://github.com/smasky/UQPyL" aria-label="GitHub" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.85 1.2 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a class="language-pill" href="surrogate-cn.html" aria-label="Switch language">
+        <span class="is-current">EN</span><span>中文</span>
+      </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <button class="nav-backdrop" type="button" aria-label="Close navigation"></button>
+  </header>
+
+  <main class="article-shell">
+<aside class="doc-sidebar">
+<strong>Documentation</strong>
+<a href="quick-start.html">Quick Start</a>
+<a href="user-guide.html">User Guide</a>
+<a href="problem.html">Problem</a>
+<a href="doe.html">Design of Experiment</a>
+<a href="analysis.html">Sensitivity Analysis</a>
+<a class="is-active" href="surrogate.html">Surrogate Model</a>
+<a href="inference.html">Inference</a>
+<a href="calibration.html">Calibration</a>
+<a href="optimization.html">Optimization</a>
+<span>API Reference</span>
+<a href="api-reference.html">API Overview</a>
+<a href="api-problem.html">Problem API</a>
+<a href="api-doe.html">DOE API</a>
+<a href="api-analysis.html">Analysis API</a>
+<a href="api-surrogate.html">Surrogate API</a>
+<a href="api-inference.html">Inference API</a>
+<a href="api-calibration.html">Calibration API</a>
+<a href="api-optimization.html">Optimization API</a>
+</aside>
+    <article class="article">
+      <span class="kicker">User Guide</span>
+      <h1>Surrogate Modeling</h1>
+      <p class="subtitle">The surrogate module trains cheap predictive models from evaluated input-output data.</p>
+      <div class="byline">
+        <span class="avatar"></span>
+        <span>UQPyL Team · May 10, 2026 · 5 min read</span>
+      </div>
+
+<p>The <code>surrogate</code> module trains cheap predictive models from evaluated input-output data.</p>
+<p>Use a surrogate when the original model is expensive and you already have a table of inputs and outputs. A surrogate can help with quick prediction, validation, response-surface plotting, screening, or surrogate-assisted optimization.</p>
+<p>The core workflow is:</p>
+<pre><code class="language-text">sample or collect X -&gt; evaluate Y -&gt; model.fit(X, Y) -&gt; model.predict(Xnew)</code></pre>
+<h2 id="what-a-surrogate-needs">What a Surrogate Needs</h2>
+<p>A surrogate does not call your simulation by itself. It learns from data you already computed.</p>
+<table>
+<thead><tr><th>Object</th><th>Shape</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>X</code></td><td><code>(n_samples, n_input)</code></td><td>Input table. Each row is one evaluated parameter vector.</td></tr>
+<tr><td><code>Y</code></td><td><code>(n_samples, n_output)</code></td><td>Output table. Each row must match the same row in <code>X</code>.</td></tr>
+<tr><td><code>Xnew</code></td><td><code>(n_new, n_input)</code></td><td>New input rows where you want surrogate predictions.</td></tr>
+<tr><td><code>pred</code></td><td><code>(n_new, n_output)</code></td><td>Predicted output rows.</td></tr>
+</tbody></table>
+<p>For one output, use a column such as <code>(n_samples, 1)</code>. Most models can also accept one-dimensional arrays and reshape them internally, but writing two-dimensional data makes examples and debugging clearer.</p>
+<h2 id="basic-fit-and-predict">Basic Fit and Predict</h2>
+<p>This example trains an <code>RBF</code> surrogate for:</p>
+<pre><code class="language-text">y = sin(2*pi*x)</code></pre>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.surrogate.rbf import RBF
+
+np.set_printoptions(precision=4, suppress=True)
+
+X = np.linspace(0.0, 1.0, 8).reshape(-1, 1)
+Y = np.sin(2 * np.pi * X)
+
+model = RBF()
+model.fit(X, Y)
+
+pred = model.predict([[0.25], [0.75]])
+
+print(X.shape, Y.shape)
+print(pred.shape)
+print(pred)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(8, 1) (8, 1)
+(2, 1)
+[[ 0.9989]
+ [-0.9989]]</code></pre>
+<p>Read this as:</p>
+<table>
+<thead><tr><th>Output</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>(8, 1)</code></td><td>Eight training points and one input variable.</td></tr>
+<tr><td><code>(2, 1)</code></td><td>Two prediction points and one predicted output.</td></tr>
+<tr><td><code>0.9989</code>, <code>-0.9989</code></td><td>Predictions near <code>sin(pi/2)=1</code> and <code>sin(3*pi/2)=-1</code>.</td></tr>
+</tbody></table>
+<h2 id="keep-rows-aligned">Keep Rows Aligned</h2>
+<p><code>X</code> and <code>Y</code> must describe the same model runs in the same order.</p>
+<table>
+<thead><tr><th>Row</th><th>Input</th><th>Output</th></tr></thead>
+<tbody>
+<tr><td><code>0</code></td><td><code>X[0, :]</code></td><td><code>Y[0, :]</code></td></tr>
+<tr><td><code>1</code></td><td><code>X[1, :]</code></td><td><code>Y[1, :]</code></td></tr>
+<tr><td><code>2</code></td><td><code>X[2, :]</code></td><td><code>Y[2, :]</code></td></tr>
+</tbody></table>
+<p>Do not shuffle <code>X</code> and <code>Y</code> separately. If you split data into training and testing sets, apply the same indices to both arrays.</p>
+<p>Although UQPyL can reshape simple one-dimensional data, prediction inputs are easiest to read when written as a list of rows:</p>
+<pre><code class="language-text">model.predict([[0.25], [0.75]])  # two rows, one variable
+model.predict([[0.2, 0.8]])      # one row, two variables</code></pre>
+<h2 id="choose-a-model">Choose a Model</h2>
+<p>Start with the question you need the surrogate to answer.</p>
+<table>
+<thead><tr><th>Model</th><th>Import path</th><th>Good first use</th></tr></thead>
+<tbody>
+<tr><td><code>RBF</code></td><td><code>UQPyL.surrogate.rbf</code></td><td>Default response-surface model for smooth data.</td></tr>
+<tr><td><code>GPR</code></td><td><code>UQPyL.surrogate.gp</code></td><td>Gaussian process regression with uncertainty output.</td></tr>
+<tr><td><code>KRG</code></td><td><code>UQPyL.surrogate.kriging</code></td><td>Kriging-style model with trend choices and uncertainty output.</td></tr>
+<tr><td><code>LinearRegression</code></td><td><code>UQPyL.surrogate.regression</code></td><td>Baseline when the response is close to linear.</td></tr>
+<tr><td><code>PolynomialRegression</code></td><td><code>UQPyL.surrogate.regression</code></td><td>Low-order smooth polynomial behavior.</td></tr>
+<tr><td><code>MARS</code></td><td><code>UQPyL.surrogate.mars</code></td><td>Piecewise regression splines when optional compiled dependencies are available.</td></tr>
+<tr><td><code>SVR</code></td><td><code>UQPyL.surrogate.svr</code></td><td>Support vector regression when optional compiled dependencies are available.</td></tr>
+</tbody></table>
+<p>Practical default: use <code>RBF</code> first. Use <code>GPR</code> or <code>KRG</code> when you need predictive uncertainty. Use a regression model as a baseline to check whether a simpler model is already enough.</p>
+<p>For constructor parameters and kernels, see <a href="api-surrogate.html">Surrogate API</a>.</p>
+<h2 id="validate-prediction-quality">Validate Prediction Quality</h2>
+<p>Always check predictions on held-out data before trusting a surrogate.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.surrogate import RandSelect, mse, r_square
+from UQPyL.surrogate.rbf import RBF
+
+np.set_printoptions(precision=4, suppress=True)
+np.random.seed(123)
+
+X = np.linspace(0.0, 1.0, 24).reshape(-1, 1)
+Y = np.sin(2 * np.pi * X) + 0.2 * X
+
+trainIdx, testIdx = RandSelect(pTest=25).split(X)
+
+model = RBF()
+model.fit(X[trainIdx], Y[trainIdx])
+
+pred = model.predict(X[testIdx])
+
+print(trainIdx.shape, testIdx.shape)
+print(np.round(r_square(Y[testIdx], pred), 4))
+print(np.round(mse(Y[testIdx], pred), 6))
+print(pred[:3])</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(18,) (6,)
+1.0
+[0.]
+[[ 1.0222]
+ [-0.556 ]
+ [-0.3361]]</code></pre>
+<p>Metrics:</p>
+<table>
+<thead><tr><th>Metric</th><th>Direction</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>r_square</code></td><td>Higher is better; <code>1.0</code> is perfect on checked data.</td><td>Fraction of output variation explained by predictions.</td></tr>
+<tr><td><code>nse</code></td><td>Higher is better; <code>1.0</code> is perfect.</td><td>Nash-Sutcliffe efficiency, often used in hydrology.</td></tr>
+<tr><td><code>mse</code></td><td>Lower is better; <code>0.0</code> is perfect.</td><td>Mean squared prediction error.</td></tr>
+<tr><td><code>rank_score</code></td><td>Higher is better.</td><td>Whether predictions preserve the ordering of samples.</td></tr>
+<tr><td><code>sort_score</code></td><td>Lower is better.</td><td>Distance between true and predicted sorted indexes.</td></tr>
+</tbody></table>
+<p>The example is intentionally easy and nearly interpolated. Real expensive models usually need more samples and a less perfect validation score.</p>
+<h2 id="scale-data">Scale Data</h2>
+<p>Scaling is useful when variables have different units or magnitudes, such as rainfall in millimeters and a coefficient between <code>0</code> and <code>1</code>.</p>
+<p>Pass a pair of scalers:</p>
+<pre><code class="language-text">scalers=(xScaler, yScaler)</code></pre>
+<p>The first scaler transforms inputs. The second scaler transforms outputs during training and automatically inverts predictions back to the original output scale.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.surrogate import StandardScaler
+from UQPyL.surrogate.rbf import RBF
+
+np.set_printoptions(precision=4, suppress=True)
+
+X = np.linspace(0.0, 100.0, 12).reshape(-1, 1)
+Y = np.cos(X / 20.0)
+
+model = RBF(scalers=(StandardScaler(0, 1), StandardScaler(0, 1)))
+model.fit(X, Y)
+
+pred = model.predict([[50.0], [75.0]])
+
+print(pred.shape)
+print(pred)
+print(model.xTrain.mean(axis=0), model.xTrain.std(axis=0, ddof=1))</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(2, 1)
+[[-0.801 ]
+ [-0.8206]]
+[0.] [1.]</code></pre>
+<p>The last line shows that the internally stored training input was standardized to mean <code>0</code> and standard deviation <code>1</code>. Predictions are still returned on the original <code>Y</code> scale.</p>
+<h2 id="predict-with-uncertainty">Predict With Uncertainty</h2>
+<p>Only models with uncertainty support can return standard deviation or variance. In the current public models, use <code>GPR</code> or <code>KRG</code> for this.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.surrogate import StandardScaler
+from UQPyL.surrogate.gp import GPR
+from UQPyL.surrogate.gp.kernel import RBF as RBFKernel
+
+np.set_printoptions(precision=4, suppress=True)
+
+X = np.array([[0.0], [0.25], [0.5], [0.75], [1.0]])
+Y = X**2
+
+model = GPR(scalers=(StandardScaler(0, 1), StandardScaler(0, 1)), kernel=RBFKernel(), nRestartTimes=1)
+model.rng = np.random.default_rng(123)
+model.fit(X, Y)
+
+mean, std = model.predict([[0.3], [0.7]], returnStd=True)
+
+print(mean.shape, std.shape)
+print(mean)
+print(std)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(2, 1) (2, 1)
+[[0.1752]
+ [0.575 ]]
+[[0.]
+ [0.]]</code></pre>
+<p>Use:</p>
+<pre><code class="language-text">model.predict(Xnew)                 -&gt; mean only
+model.predict(Xnew, returnStd=True) -&gt; mean, standard deviation
+model.predict(Xnew, returnVar=True) -&gt; mean, variance</code></pre>
+<p><code>returnStd=True</code> and <code>returnVar=True</code> cannot both be true. Calling them on a model such as <code>RBF</code> raises an error because <code>RBF</code> does not provide uncertainty output.</p>
+<h2 id="multi-output-surrogates">Multi-Output Surrogates</h2>
+<p>For multiple outputs, use <code>MultiSurrogate</code> to train one model per output column.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.surrogate import MultiSurrogate
+from UQPyL.surrogate.rbf import RBF
+
+np.set_printoptions(precision=4, suppress=True)
+
+X = np.linspace(0.0, 1.0, 10).reshape(-1, 1)
+Y = np.hstack([np.sin(2 * np.pi * X), X**2])
+
+model = MultiSurrogate(2, models_list=[RBF(), RBF()])
+model.fit(X, Y)
+
+pred = model.predict([[0.25], [0.75]])
+
+print(Y.shape)
+print(pred.shape)
+print(pred)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(10, 2)
+(2, 2)
+[[ 0.9996  0.0626]
+ [-0.9996  0.5626]]</code></pre>
+<p><code>n_surrogates</code> must match <code>Y.shape[1]</code>, and the number of models in <code>models_list</code> must match <code>n_surrogates</code>.</p>
+<h2 id="tune-hyper-parameters">Tune Hyper-Parameters</h2>
+<p><code>AutoTuner</code> searches parameter values with a validation split. <code>gridTune()</code> is a good starting point because it is explicit and easy to understand.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.surrogate import AutoTuner, StandardScaler
+from UQPyL.surrogate.rbf import RBF
+
+np.set_printoptions(precision=4, suppress=True)
+np.random.seed(123)
+
+X = np.linspace(0.0, 1.0, 16).reshape(-1, 1)
+Y = X**2 + 0.1
+
+model = RBF(
+    scalers=(StandardScaler(0, 1), StandardScaler(0, 1)),
+    C_smooth_attr={&quot;ub&quot;: 0.1, &quot;lb&quot;: 0.0, &quot;type&quot;: &quot;float&quot;, &quot;log&quot;: False},
+)
+tuner = AutoTuner(model=model)
+
+bestParams, bestScore = tuner.gridTune(X, Y, paraGrid={&quot;C_smooth&quot;: [0.0, 1e-6, 1e-4]}, ratio=25)
+
+print(bestParams)
+print(round(float(bestScore), 4))
+print(model.predict([[0.5]]))
+print(model.getParameterValues(&quot;C_smooth&quot;))</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">0.0
+0.9996
+[[0.35]]
+0.0</code></pre>
+<p>After tuning, <code>AutoTuner</code> applies the best parameter values to <code>model</code> and refits it on the full dataset.</p>
+<p>Here <code>bestScore</code> is an <code>r_square</code> validation score. The exact split depends on NumPy&#x27;s random state, so set <code>np.random.seed(...)</code> when you need reproducible tuning examples.</p>
+<h2 id="use-data-from-a-problem">Use Data From a <code>Problem</code></h2>
+<p>Surrogate training data often comes from DOE samples evaluated by a <code>Problem</code>.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.doe import LHS
+from UQPyL.problem import Problem
+from UQPyL.surrogate.rbf import RBF
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    y = X[:, 0] ** 2 + 0.5 * X[:, 1] ** 2
+    return y.reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, lb=-1.0, ub=1.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;WeightedSphere2D&quot;)
+
+X = LHS(&quot;classic&quot;).sample(problem, nSamples=20, seed=123)
+Y = problem.evaluate(X).objs
+
+model = RBF()
+model.fit(X, Y)
+
+pred = model.predict([[0.0, 0.0], [0.5, 0.5]])
+
+print(X.shape, Y.shape)
+print(pred)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(20, 2) (20, 1)
+[[-0.0001]
+ [ 0.3749]]</code></pre>
+<p>This is the usual bridge from expensive real evaluations to a cheap surrogate model.</p>
+<h2 id="use-a-surrogate-inside-optimization">Use a Surrogate Inside Optimization</h2>
+<p>After fitting, <code>model.predict()</code> can be wrapped as a new <code>Problem</code>. This lets an optimizer search the surrogate cheaply.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.doe import LHS
+from UQPyL.optimization.soea import GA
+from UQPyL.problem import Problem
+from UQPyL.surrogate.rbf import RBF
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def realObjFunc(X):
+    X = np.atleast_2d(X)
+    y = X[:, 0] ** 2 + 0.5 * X[:, 1] ** 2
+    return y.reshape(-1, 1)
+
+
+realProblem = Problem(nInput=2, nObj=1, lb=-1.0, ub=1.0, objFunc=realObjFunc, optType=&quot;min&quot;, name=&quot;RealModel&quot;)
+X = LHS(&quot;classic&quot;).sample(realProblem, nSamples=20, seed=123)
+Y = realProblem.evaluate(X).objs
+
+model = RBF()
+model.fit(X, Y)
+
+
+def surrogateObjFunc(X):
+    return model.predict(X)
+
+
+surrogateProblem = Problem(nInput=2, nObj=1, lb=-1.0, ub=1.0, objFunc=surrogateObjFunc, optType=&quot;min&quot;, name=&quot;SurrogateModel&quot;)
+result = GA(nPop=8, maxFEs=32, maxIters=4, verboseFlag=False, logFlag=False, saveFlag=False).run(surrogateProblem, seed=123)
+
+print(result.bestDecs)
+print(result.bestObjs)
+print(realProblem.evaluate(result.bestDecs).objs)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[-0.0233 -0.0817]]
+[[0.0039]]
+[[0.0039]]</code></pre>
+<p>The surrogate objective is cheap, but it is still an approximation. Always evaluate the final candidate with the real <code>Problem</code>, as shown in the last line.</p>
+<h2 id="common-mistakes">Common Mistakes</h2>
+<table>
+<thead><tr><th>Mistake</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>Training with mismatched rows in <code>X</code> and <code>Y</code>.</td><td>Keep row order aligned from sampling through evaluation and splitting.</td></tr>
+<tr><td>Passing one row as <code>[0.2, 0.8]</code> when the model has one input variable.</td><td>For one input variable and two rows, use <code>[[0.2], [0.8]]</code>.</td></tr>
+<tr><td>Trusting training accuracy only.</td><td>Use held-out validation or cross-validation.</td></tr>
+<tr><td>Expecting <code>RBF</code> to return uncertainty.</td><td>Use <code>GPR</code> or <code>KRG</code> for <code>returnStd</code> or <code>returnVar</code>.</td></tr>
+<tr><td>Forgetting that predictions are approximations.</td><td>Check important predicted candidates with the original model.</td></tr>
+<tr><td>Scaling only <code>X</code> manually and not <code>Xnew</code>.</td><td>Prefer model scalers so training and prediction use the same transformation.</td></tr>
+<tr><td>Using too few samples for a high-dimensional problem.</td><td>Increase DOE size or reduce input dimension before trusting the surrogate.</td></tr>
+<tr><td>Treating a tuned validation score as universal truth.</td><td>Re-check on another split or with domain-specific test points.</td></tr>
+</tbody></table>
+<h2 id="next-steps">Next Steps</h2>
+<table>
+<thead><tr><th>Goal</th><th>Read</th></tr></thead>
+<tbody>
+<tr><td>Look up model constructors, kernels, scalers, and tuner APIs</td><td><a href="api-surrogate.html">Surrogate API</a></td></tr>
+<tr><td>Define the evaluated system</td><td><a href="problem.html">Problem</a></td></tr>
+<tr><td>Generate training samples</td><td><a href="doe.html">Design of Experiment</a></td></tr>
+<tr><td>Optimize a fitted surrogate</td><td><a href="optimization.html">Optimization</a></td></tr>
+<tr><td>See end-to-end examples</td><td><a href="examples.html">Examples</a></td></tr>
+</tbody></table>
+    </article>
+
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#what-a-surrogate-needs">What a Surrogate Needs</a>
+      <a href="#basic-fit-and-predict">Basic Fit and Predict</a>
+      <a href="#keep-rows-aligned">Keep Rows Aligned</a>
+      <a href="#choose-a-model">Choose a Model</a>
+      <a href="#validate-prediction-quality">Validate Prediction Quality</a>
+      <a href="#scale-data">Scale Data</a>
+      <a href="#predict-with-uncertainty">Predict With Uncertainty</a>
+      <a href="#multi-output-surrogates">Multi-Output Surrogates</a>
+      <a href="#tune-hyper-parameters">Tune Hyper-Parameters</a>
+      <a href="#use-data-from-a-problem">Use Data From a `Problem`</a>
+      <a href="#use-a-surrogate-inside-optimization">Use a Surrogate Inside Optimization</a>
+      <a href="#common-mistakes">Common Mistakes</a>
+      <a href="#next-steps">Next Steps</a>
+    </aside>
+  </main>
+  <script src="assets/vendor/prism/prism.min.js"></script>
+  <script src="assets/vendor/prism/prism-python.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

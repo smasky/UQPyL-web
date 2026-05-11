@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Optimization - UQPyL</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/vendor/prism/prism.min.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav__inner">
+      <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="UQPyL"></a>
+      <nav class="nav-links" id="site-menu">
+        <span class="nav-drawer-title">UQPyL Docs</span>
+        <a href="quick-start.html">Quick Start</a>
+        <a class="is-active" href="user-guide.html">User Guide</a>
+        <a href="examples.html">Examples</a>
+        <a href="api-reference.html">API Reference</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="#">About Us</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="github-link" href="https://github.com/smasky/UQPyL" aria-label="GitHub" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.85 1.2 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a class="language-pill" href="optimization-cn.html" aria-label="Switch language">
+        <span class="is-current">EN</span><span>中文</span>
+      </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <button class="nav-backdrop" type="button" aria-label="Close navigation"></button>
+  </header>
+
+  <main class="article-shell">
+<aside class="doc-sidebar">
+<strong>Documentation</strong>
+<a href="quick-start.html">Quick Start</a>
+<a href="user-guide.html">User Guide</a>
+<a href="problem.html">Problem</a>
+<a href="doe.html">Design of Experiment</a>
+<a href="analysis.html">Sensitivity Analysis</a>
+<a href="surrogate.html">Surrogate Model</a>
+<a href="inference.html">Inference</a>
+<a href="calibration.html">Calibration</a>
+<a class="is-active" href="optimization.html">Optimization</a>
+<span>API Reference</span>
+<a href="api-reference.html">API Overview</a>
+<a href="api-problem.html">Problem API</a>
+<a href="api-doe.html">DOE API</a>
+<a href="api-analysis.html">Analysis API</a>
+<a href="api-surrogate.html">Surrogate API</a>
+<a href="api-inference.html">Inference API</a>
+<a href="api-calibration.html">Calibration API</a>
+<a href="api-optimization.html">Optimization API</a>
+</aside>
+    <article class="article">
+      <span class="kicker">User Guide</span>
+      <h1>Optimization</h1>
+      <p class="subtitle">The optimization module searches for good decision variables for a Problem.</p>
+      <div class="byline">
+        <span class="avatar"></span>
+        <span>UQPyL Team · May 10, 2026 · 5 min read</span>
+      </div>
+
+<p>The <code>optimization</code> module searches for good decision variables for a <code>Problem</code>.</p>
+<p>UQPyL optimization algorithms are easiest to understand in three groups:</p>
+<table>
+<thead><tr><th>Group</th><th>Use when</th><th>Import path</th><th>Algorithms</th></tr></thead>
+<tbody>
+<tr><td>Single-objective</td><td>You have one objective, such as one loss, cost, error, or score.</td><td><code>UQPyL.optimization.soea</code></td><td><code>GA</code>, <code>PSO</code>, <code>DE</code>, <code>SCE_UA</code>, <code>ML_SCE_UA</code>, <code>CSA</code>, <code>ABC</code></td></tr>
+<tr><td>Multi-objective</td><td>You have two or more objectives and want a Pareto set.</td><td><code>UQPyL.optimization.moea</code></td><td><code>NSGAII</code>, <code>NSGAIII</code>, <code>MOEAD</code>, <code>RVEA</code></td></tr>
+<tr><td>Expensive optimization</td><td>Each real model evaluation is costly, so a surrogate-assisted search is useful.</td><td><code>UQPyL.optimization.expensive</code></td><td><code>ASMO</code>, <code>EGO</code>, <code>MOASMO</code></td></tr>
+</tbody></table>
+<p>The core workflow is the same:</p>
+<pre><code class="language-text">define Problem -&gt; choose algorithm -&gt; algorithm.run(problem, seed=...) -&gt; OptResult</code></pre>
+<h2 id="choose-the-right-group">Choose the Right Group</h2>
+<p>Start from the problem, not from the algorithm name.</p>
+<table>
+<thead><tr><th>Your situation</th><th>Start with</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>One objective and evaluations are cheap enough to run hundreds or thousands of times.</td><td><code>GA</code> or <code>DE</code></td><td>Simple population-based search for ordinary single-objective problems.</td></tr>
+<tr><td>One objective and you want a hydrology-style shuffled complex optimizer.</td><td><code>SCE_UA</code></td><td>Common for calibration-like continuous parameter search.</td></tr>
+<tr><td>Two or more objectives and you want a basic Pareto front.</td><td><code>NSGAII</code></td><td>Good default multi-objective optimizer.</td></tr>
+<tr><td>Many objectives or reference-vector style search is needed.</td><td><code>NSGAIII</code> or <code>RVEA</code></td><td>Better fit for higher-dimensional objective spaces.</td></tr>
+<tr><td>One expensive objective.</td><td><code>ASMO</code> or <code>EGO</code></td><td>Uses a surrogate to propose new real evaluations.</td></tr>
+<tr><td>Multiple expensive objectives.</td><td><code>MOASMO</code></td><td>Surrogate-assisted multi-objective optimization.</td></tr>
+</tbody></table>
+<p>Practical default: use <code>GA</code> for the first single-objective run, <code>NSGAII</code> for the first multi-objective run, and <code>ASMO</code> when objective evaluations are expensive.</p>
+<h2 id="what-an-optimizer-needs">What an Optimizer Needs</h2>
+<p>An optimizer needs a <code>Problem</code> with:</p>
+<table>
+<thead><tr><th>Problem field</th><th>Meaning for optimization</th></tr></thead>
+<tbody>
+<tr><td><code>nInput</code></td><td>Number of decision variables.</td></tr>
+<tr><td><code>lb</code>, <code>ub</code></td><td>Lower and upper bounds searched by the algorithm.</td></tr>
+<tr><td><code>objFunc</code></td><td>Objective function. It should accept batched <code>X</code> and return <code>(n_samples, n_obj)</code>.</td></tr>
+<tr><td><code>optType</code></td><td><code>&quot;min&quot;</code>, <code>&quot;max&quot;</code>, or a list such as <code>[&quot;min&quot;, &quot;max&quot;]</code>.</td></tr>
+<tr><td><code>conFunc</code>, <code>nCon</code></td><td>Optional constraints. Constraint values <code>&lt;= 0</code> are feasible.</td></tr>
+<tr><td><code>varType</code>, <code>varSet</code></td><td>Optional variable type settings for integer or discrete variables.</td></tr>
+</tbody></table>
+<p>Internally, optimizers minimize. If <code>optType=&quot;max&quot;</code>, UQPyL converts the objective for search and reports <code>bestObjs</code> in the original objective direction.</p>
+<h2 id="single-objective-optimization">Single-Objective Optimization</h2>
+<p>Single-objective algorithms return one best solution.</p>
+<p>This example minimizes:</p>
+<pre><code class="language-text">f(x) = x1^2 + x2^2</code></pre>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.optimization.soea import GA
+from UQPyL.problem import Problem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, lb=-1.0, ub=1.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;Sphere2D&quot;)
+algorithm = GA(nPop=8, maxFEs=40, maxIters=5, tolerate=None, verboseFlag=False, logFlag=False, saveFlag=False)
+
+result = algorithm.run(problem, seed=123)
+
+print(result.bestDecs)
+print(result.bestObjs)
+print(result.FEs, result.iters, result.bestFeasible)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[0.003  0.1049]]
+[[0.011]]
+40 5 True</code></pre>
+<p>Read this as:</p>
+<table>
+<thead><tr><th>Output</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>bestDecs</code></td><td>Best decision vector found.</td></tr>
+<tr><td><code>bestObjs</code></td><td>Objective value at <code>bestDecs</code>.</td></tr>
+<tr><td><code>FEs</code></td><td>Number of real problem evaluations used.</td></tr>
+<tr><td><code>iters</code></td><td>Number of optimization iterations completed.</td></tr>
+<tr><td><code>bestFeasible</code></td><td>Whether the best solution satisfies constraints.</td></tr>
+</tbody></table>
+<p>For this toy problem the true optimum is <code>[0, 0]</code>, so a small objective value near zero is expected.</p>
+<h2 id="single-objective-algorithm-choices">Single-Objective Algorithm Choices</h2>
+<table>
+<thead><tr><th>Algorithm</th><th>Good first use</th></tr></thead>
+<tbody>
+<tr><td><code>GA</code></td><td>General single-objective search with crossover and mutation.</td></tr>
+<tr><td><code>DE</code></td><td>Continuous-variable search with differential mutation.</td></tr>
+<tr><td><code>PSO</code></td><td>Particle-swarm search for continuous variables.</td></tr>
+<tr><td><code>SCE_UA</code></td><td>Shuffled complex evolution, often used for calibration-like continuous problems.</td></tr>
+<tr><td><code>ML_SCE_UA</code></td><td>Multi-level variant of <code>SCE_UA</code>.</td></tr>
+<tr><td><code>CSA</code></td><td>Crow search algorithm.</td></tr>
+<tr><td><code>ABC</code></td><td>Artificial bee colony algorithm.</td></tr>
+</tbody></table>
+<p>For constructor parameters, see <a href="api-optimization.html">Optimization API</a>.</p>
+<h2 id="multi-objective-optimization">Multi-Objective Optimization</h2>
+<p>Multi-objective algorithms return a set of non-dominated solutions, not one single best solution.</p>
+<p>Use them when objectives conflict. For example, you may want low cost and high reliability at the same time.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.optimization.moea import NSGAII
+from UQPyL.problem import ZDT1
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+problem = ZDT1(nInput=5)
+algorithm = NSGAII(nPop=12, maxFEs=48, maxIters=3, verboseFlag=False, logFlag=False, saveFlag=False)
+
+result = algorithm.run(problem, seed=123)
+
+print(result.bestDecs.shape)
+print(result.bestObjs.shape)
+print(result.bestObjs[:3])
+print(round(result.bestMetric, 4), result.FEs, result.iters)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">(8, 5)
+(8, 2)
+[[0.5078 1.8356]
+ [0.5826 1.7025]
+ [0.0076 2.3533]]
+0.4891 48 4</code></pre>
+<p>Read this as:</p>
+<table>
+<thead><tr><th>Output</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>bestDecs.shape == (8, 5)</code></td><td>The current Pareto set has 8 decision vectors, each with 5 variables.</td></tr>
+<tr><td><code>bestObjs.shape == (8, 2)</code></td><td>The corresponding Pareto objective matrix has 8 rows and 2 objectives.</td></tr>
+<tr><td><code>bestMetric</code></td><td>Current multi-objective progress metric, currently hypervolume. Larger is better for progress tracking.</td></tr>
+</tbody></table>
+<p>Do not pick the first row blindly. In a Pareto set, each row is a trade-off. Choose a final solution using domain preference, plotting, or a decision rule.</p>
+<h2 id="multi-objective-algorithm-choices">Multi-Objective Algorithm Choices</h2>
+<table>
+<thead><tr><th>Algorithm</th><th>Good first use</th></tr></thead>
+<tbody>
+<tr><td><code>NSGAII</code></td><td>Default two-objective or small multi-objective run.</td></tr>
+<tr><td><code>NSGAIII</code></td><td>Many-objective or reference-direction based search.</td></tr>
+<tr><td><code>MOEAD</code></td><td>Decomposition-based multi-objective search.</td></tr>
+<tr><td><code>RVEA</code></td><td>Reference-vector guided search.</td></tr>
+</tbody></table>
+<p>Multi-objective <code>optType</code> can be a list:</p>
+<pre><code class="language-text">problem = Problem(nInput=3, nObj=2, lb=0.0, ub=1.0, objFunc=objFunc, optType=[&quot;min&quot;, &quot;max&quot;])</code></pre>
+<p>The algorithm handles objective directions internally.</p>
+<h2 id="expensive-optimization">Expensive Optimization</h2>
+<p>Expensive optimization is for problems where one real evaluation is costly.</p>
+<p>Examples:</p>
+<table>
+<thead><tr><th>Expensive evaluation</th><th>Why expensive optimization helps</th></tr></thead>
+<tbody>
+<tr><td>A hydrological simulation that takes minutes.</td><td>Avoids thousands of direct model calls.</td></tr>
+<tr><td>A CFD or structural simulation.</td><td>Uses surrogate predictions to propose promising points.</td></tr>
+<tr><td>A lab experiment or external executable.</td><td>Reduces the number of real evaluations.</td></tr>
+</tbody></table>
+<p>Expensive algorithms usually follow this pattern:</p>
+<pre><code class="language-text">initial real samples -&gt; fit surrogate -&gt; optimize surrogate -&gt; evaluate selected real point(s) -&gt; repeat</code></pre>
+<p>Use this group only when the objective is expensive enough to justify surrogate overhead. For cheap mathematical functions, ordinary <code>GA</code>, <code>DE</code>, or <code>NSGAII</code> is usually simpler.</p>
+<h2 id="single-objective-expensive-optimization">Single-Objective Expensive Optimization</h2>
+<p><code>ASMO</code> and <code>EGO</code> are single-objective expensive optimizers.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.optimization.expensive import ASMO
+from UQPyL.optimization.soea import GA
+from UQPyL.problem import Problem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, lb=-1.0, ub=1.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;Sphere2D&quot;)
+algorithm = ASMO(nInit=6, optimizer=GA(nPop=6, maxFEs=18, maxIters=3, tolerate=None, verboseFlag=False, logFlag=False, saveFlag=False), maxFEs=12, maxIters=2, verboseFlag=False, logFlag=False, saveFlag=False)
+
+result = algorithm.run(problem, seed=123)
+
+print(result.bestDecs)
+print(result.bestObjs)
+print(result.FEs, result.iters)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[0.0981 0.1052]]
+[[0.0207]]
+9 4</code></pre>
+<p><code>nInit=6</code> means the algorithm starts from six real evaluations. Later iterations fit a surrogate and add new real evaluations.</p>
+<h2 id="use-initial-data-in-expensive-optimization">Use Initial Data in Expensive Optimization</h2>
+<p>If you already have evaluated samples, pass them as <code>xInit</code> and <code>yInit</code>.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.optimization.expensive import ASMO
+from UQPyL.optimization.soea import GA
+from UQPyL.problem import Problem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, lb=-1.0, ub=1.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;Sphere2D&quot;)
+xInit = np.array([[0.8, 0.8], [0.2, 0.1], [-0.5, 0.3]])
+yInit = objFunc(xInit)
+
+algorithm = ASMO(nInit=6, optimizer=GA(nPop=6, maxFEs=18, maxIters=3, tolerate=None, verboseFlag=False, logFlag=False, saveFlag=False), maxFEs=8, maxIters=1, verboseFlag=False, logFlag=False, saveFlag=False)
+result = algorithm.run(problem, xInit=xInit, yInit=yInit, seed=123)
+
+print(yInit)
+print(result.FEs)
+print(result.bestObjs)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[1.28]
+ [0.05]
+ [0.34]]
+5
+[[0.0207]]</code></pre>
+<p>If <code>xInit</code> has fewer rows than <code>nInit</code>, the algorithm adds extra initial samples internally. If <code>yInit</code> is omitted, UQPyL evaluates <code>xInit</code> with the real problem.</p>
+<h2 id="multi-objective-expensive-optimization">Multi-Objective Expensive Optimization</h2>
+<p>Use <code>MOASMO</code> when the real problem has multiple expensive objectives.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.optimization.expensive import MOASMO
+from UQPyL.optimization.moea import NSGAIII
+from UQPyL.problem import ZDT1
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+problem = ZDT1(nInput=6, ub=1.0, lb=0.0)
+inner = NSGAIII(nPop=12, maxFEs=40, maxIters=2, verboseFlag=False, logFlag=False, saveFlag=False)
+algorithm = MOASMO(optimizer=inner, pct=0.5, nInit=6, maxFEs=20, maxIters=2, verboseFlag=False, logFlag=False, saveFlag=False)
+
+result = algorithm.run(problem, seed=123)
+
+print(result.bestDecs.shape)
+print(result.bestObjs.shape)
+print(result.bestObjs[:3])</code></pre>
+<p>Example output from a small run:</p>
+<pre><code class="language-text">(4, 6)
+(4, 2)
+[[0.     4.6318]
+ [0.006  2.0188]
+ [0.7385 1.1758]]</code></pre>
+<p>The exact Pareto set can vary with surrogate behavior and sample budget. Use larger budgets for real interpretation.</p>
+<h2 id="work-with-constraints">Work With Constraints</h2>
+<p>A constrained <code>Problem</code> provides <code>conFunc</code> and <code>nCon</code>.</p>
+<p>Constraint convention:</p>
+<pre><code class="language-text">constraint value &lt;= 0 means feasible
+constraint value &gt; 0 means violation</code></pre>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.optimization.soea import GA
+from UQPyL.problem import Problem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+def conFunc(X):
+    X = np.atleast_2d(X)
+    return (X[:, 0] + X[:, 1] - 0.5).reshape(-1, 1)
+
+
+problem = Problem(nInput=2, nObj=1, nCon=1, lb=-1.0, ub=1.0, objFunc=objFunc, conFunc=conFunc, optType=&quot;min&quot;, name=&quot;ConstrainedSphere2D&quot;)
+algorithm = GA(nPop=8, maxFEs=40, maxIters=5, tolerate=None, verboseFlag=False, logFlag=False, saveFlag=False)
+
+result = algorithm.run(problem, seed=123)
+
+print(result.bestDecs)
+print(result.bestObjs)
+print(result.bestCons)
+print(result.bestFeasible)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[[0.044  0.0452]]
+[[0.004]]
+[[-0.4108]]
+True</code></pre>
+<p>The best constraint value is negative, so the best solution is feasible.</p>
+<h2 id="control-runtime-budget">Control Runtime Budget</h2>
+<p>The most important budget parameters are:</p>
+<table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>maxFEs</code></td><td>Maximum number of real problem evaluations. Usually the most important budget.</td></tr>
+<tr><td><code>maxIters</code></td><td>Maximum number of algorithm iterations.</td></tr>
+<tr><td><code>nPop</code></td><td>Population size for many evolutionary algorithms.</td></tr>
+<tr><td><code>nInit</code></td><td>Initial real sample count for expensive algorithms.</td></tr>
+<tr><td><code>maxTolerates</code></td><td>Stop after too many non-improving iterations.</td></tr>
+<tr><td><code>tolerate</code></td><td>Minimum improvement size used by tolerance stopping.</td></tr>
+</tbody></table>
+<p>For normal algorithms, <code>maxFEs</code> counts direct evaluations of the <code>Problem</code>.</p>
+<p>For expensive algorithms, <code>maxFEs</code> still counts real problem evaluations, not cheap surrogate predictions.</p>
+<h2 id="use-verbose-output">Use Verbose Output</h2>
+<p>Set <code>verboseFlag=True</code> to print progress and the final summary.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.optimization.soea import GA
+from UQPyL.problem import Problem
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, lb=-1.0, ub=1.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;Sphere2D&quot;)
+algorithm = GA(nPop=8, maxFEs=24, maxIters=3, tolerate=None, verboseFlag=True, verboseFreq=1, logFlag=False, saveFlag=False)
+
+result = algorithm.run(problem, seed=123)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">Algorithm: GA
+Problem: Sphere2D
+nInput: 2
+nObj: 1
+maxFEs: 24
+maxIters: 3
+GA | iter=0 eval=8 best=1.8884e-02 cv=0 time=0.0s
+Optimization finished
+  algorithm        : GA
+  status           : finished
+  iterations       : 3
+  evaluations      : 24
+  best value       : 1.1468e-02
+  best X           : [3.0409e-03, 1.0704e-01]
+  constraint viol. : 0
+  elapsed          : 0.0s</code></pre>
+<p>Use <code>verboseFlag=False</code> in batch scripts when you only need <code>OptResult</code>.</p>
+<h2 id="read-optresult">Read <code>OptResult</code></h2>
+<p>Every optimization run returns an <code>OptResult</code>.</p>
+<table>
+<thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>bestDecs</code></td><td>Best decision matrix. For multi-objective runs, this is the current Pareto decision set.</td></tr>
+<tr><td><code>bestObjs</code></td><td>Best objective matrix. For multi-objective runs, this is the Pareto objective set.</td></tr>
+<tr><td><code>bestCons</code></td><td>Constraint values for <code>bestDecs</code>, when constraints exist.</td></tr>
+<tr><td><code>bestFeasible</code></td><td>Whether the reported best solution or set is feasible.</td></tr>
+<tr><td><code>bestMetric</code></td><td>Multi-objective progress metric, currently hypervolume. <code>None</code> for single-objective runs.</td></tr>
+<tr><td><code>FEs</code></td><td>Final number of real problem evaluations.</td></tr>
+<tr><td><code>iters</code></td><td>Final number of iterations.</td></tr>
+<tr><td><code>appearFEs</code></td><td>Evaluation count when the best result appeared.</td></tr>
+<tr><td><code>appearIters</code></td><td>Iteration count when the best result appeared.</td></tr>
+<tr><td><code>history</code></td><td>Optimization history snapshots.</td></tr>
+<tr><td><code>summary()</code></td><td>Compact runtime summary dictionary.</td></tr>
+</tbody></table>
+<p>For saved sqlite runs and reader methods, see <a href="api-optimization.html">Optimization API</a>.</p>
+<h3 id="read-an-in-memory-result">Read an In-Memory Result</h3>
+<p>Use this pattern immediately after <code>algorithm.run(...)</code>.</p>
+<pre><code class="language-python">import numpy as np
+
+from UQPyL.optimization.soea import GA
+from UQPyL.problem import Problem
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+def objFunc(X):
+    X = np.atleast_2d(X)
+    return np.sum(X**2, axis=1, keepdims=True)
+
+
+problem = Problem(nInput=2, nObj=1, lb=-1.0, ub=1.0, objFunc=objFunc, optType=&quot;min&quot;, name=&quot;Sphere2D&quot;)
+algorithm = GA(nPop=8, maxFEs=40, maxIters=5, tolerate=None, verboseFlag=False, logFlag=False, saveFlag=False)
+
+result = algorithm.run(problem, seed=123)
+
+bestX = result.bestDecs[0]
+bestY = float(result.bestObjs[0, 0])
+recentHistory = result.history.bestObjHistory[-3:]
+
+print(bestX)
+print(bestY)
+print(recentHistory)
+print(result.summary()[&quot;fes&quot;], result.summary()[&quot;iters&quot;])</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">[0.003  0.1049]
+0.011019868612514926
+[0.01146775171564494, 0.01146775171564494, 0.011019868612514926]
+40 5</code></pre>
+<p>For single-objective runs, <code>result.bestDecs[0]</code> is the best decision vector and <code>result.bestObjs[0, 0]</code> is its objective value. For multi-objective runs, <code>result.bestDecs</code> and <code>result.bestObjs</code> contain multiple Pareto rows.</p>
+<h3 id="read-a-saved-sqlite-result">Read a Saved SQLite Result</h3>
+<p>Set <code>saveFlag=True</code> to save a sqlite file under <code>Result/</code>.</p>
+<pre><code class="language-python">from pathlib import Path
+
+import numpy as np
+
+from UQPyL.optimization.runtime import OptReader
+from UQPyL.optimization.soea import GA
+from UQPyL.problem import Sphere
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+problem = Sphere(nInput=2, ub=1.0, lb=-1.0)
+
+resultDir = Path(&quot;Result&quot;)
+before = set(resultDir.glob(&quot;*.sqlite3&quot;)) if resultDir.exists() else set()
+
+algorithm = GA(nPop=6, maxFEs=18, maxIters=3, tolerate=None, verboseFlag=False, logFlag=False, saveFlag=True, saveFreq=2)
+algorithm.run(problem, seed=123)
+
+after = set(resultDir.glob(&quot;*.sqlite3&quot;))
+dbPath = sorted(after - before)[0]
+
+reader = OptReader(dbPath)
+summary = reader.get_run_summary()
+params = reader.get_run_params()
+snapshots = reader.list_snapshots()
+best = reader.load_last_best()
+reader.close()
+
+print(dbPath.as_posix())
+print(summary[&quot;method&quot;], summary[&quot;problem_name&quot;])
+print(summary[&quot;final_fes&quot;], summary[&quot;final_iters&quot;])
+print(params[&quot;seed&quot;])
+print(len(snapshots))
+print(best.decs)
+print(best.objs)</code></pre>
+<p>Example output:</p>
+<pre><code class="language-text">Result/ga_Sphere_20260510_1709_9d67.sqlite3
+GA Sphere
+18 3
+123
+3
+[[ 0.1004 -0.1692]]
+[[0.0387]]</code></pre>
+<p>If you already know the sqlite path, you only need the reader part:</p>
+<pre><code class="language-text">from UQPyL.optimization.runtime import OptReader
+
+dbPath = &quot;Result/ga_Sphere_20260510_1709_9d67.sqlite3&quot;
+
+reader = OptReader(dbPath)
+summary = reader.get_run_summary()
+best = reader.load_last_best()
+reader.close()</code></pre>
+<p>Use <code>summary</code> for run metadata, and use <code>best.decs</code>, <code>best.objs</code>, and <code>best.cons</code> to inspect the last saved best population.</p>
+<p>Saved runs include a serialized problem payload. If you define <code>objFunc</code> interactively inside a notebook cell or temporary script, Python may not be able to pickle it. For persistent sqlite runs, prefer importable problem classes or objective functions defined in importable modules.</p>
+<h2 id="common-mistakes">Common Mistakes</h2>
+<table>
+<thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>Using a single-objective algorithm on a multi-objective problem</td><td>The result does not represent a Pareto search.</td><td>Use <code>NSGAII</code>, <code>NSGAIII</code>, <code>MOEAD</code>, <code>RVEA</code>, or <code>MOASMO</code>.</td></tr>
+<tr><td>Treating the first Pareto row as the best solution</td><td>You may choose an arbitrary trade-off.</td><td>Plot or rank the Pareto set using domain preference.</td></tr>
+<tr><td>Setting <code>maxFEs</code> too small</td><td>The algorithm stops before meaningful search.</td><td>Use tiny budgets only for smoke tests; increase for interpretation.</td></tr>
+<tr><td>Forgetting <code>optType</code></td><td>Objective direction can be wrong.</td><td>Set <code>&quot;min&quot;</code>, <code>&quot;max&quot;</code>, or a list for multiple objectives.</td></tr>
+<tr><td>Writing <code>conFunc</code> with reversed sign</td><td>Feasible and infeasible points are confused.</td><td>Return values <code>&lt;= 0</code> for feasible constraints.</td></tr>
+<tr><td>Using expensive optimization for cheap functions</td><td>Surrogate overhead may dominate.</td><td>Use ordinary <code>GA</code>, <code>DE</code>, or <code>NSGAII</code> for cheap objectives.</td></tr>
+<tr><td>Passing <code>xInit</code> without matching <code>yInit</code> rows</td><td>Existing evaluations cannot be reused correctly.</td><td>Make <code>xInit.shape[0] == yInit.shape[0]</code>, or omit <code>yInit</code> and let UQPyL evaluate.</td></tr>
+</tbody></table>
+<h2 id="next-steps">Next Steps</h2>
+<table>
+<thead><tr><th>Goal</th><th>Read</th></tr></thead>
+<tbody>
+<tr><td>Define objectives and constraints</td><td><a href="problem.html">Problem</a></td></tr>
+<tr><td>Look up algorithm constructors and result fields</td><td><a href="api-optimization.html">Optimization API</a></td></tr>
+<tr><td>Generate initial samples</td><td><a href="doe.html">Design of Experiment</a></td></tr>
+<tr><td>Train surrogate models</td><td><a href="surrogate.html">Surrogate Modeling</a></td></tr>
+<tr><td>See complete workflows</td><td><a href="examples.html">Examples</a></td></tr>
+</tbody></table>
+    </article>
+
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#choose-the-right-group">Choose the Right Group</a>
+      <a href="#what-an-optimizer-needs">What an Optimizer Needs</a>
+      <a href="#single-objective-optimization">Single-Objective Optimization</a>
+      <a href="#single-objective-algorithm-choices">Single-Objective Algorithm Choices</a>
+      <a href="#multi-objective-optimization">Multi-Objective Optimization</a>
+      <a href="#multi-objective-algorithm-choices">Multi-Objective Algorithm Choices</a>
+      <a href="#expensive-optimization">Expensive Optimization</a>
+      <a href="#single-objective-expensive-optimization">Single-Objective Expensive Optimization</a>
+      <a href="#use-initial-data-in-expensive-optimization">Use Initial Data in Expensive Optimization</a>
+      <a href="#multi-objective-expensive-optimization">Multi-Objective Expensive Optimization</a>
+      <a href="#work-with-constraints">Work With Constraints</a>
+      <a href="#control-runtime-budget">Control Runtime Budget</a>
+      <a href="#use-verbose-output">Use Verbose Output</a>
+      <a href="#read-optresult">Read `OptResult`</a>
+      <a href="#common-mistakes">Common Mistakes</a>
+      <a href="#next-steps">Next Steps</a>
+    </aside>
+  </main>
+  <script src="assets/vendor/prism/prism.min.js"></script>
+  <script src="assets/vendor/prism/prism-python.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

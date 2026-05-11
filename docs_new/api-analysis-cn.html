@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analysis API - UQPyL</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/vendor/prism/prism.min.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav__inner">
+      <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="UQPyL"></a>
+      <nav class="nav-links" id="site-menu">
+        <span class="nav-drawer-title">UQPyL Docs</span>
+        <a href="quick-start-cn.html">Quick Start</a>
+        <a href="user-guide-cn.html">User Guide</a>
+        <a href="examples-cn.html">Examples</a>
+        <a class="is-active" href="api-reference-cn.html">API Reference</a>
+        <a href="changelog-cn.html">Changelog</a>
+        <a href="#">About Us</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="github-link" href="https://github.com/smasky/UQPyL" aria-label="GitHub" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.85 1.2 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a class="language-pill" href="api-analysis.html" aria-label="Switch language">
+        <span>EN</span><span class="is-current">中文</span>
+      </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <button class="nav-backdrop" type="button" aria-label="Close navigation"></button>
+  </header>
+
+  <main class="article-shell">
+<aside class="doc-sidebar">
+<strong>Documentation</strong>
+<a href="quick-start-cn.html">Quick Start</a>
+<a href="user-guide-cn.html">User Guide</a>
+<a href="problem-cn.html">Problem</a>
+<a href="doe-cn.html">Design of Experiment</a>
+<a href="analysis-cn.html">Sensitivity Analysis</a>
+<a href="surrogate-cn.html">Surrogate Model</a>
+<a href="inference-cn.html">Inference</a>
+<a href="calibration-cn.html">Calibration</a>
+<a href="optimization-cn.html">Optimization</a>
+<span>API Reference</span>
+<a href="api-reference-cn.html">API Overview</a>
+<a href="api-problem-cn.html">Problem API</a>
+<a href="api-doe-cn.html">DOE API</a>
+<a class="is-active" href="api-analysis-cn.html">Analysis API</a>
+<a href="api-surrogate-cn.html">Surrogate API</a>
+<a href="api-inference-cn.html">Inference API</a>
+<a href="api-calibration-cn.html">Calibration API</a>
+<a href="api-optimization-cn.html">Optimization API</a>
+</aside>
+    <article class="article">
+      <span class="kicker">API Reference</span>
+      <h1>Analysis API</h1>
+      <p class="subtitle">analysis 模块评估输入变量如何影响目标或约束输出。</p>
+      <div class="byline">
+        <span class="avatar"></span>
+        <span>UQPyL Team · 2026年5月10日 · 5 分钟阅读</span>
+      </div>
+
+<h2 id="uqpyl-analysis"><code>UQPyL.analysis</code></h2>
+<p><code>analysis</code> 模块评估输入变量如何影响目标或约束输出。</p>
+<h2 id="导入">导入</h2>
+<pre><code class="language-python">from UQPyL.analysis import RBDFAST, Sobol, Morris
+from UQPyL.analysis.runtime import AnaReader</code></pre>
+<h2 id="公共对象">公共对象</h2>
+<table>
+<thead><tr><th>对象</th><th>作用</th></tr></thead>
+<tbody>
+<tr><td><code>Sobol</code></td><td>基于 Saltelli 样本的方差分解敏感性分析。</td></tr>
+<tr><td><code>FAST</code></td><td>基于 FAST 设计的 Fourier amplitude sensitivity test。</td></tr>
+<tr><td><code>RBDFAST</code></td><td>可用于普通样本矩阵的一阶敏感性分析。</td></tr>
+<tr><td><code>Morris</code></td><td>基于 elementary effects 的筛选方法。</td></tr>
+<tr><td><code>RSA</code></td><td>Regional sensitivity analysis。</td></tr>
+<tr><td><code>DeltaTest</code></td><td>基于近邻的变量敏感性分析。</td></tr>
+<tr><td><code>MARS</code></td><td>MARS-based 分析；可选依赖不可用时可能为 <code>None</code>。</td></tr>
+<tr><td><code>AnaResult</code></td><td><code>analyze()</code> 返回的标准结果对象。</td></tr>
+<tr><td><code>AnaMetric</code></td><td><code>AnaResult</code> 中的一张指标矩阵。</td></tr>
+<tr><td><code>AnaReader</code></td><td>读取 <code>saveFlag=True</code> 保存的 sqlite 结果。</td></tr>
+</tbody></table>
+<h2 id="通用调用">通用调用</h2>
+<pre><code class="language-text">result = method.analyze(
+    problem,
+    X,
+    Y=None,
+    meta=None,
+    target=&quot;objs&quot;,
+    index=&quot;all&quot;,
+)</code></pre>
+<table>
+<thead><tr><th>参数</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>problem</code></td><td><code>ProblemBase</code> 实例。</td></tr>
+<tr><td><code>X</code></td><td>输入样本矩阵。</td></tr>
+<tr><td><code>Y</code></td><td>与 <code>X</code> 对应的输出矩阵；不传时由方法内部评估。</td></tr>
+<tr><td><code>meta</code></td><td><code>sampleWithMeta()</code> 返回的采样元数据。部分方法必需。</td></tr>
+<tr><td><code>target</code></td><td>分析输出块，通常为 <code>&quot;objs&quot;</code> 或 <code>&quot;cons&quot;</code>。</td></tr>
+<tr><td><code>index</code></td><td>输出列选择：<code>&quot;all&quot;</code>、整数或整数列表。</td></tr>
+</tbody></table>
+<p>运行控制参数：</p>
+<table>
+<thead><tr><th>参数</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>verboseFlag</code></td><td>打印简洁运行摘要。</td></tr>
+<tr><td><code>logFlag</code></td><td>写文本日志。</td></tr>
+<tr><td><code>saveFlag</code></td><td>保存 sqlite 结果。</td></tr>
+</tbody></table>
+<h2 id="方法和设计匹配">方法和设计匹配</h2>
+<table>
+<thead><tr><th>方法</th><th>需要的样本设计</th><th>主要指标</th></tr></thead>
+<tbody>
+<tr><td><code>Sobol</code></td><td><code>SaltelliDesign.sampleWithMeta()</code></td><td><code>S1</code>, <code>S1_norm</code>, <code>ST</code>, <code>ST_norm</code>, 可选 <code>S2</code></td></tr>
+<tr><td><code>FAST</code></td><td><code>FASTDesign.sampleWithMeta()</code></td><td><code>S1</code>, <code>S1_norm</code>, <code>ST</code>, <code>ST_norm</code></td></tr>
+<tr><td><code>Morris</code></td><td><code>MorrisDesign.sampleWithMeta()</code></td><td><code>mu</code>, <code>mu_star</code>, <code>sigma</code>, <code>S1_norm</code></td></tr>
+<tr><td><code>RBDFAST</code></td><td>普通样本矩阵即可</td><td><code>S1</code></td></tr>
+<tr><td><code>RSA</code></td><td>普通样本矩阵即可</td><td><code>S1</code>, <code>S1_norm</code></td></tr>
+<tr><td><code>DeltaTest</code></td><td>普通样本矩阵即可</td><td><code>S1</code>, <code>S1_norm</code></td></tr>
+<tr><td><code>MARS</code></td><td>普通训练式样本</td><td><code>S1</code>, <code>S1_norm</code></td></tr>
+</tbody></table>
+<h2 id="anaresult"><code>AnaResult</code></h2>
+<table>
+<thead><tr><th>字段或方法</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>method</code></td><td>分析方法名。</td></tr>
+<tr><td><code>problemName</code></td><td>问题名。</td></tr>
+<tr><td><code>target</code></td><td>被分析的输出块。</td></tr>
+<tr><td><code>settings</code></td><td>方法设置。</td></tr>
+<tr><td><code>meta</code></td><td>采样元数据。</td></tr>
+<tr><td><code>metrics</code></td><td><code>AnaMetric</code> 列表。</td></tr>
+<tr><td><code>X</code>, <code>Y</code></td><td>记录的输入和输出矩阵。</td></tr>
+<tr><td><code>runtime</code></td><td>运行时间。</td></tr>
+<tr><td><code>metricNames</code></td><td>指标名列表。</td></tr>
+<tr><td><code>getMetric(name)</code> / <code>result[name]</code></td><td>读取指定指标。</td></tr>
+<tr><td><code>summary()</code></td><td>紧凑摘要。</td></tr>
+<tr><td><code>toDict()</code></td><td>可序列化字典。</td></tr>
+</tbody></table>
+<h2 id="anametric"><code>AnaMetric</code></h2>
+<table>
+<thead><tr><th>字段</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>name</code></td><td>指标名，如 <code>S1</code>、<code>ST</code>、<code>mu_star</code>。</td></tr>
+<tr><td><code>values</code></td><td>指标矩阵。行是输出，列是变量或变量组合。</td></tr>
+<tr><td><code>rowLabels</code></td><td>输出标签。</td></tr>
+<tr><td><code>colLabels</code></td><td>输入标签或输入组合标签。</td></tr>
+<tr><td><code>colDim</code></td><td>列维度类型，如 <code>decsDim1</code> 或 <code>decsDim2</code>。</td></tr>
+</tbody></table>
+<h2 id="anareader"><code>AnaReader</code></h2>
+<p>用于读取 analysis sqlite 结果。</p>
+<table>
+<thead><tr><th>方法</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>list_runs(result_dir)</code></td><td>列出结果目录中的 analysis runs。</td></tr>
+<tr><td><code>get_run_summary()</code></td><td>读取运行摘要。</td></tr>
+<tr><td><code>get_run_params()</code></td><td>读取运行参数。</td></tr>
+<tr><td><code>get_metrics()</code> / <code>get_metric(name)</code></td><td>读取指标。</td></tr>
+<tr><td><code>get_artifacts()</code></td><td>读取 <code>X</code>、<code>Y</code>、<code>settings</code>、<code>meta</code> 等 artifact。</td></tr>
+<tr><td><code>load_problem()</code></td><td>读取保存的问题对象。</td></tr>
+<tr><td><code>load_result()</code></td><td>重建完整 <code>AnaResult</code>。</td></tr>
+</tbody></table>
+<h2 id="下一步">下一步</h2>
+<table>
+<thead><tr><th>目标</th><th>阅读</th></tr></thead>
+<tbody>
+<tr><td>用户指南</td><td><a href="../analysis-cn.html">Analysis</a></td></tr>
+<tr><td>生成兼容样本</td><td><a href="doe-cn.html">DOE API</a></td></tr>
+<tr><td>建模协议</td><td><a href="problem-cn.html">Problem API</a></td></tr>
+</tbody></table>
+    </article>
+
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#uqpyl-analysis">`UQPyL.analysis`</a>
+      <a href="#导入">导入</a>
+      <a href="#公共对象">公共对象</a>
+      <a href="#通用调用">通用调用</a>
+      <a href="#方法和设计匹配">方法和设计匹配</a>
+      <a href="#anaresult">`AnaResult`</a>
+      <a href="#anametric">`AnaMetric`</a>
+      <a href="#anareader">`AnaReader`</a>
+      <a href="#下一步">下一步</a>
+    </aside>
+  </main>
+  <script src="assets/vendor/prism/prism.min.js"></script>
+  <script src="assets/vendor/prism/prism-python.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
